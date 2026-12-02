@@ -3,15 +3,24 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import Stepper from '@/components/Stepper';
-import { CheckIcon } from '@/components/Icons';
+import Notice from '@/components/Notice';
+import SaveStatus, { type SaveState } from '@/components/SaveStatus';
 import { pillarOrder, pillars, type PillarKey } from '@/lib/mockData';
 
-export default function PillarForm({ pillarKey }: { pillarKey: PillarKey }) {
+/** Sample answers for each mockup state (issue #3). */
+function initialAnswer(sample: number | null, optionCount: number, state: string): number | null {
+  if (state === 'not-started') return null;
+  if (state === 'complete') return sample ?? optionCount - 1;
+  return sample;
+}
+
+export default function PillarForm({ pillarKey, state = 'default' }: { pillarKey: PillarKey; state?: string }) {
   const pillar = pillars[pillarKey];
   const idx = pillarOrder.indexOf(pillarKey);
+  const save: SaveState = state === 'saving' ? 'saving' : state === 'save-failed' ? 'failed' : 'saved';
 
   const [answers, setAnswers] = useState<Record<string, number | null>>(() =>
-    Object.fromEntries(pillar.criteria.map((c) => [c.id, c.sample])),
+    Object.fromEntries(pillar.criteria.map((c) => [c.id, initialAnswer(c.sample, c.options.length, state)])),
   );
 
   let earned = 0;
@@ -39,11 +48,30 @@ export default function PillarForm({ pillarKey }: { pillarKey: PillarKey }) {
     <main className="wrap">
       <Stepper current={pillar.step} />
 
-      <div className="stack gap-8">
-        <span className="eyebrow">Step {pillar.step} of 6 · Pillar {idx + 1} of 4</span>
-        <h1 className="title">{pillar.name}</h1>
-        <p className="lead">{pillar.intro}</p>
+      <div className="row between items-end gap-12">
+        <div className="stack gap-8">
+          <span className="eyebrow">Step {pillar.step} of 6 · Pillar {idx + 1} of 4</span>
+          <h1 className="title">{pillar.name}</h1>
+          <p className="lead">{pillar.intro}</p>
+        </div>
+        <SaveStatus state={save} />
       </div>
+
+      {save === 'failed' && (
+        <Notice
+          tone="error"
+          title="Your latest answer isn’t saved"
+          actions={<>
+            <button type="button" className="btn btn-secondary btn-sm">Try again</button>
+            <button type="button" className="btn btn-secondary btn-sm">Export JSON</button>
+          </>}
+        >
+          <p>
+            Browser storage is full or blocked. Keep this tab open and export a JSON file so you don’t lose your answers,
+            then free up space by deleting old drafts on the Assessments page.
+          </p>
+        </Notice>
+      )}
 
       <div className="split">
         <div className="split-main">
@@ -104,16 +132,20 @@ export default function PillarForm({ pillarKey }: { pillarKey: PillarKey }) {
               {pillarOrder.map((k, i) => (
                 <li key={k} className="row between gap-12 fs-md">
                   <span className={i === idx ? 'fw-semibold' : 'fw-normal'}>{pillars[k].name}</span>
-                  <span className="muted">{i < idx ? 'Done' : i === idx ? `${pct}% so far` : 'Not started'}</span>
+                  <span className="muted">{i === idx ? `${answered} of ${pillar.criteria.length} answered` : i < idx ? 'Done' : 'Not started'}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="tint stack gap-8">
-            <span className="row items-center gap-8 fs-md fw-semibold"><CheckIcon />Saved in this browser</span>
-            <p className="text">Unanswered criteria score 0. You can come back to them from the Review step.</p>
-          </div>
+          {answered < pillar.criteria.length && (
+            <div className="tint stack gap-8">
+              <span className="fs-md fw-semibold">
+                {answered === 0 ? 'Nothing answered yet' : `${pillar.criteria.length - answered} not answered`}
+              </span>
+              <p className="text">Unanswered criteria score 0. You can skip them now and come back from the Review step.</p>
+            </div>
+          )}
         </aside>
       </div>
     </main>

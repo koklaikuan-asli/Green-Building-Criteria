@@ -195,10 +195,13 @@ Green-Building-Criteria/
 │  │  ├─ page.tsx               # Scorecard
 │  │  └─ impact/page.tsx        # Household and carbon impact estimates
 │  ├─ pipeline/page.tsx         # Agency pipeline (mock)
-│  └─ methodology/page.tsx      # How scores and estimates are worked out
-├─ components/                  # SiteHeader, Stepper, PillarForm, ResultsHeader, Icons
+│  ├─ methodology/page.tsx      # How scores and estimates are worked out
+│  └─ states/page.tsx           # Mockup only: every screen state, for design review
+├─ components/                  # SiteHeader, Stepper, PillarForm, ResultsHeader, Icons,
+│                               # Notice, SaveStatus, ImpactView, PipelineView, StateBar, ...
 ├─ lib/
 │  ├─ mockData.ts               # Sample data for the mockup screens
+│  ├─ mockStates.ts             # Mockup only: which states each screen can show
 │  ├─ scoring/                  # scoreAssessment + tests (planned)
 │  ├─ impact/                   # energy, water, carbon calculators + tests (planned)
 │  ├─ persistence/              # StorageAdapter, localStorage impl (planned)
@@ -209,7 +212,7 @@ Green-Building-Criteria/
 ├─ data/mock/pipeline.json      # (planned)
 ├─ tests/e2e/                   # Playwright smoke test
 ├─ scripts/check-contrast.mjs   # Design-token contrast check
-├─ docs/design-system.md
+├─ docs/                       # design-system.md, states.md
 ├─ .github/                     # CI workflow, PR template, review guide
 ├─ next.config.ts               # Security headers, including the CSP
 ├─ eslint.config.mjs · vitest.config.mts · playwright.config.ts

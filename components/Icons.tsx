@@ -1,8 +1,8 @@
 // Stroke icons, 24x24 grid, 2px stroke, drawn with currentColor.
 // `tone` picks the colour from the design tokens: brand (green), warning (amber),
-// or inherit (the surrounding text colour). See docs/design-system.md.
+// danger (red) or inherit (the surrounding text colour). See docs/design-system.md.
 
-type Tone = 'brand' | 'warning' | 'inherit';
+type Tone = 'brand' | 'warning' | 'danger' | 'inherit';
 type P = { size?: number; tone?: Tone };
 
 const base = (size: number, tone: Tone) => ({
@@ -41,4 +41,13 @@ export const CheckIcon = ({ size = 18, tone = 'brand' }: P) => (
 );
 export const LockIcon = ({ size = 22, tone = 'brand' }: P) => (
   <svg {...base(size, tone)}><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+);
+export const ErrorIcon = ({ size = 20, tone = 'danger' }: P) => (
+  <svg {...base(size, tone)}><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
+);
+export const ClockIcon = ({ size = 18, tone = 'inherit' }: P) => (
+  <svg {...base(size, tone)}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+);
+export const FileIcon = ({ size = 40, tone = 'brand' }: P) => (
+  <svg {...base(size, tone)}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
 );

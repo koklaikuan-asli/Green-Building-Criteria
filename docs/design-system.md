@@ -50,6 +50,8 @@ Everything the screens are built from: colour, type, spacing, components and ico
 | `--amber-divider` | `#F1DFC0` | Row dividers in warning callouts |
 | `--red-ink` | `#7A2617` | Red pill text |
 | `--red-bg` | `#FBE6E1` | Red pill background |
+| `--red-box` | `#FFF6F3` | Error notice background |
+| `--red-line` | `#E3A99C` | Error notice border |
 
 ### Score bands
 
@@ -71,7 +73,7 @@ Band thresholds are drafts (ARCHITECTURE.md Q3); they will move to the criteria 
 
 ## Contrast
 
-`npm run check:contrast` checks 28 pairs. All pass WCAG 2.1 AA as of this version:
+`npm run check:contrast` checks 36 pairs. All pass WCAG 2.1 AA as of this version:
 
 - Text pairs need 4.5:1. The lowest is `--green` on `--green-tint` at 5.58:1.
 - Borders, icons and the focus ring need 3:1. Input borders (`--field-line`) are 3.50:1 on white and 3.25:1 on the page background.
@@ -125,6 +127,7 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 | Secondary button | `btn btn-secondary` | Other actions. Add `btn-sm` for 44px compact buttons. |
 | Text link button | `link-btn` (`link-flush` to align with text) | Row actions such as Edit, Answer now. 44px tap height. |
 | Step bar | `stepper` with `.done` and `aria-current="step"` | `components/Stepper.tsx` |
+| Skip link | `skip-link`, targets `#content` (`content-target`) in `app/layout.tsx` | First tab stop on every page; hidden until focused |
 | Main nav | `site-header`, `nav` with `aria-current="page"` | `components/SiteHeader.tsx` |
 | Tabs | `tabs` with `aria-current="page"` | Results views |
 | Card | `card` (+ `card-lg` 28px, `card-compact` 20px, `card-flush` 0 padding) | 16px radius, 1px border |
@@ -143,6 +146,12 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 | Info callout | `tint` (+ `tint-row` for icon and text side by side) | Green; reassurance and tips |
 | Warning notice | `notice` | Amber banner, e.g. "Sample figures", "Mock data" |
 | Warning callout | `callout-warning` (+ `list-plain list-rows`) | Amber box, e.g. unanswered criteria |
+| Status notice | `components/Notice.tsx`: `notice` + `notice-error` / `notice-success` / `notice-info`, with `notice-body`, `notice-title`, `notice-actions` | Errors, warnings and confirmations. Title says what happened, text and buttons say what to do. Errors use `role="alert"`. See [states.md](./states.md). |
+| Autosave indicator | `components/SaveStatus.tsx`, `save-status` + `-saved` / `-saving` / `-failed` | Next to the page title on Project details and Pillar screens |
+| Field error | `field-error` under the input; input gets `aria-invalid="true"` and `aria-describedby` | 2px red border |
+| Empty state | `empty-state` | Icon, title, one sentence, next action |
+| Disabled action | `btn` with `aria-disabled="true"` | Always show the reason next to it |
+| Mockup state switcher | `statebar` (`components/StateBar.tsx`) | Design review only; removed when screens use real data |
 | Formula | `pre.formula` | Methodology |
 | Page actions | `page-actions` | Back / Next row at the end of a step |
 
@@ -160,5 +169,8 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 | `LockIcon` | Data stays in this browser | brand |
 | `WarnIcon` | Warnings, unanswered criteria | warning |
 | `InfoIcon` | Mock-data notices | warning |
+| `ErrorIcon` | Error notices, failed save | danger |
+| `ClockIcon` | Saving… | inherit |
+| `FileIcon` | Empty drafts list | brand |
 
-`tone` is `brand` (`--green`), `warning` (`--amber-ink`) or `inherit` (the surrounding text colour). `size` defaults to 18–28px depending on the icon. The GreenAfford leaf logo is inline in `SiteHeader.tsx` and uses `.brand-logo`.
+`tone` is `brand` (`--green`), `warning` (`--amber-ink`), `danger` (`--red-ink`) or `inherit` (the surrounding text colour). `size` defaults to 18–28px depending on the icon. The GreenAfford leaf logo is inline in `SiteHeader.tsx` and uses `.brand-logo`.
