@@ -10,3 +10,6 @@ npm-debug.log*
 # Claude Code: keep personal settings out of git, share the reviewer agent
 .claude/*
 !.claude/agents/
+playwright-report/
+test-results/
+blob-report/

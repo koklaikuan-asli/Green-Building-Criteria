@@ -1,0 +1,28 @@
+import { expect, test } from '@playwright/test';
+
+test('home → start an assessment → reach results', async ({ page }) => {
+  const cspViolations: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && /Content Security Policy/i.test(msg.text())) cspViolations.push(msg.text());
+  });
+
+  const response = await page.goto('/');
+  expect(response?.headers()['content-security-policy']).toContain("default-src 'self'");
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('green-building criteria');
+
+  await page.getByRole('link', { name: 'Start new assessment' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Project details' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Next: Passive architecture' }).click();
+  await page.getByRole('link', { name: 'Next: Energy efficiency' }).click();
+  await page.getByRole('link', { name: 'Next: Water efficiency' }).click();
+  await page.getByRole('link', { name: 'Next: Sustainable materials' }).click();
+  await page.getByRole('link', { name: 'Next: Review answers' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Review your answers' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'See results' }).click();
+  await expect(page).toHaveURL(/\/results$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  expect(cspViolations).toEqual([]);
+});

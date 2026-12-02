@@ -2,7 +2,7 @@
 
 A digital green-building pre-screening scorecard for Malaysian affordable housing agencies (**KPKT GLCs, PR1MA, SPNB**) to reduce B40/M40 household utility costs and carbon emissions under **RMK-13**.
 
-🔗 **Live Preview:** [greenafford-mvp.vercel.app](https://your-project-url.vercel.app)
+🔗 **Live Preview:** [green-building-criteria.vercel.app](https://green-building-criteria.vercel.app)
 
 ## Purpose
 Addresses the RM 4.04B annual energy burden on 6.57M B40/M40 households by embedding GBI Malaysia & GreenRE sustainability criteria into the RMK-13 1M affordable housing pipeline (SDGs 7, 11, 13).
@@ -18,7 +18,7 @@ Addresses the RM 4.04B annual energy burden on 6.57M B40/M40 households by embed
 
 ## Quick Start
 ```bash
-git clone https://github.com/your-username/greenafford-mvp.git && cd greenafford-mvp
+git clone https://github.com/koklaikuan-asli/Green-Building-Criteria.git && cd Green-Building-Criteria
 cp .env.example .env.local
 npm install && npm run dev
 ```
