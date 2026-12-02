@@ -20,7 +20,7 @@ The shared types live in [`lib/schema/`](../lib/schema/) (issue #6). There is no
 - **Unanswered criteria are absent** from `Assessment.answers`. They are not stored as `null`.
 - **Answers are checked against the criteria set separately** (#9). The schema only checks that an answer is a boolean, an option value or a number.
 - **Every result records its versions** (`criteriaSetVersion`, `factorSetVersion`) and carries the `indicative-pre-screening` label.
-- **Factor values are assumptions.** Each has a status. While any factor used is "To source" or "To confirm", `ImpactResult.hasUnconfirmedFactors` is true and the Impact screen shows its warning.
+- **Factor values are assumptions.** Each has a status. While any factor used is not "Confirmed" (To source, To confirm or Draft), `ImpactResult.hasUnconfirmedFactors` is true and the Impact screen shows its warning.
 
 ## Where each screen field lives
 
