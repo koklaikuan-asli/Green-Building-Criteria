@@ -22,7 +22,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
           title="This draft can’t be read, so there are no results to show"
           actions={<>
             <Link href="/" className="btn btn-secondary btn-sm">Back to Assessments</Link>
-            <button type="button" className="btn btn-secondary btn-sm">Import JSON file</button>
+            <Link href="/import" className="btn btn-secondary btn-sm">Import JSON file</Link>
           </>}
         >
           <p>
@@ -125,7 +125,9 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
             </li>
           ))}
         </ul>
-        <button type="button" className="btn btn-secondary btn-sm self-start">Show all {totalCriteria} criteria</button>
+        <Link href={complete ? '/results/criteria?state=complete' : '/results/criteria'} className="btn btn-secondary btn-sm self-start">
+          Show all {totalCriteria} criteria
+        </Link>
       </section>
 
       <Link href="/results/impact" className="btn btn-primary self-end">Next: Impact estimate</Link>
