@@ -28,7 +28,7 @@ export interface Progress {
  * criterion or option (e.g. from an older set) counts as not answered.
  */
 export function progressOf(a: Assessment, set: CriteriaSet): Progress {
-  const isAnswered = (id: string) => id in a.answers && checkAnswer(set, id, a.answers[id]).ok;
+  const isAnswered = (id: string) => Object.hasOwn(a.answers, id) && checkAnswer(set, id, a.answers[id]).ok;
   const pillars = set.pillars.map((p) => {
     const inPillar = set.criteria.filter((c) => c.pillar === p.id);
     return { pillarId: p.id, answered: inPillar.filter((c) => isAnswered(c.id)).length, total: inPillar.length };

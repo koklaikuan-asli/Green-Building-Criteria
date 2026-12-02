@@ -69,6 +69,24 @@ describe('draft changes', () => {
     expect(cleared.answers).toEqual({});
     expect(withoutAnswer(cleared, 'PA-01', T1)).toBe(cleared); // nothing to clear
   });
+
+  // Issue #12's autosave criterion: safe to call repeatedly (idempotent).
+  it('returns the same draft when an answer is set to the value it already has', () => {
+    const once = withAnswer(a, set, 'PA-01', 'fully', T0);
+    if (!once.ok) throw new Error('expected ok');
+    const twice = withAnswer(once.assessment, set, 'PA-01', 'fully', T1);
+    expect(twice.ok && twice.assessment).toBe(once.assessment);
+    expect(once.assessment.updatedAt).toBe(T0); // "Last edited" doesn't move
+
+    const changed = withAnswer(once.assessment, set, 'PA-01', 'partly', T1);
+    expect(changed.ok && changed.assessment.answers).toEqual({ 'PA-01': 'partly' });
+    expect(changed.ok && changed.assessment.updatedAt).toBe(T1);
+  });
+
+  it('treats only the draft’s own answers as answered, not built-in object keys', () => {
+    expect(withoutAnswer(a, 'constructor', T1)).toBe(a);
+    expect(withoutAnswer(a, 'toString', T1)).toBe(a);
+  });
 });
 
 describe('progressOf', () => {
@@ -184,6 +202,30 @@ describe('DraftSession (autosave)', () => {
     expect(ready(session.getState()).save).toBe('saved');
     await vi.advanceTimersByTimeAsync(1000);
     expect(adapter.saveCount).toBe(before);
+  });
+
+  it('is safe to repeat: the same answer or a second clear changes and saves nothing', async () => {
+    const { adapter, session } = await start();
+    session.setAnswer('PA-01', 'fully');
+    await session.flush();
+    const savesAfterFirst = adapter.saveCount;
+    const stateAfterFirst = session.getState();
+
+    expect(session.setAnswer('PA-01', 'fully')).toMatchObject({ ok: true });
+    expect(session.getState()).toBe(stateAfterFirst); // no re-render, still "saved"
+    await vi.advanceTimersByTimeAsync(1000);
+    await session.flush();
+    expect(adapter.saveCount).toBe(savesAfterFirst);
+
+    session.clearAnswer('PA-01');
+    await session.flush();
+    const savesAfterClear = adapter.saveCount;
+    session.clearAnswer('PA-01');
+    session.clearAnswer('constructor');
+    await vi.advanceTimersByTimeAsync(1000);
+    await session.flush();
+    expect(adapter.saveCount).toBe(savesAfterClear);
+    expect((await saved(adapter)).answers).toEqual({});
   });
 
   it('clears an answer and saves it', async () => {
