@@ -211,7 +211,7 @@ Green-Building-Criteria/
 │  └─ schema/                   # Shared types and Zod schemas (data model)
 ├─ config/
 │  ├─ criteria/                 # CriteriaSet per version (2026.1 draft) + tests
-│  └─ factors/                  # tariffs, emission factors, baselines (planned)
+│  └─ factors/                  # FactorSet per version (2026.1, all "To source") + lookups + tests
 ├─ data/mock/pipeline.json      # (planned)
 ├─ tests/e2e/                   # Playwright smoke test
 ├─ scripts/check-contrast.mjs   # Design-token contrast check
