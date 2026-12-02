@@ -46,23 +46,25 @@ GACC has no server (ARCHITECTURE.md, ADR-01), so there are no loading, network o
 | Import worked | Success: "Imported "Sample: Flat Desa Indah"". The new draft is at the top of the table. |
 | Delete draft | Each draft has **Delete** next to its main action. Dialog: "Delete "Sample: Residensi Block A"?" Says the draft and its answers are removed from this browser, it can't be undone and GACC keeps no other copy. Buttons: **Cancel** (focused), **Export JSON first**, **Delete draft** (red). |
 | Delete damaged draft | From **Delete** on the "Can't be read" draft. Dialog: "Delete the draft that can't be read?" Says it can't be opened or exported, deleting can't be undone, and an earlier JSON export can be imported afterwards. Buttons: **Cancel** (focused), **Delete draft** (red). |
+| Storage blocked | Error: "This browser is blocking storage, so drafts can't be saved". Explains private windows and site-data settings, and that work is lost when the tab closes unless exported. |
+| Storage full | Error: "Browser storage is full, so new changes can't be saved". Export old drafts, then delete them. |
 
 The import errors that #3 put on Home are now steps of the import flow below (issue #5). **Import JSON file** on Home, the Scorecard and the explainer opens `/import`.
 
 ## Import JSON file (`/import`)
 
-Three steps: **Choose file**, **Check**, **Import**. The file is read in the browser and validated with Zod before anything is saved; nothing is uploaded.
+Two steps: **Choose file**, then **Check and import**. The file is read in the browser and validated with Zod before anything is saved; nothing is uploaded.
 
 | State | What it shows |
 |---|---|
-| Choose file (default) | File picker for .json files, with "Only files exported from GACC can be imported" and drop support. **Cancel** goes back to Assessments. |
+| Choose file (default) | File picker for .json files, with "Only files exported from GACC can be imported". Dropping a file on the box is to be built in #26. **Cancel** goes back to Assessments. |
 | Wrong file type | Error: ""site-photos.zip" isn't an assessment file". Says nothing was imported and only exported .json files work. The picker gets a red border; the user chooses again. |
 | Fails validation | Error: ""residensi-a.json" couldn't be imported". Says nothing was imported, lists each problem (field or criterion, and what's wrong) and suggests asking the sender to export it again. |
 | Preview | The file's project name, agency, state, units, criteria answered, criteria set and export date, so the user can check it's the right file. Says it's added as a new draft and nothing else changes. Buttons: **Choose another file**, **Import draft**. Importing goes to Home, "Import worked". |
 | Older criteria set | Preview with the set shown as an amber "2025.2 (older)" pill, and a warning saying what updating does (unchanged answers kept, changed and new criteria become not answered, the score may change, the file isn't changed). Button: **Import and update to 2026.1**. |
 | Already saved here | Preview with a warning that this assessment is already in this browser, comparing the last-edited and export dates. Buttons: **Replace my copy** (the warning says it overwrites the answers saved here) and **Import as a copy** (primary, keeps both). |
-| Storage blocked | Error: "This browser is blocking storage, so drafts can't be saved". Explains private windows and site-data settings, and that work is lost when the tab closes unless exported. |
-| Storage full | Error: "Browser storage is full, so new changes can't be saved". Export old drafts, then delete them. |
+
+In the error states the file input's `aria-describedby` points at the error notice as well as the hint, so screen readers hear the error with the field.
 
 ## Project details (`/assess/project`)
 
@@ -73,7 +75,7 @@ Three steps: **Choose file**, **Check**, **Import**. The file is read in the bro
 | Save failed | **Not saved** in red, plus the error "Your latest changes aren't saved", with **Try again** and **Export JSON**. |
 | Validation errors | Error summary "5 details need fixing before you go on", linking to each field, and a message under each field. Covers text, select and number fields. Pressing **Next** with errors keeps the user on the page and moves focus to the summary. (In the mockup, Next just reloads this state.) |
 | Discard new assessment | **Cancel** on an assessment that was just started. Dialog: "Discard this new assessment?" Says it's removed from this browser with the details entered, and can't be undone. Buttons: **Keep editing** (focused), **Keep as a draft**, **Discard** (red). |
-| Leave with unsaved changes | Saving has failed and the user tries to leave (Cancel, a step, or the main menu). Dialog: "Leave without saving your latest changes?" Says changes since the last save are lost if they leave. Buttons: **Stay on this page** (focused), **Export JSON**, **Leave and lose changes** (red). Closing the tab can only use the browser's own "Leave site?" prompt. The same dialog applies on the Pillar screens. |
+| Leave with unsaved changes | Saving has failed and the user tries to leave. Designed here for **Cancel**; #26 applies it to the step links and the main menu too. Dialog: "Leave without saving your latest changes?" Says changes since the last save are lost if they leave. Buttons: **Stay on this page** (focused), **Export JSON**, **Leave and lose changes** (red). Closing the tab can only use the browser's own "Leave site?" prompt. #26 adds the same dialog to the Pillar screens. |
 
 Validation rules (the wording to use):
 

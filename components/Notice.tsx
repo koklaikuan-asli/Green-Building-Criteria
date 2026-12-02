@@ -15,18 +15,21 @@ const icons: Record<Tone, ReactNode> = {
  * wrong in `title` and what to do next in `children` and `actions`.
  */
 export default function Notice({
+  id,
   tone,
   title,
   children,
   actions,
 }: {
+  /** Lets a field point at this notice with aria-describedby. */
+  id?: string;
   tone: Tone;
   title: string;
   children?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
-    <div className={tone === 'warning' ? 'notice' : `notice notice-${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
+    <div id={id} className={tone === 'warning' ? 'notice' : `notice notice-${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
       {icons[tone]}
       <div className="notice-body">
         <p className="notice-title">{title}</p>

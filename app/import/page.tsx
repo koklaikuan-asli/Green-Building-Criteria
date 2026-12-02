@@ -13,7 +13,7 @@ const current = currentCriteriaSet.version;
 const totalCriteria = currentCriteriaSet.criteria.length;
 
 // Steps of the import flow (issue #5): choose a file, check it, confirm.
-const steps = ['Choose file', 'Check', 'Import'];
+const steps = ['Choose file', 'Check and import'];
 
 function ImportSteps({ at }: { at: number }) {
   return (
@@ -34,10 +34,10 @@ function FilePicker({ invalid }: { invalid: boolean }) {
       <label htmlFor="import-file">Choose a GACC assessment file (.json)</label>
       <input
         id="import-file" type="file" accept=".json,application/json"
-        aria-describedby="import-file-hint" {...(invalid ? { 'aria-invalid': true as const } : {})}
+        aria-describedby={invalid ? 'import-error import-file-hint' : 'import-file-hint'} {...(invalid ? { 'aria-invalid': true as const } : {})}
       />
       <p id="import-file-hint" className="small">
-        Only files exported from GACC can be imported. You can also drop the file here.
+        Only files exported from GACC can be imported.
       </p>
     </div>
   );
@@ -106,7 +106,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Searc
       </div>
 
       {state === 'wrong-type' && (
-        <Notice tone="error" title="“site-photos.zip” isn’t an assessment file">
+        <Notice id="import-error" tone="error" title="“site-photos.zip” isn’t an assessment file">
           <p>
             GACC can only import the .json files it exports, so nothing was imported. Choose a file that ends in .json, or
             open the draft on the device where it was made and export it again.
@@ -115,7 +115,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Searc
       )}
 
       {state === 'invalid' && (
-        <Notice tone="error" title="“residensi-a.json” couldn’t be imported">
+        <Notice id="import-error" tone="error" title="“residensi-a.json” couldn’t be imported">
           <p>
             The file isn’t a complete GACC assessment, so nothing was imported. It may have been edited by hand or only
             partly saved. We found 3 problems:
