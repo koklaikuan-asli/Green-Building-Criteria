@@ -15,5 +15,6 @@ Closes #
 - [ ] Follows ARCHITECTURE.md (no backend, pure domain code, config not hard-coded)
 - [ ] Unit tests added or updated for anything in `lib/` or `config/`
 - [ ] Screens checked with keyboard only
+- [ ] Reviewed locally by the `sonnet-reviewer` agent until it approved, and its approval is posted on this pull request
 
-Sonnet reviews this pull request automatically against [.github/REVIEW_GUIDE.md](../blob/main/.github/REVIEW_GUIDE.md). Fix any **Blocking** findings and push; the review runs again on each push.
+Review rules: [.github/REVIEW_GUIDE.md](../blob/main/.github/REVIEW_GUIDE.md). Don't merge while the latest Sonnet review says **Changes requested**.

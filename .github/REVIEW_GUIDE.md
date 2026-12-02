@@ -1,6 +1,6 @@
 # Review guide
 
-Every ticket is built on its own branch and merged through a pull request. Each pull request is reviewed by Claude Sonnet against this guide, automatically, by [`.github/workflows/sonnet-review.yml`](workflows/sonnet-review.yml). The same guide drives the local reviewer agent in [`.claude/agents/sonnet-reviewer.md`](../.claude/agents/sonnet-reviewer.md), so a builder can get the same review before pushing.
+Every ticket is built on its own branch and merged through a pull request. After building, the builder runs the local Claude Code reviewer, [`.claude/agents/sonnet-reviewer.md`](../.claude/agents/sonnet-reviewer.md), which uses Claude Sonnet and this guide. The steps are in [`CLAUDE.md`](../CLAUDE.md): review, fix blocking findings, review again until it approves, then open the pull request and post the approval on it.
 
 Change how reviews work by changing this file in a pull request.
 
@@ -70,13 +70,11 @@ Only report a finding you can point to in the diff, with the file and line. Do n
 ## Verdict
 
 - **Approve**: no blocking findings.
-- **Changes requested**: one or more blocking findings. The review check fails and the pull request cannot merge until a new push passes review.
+- **Changes requested**: one or more blocking findings. Don't merge until a later review approves.
 
-## Comment format
+## Review format
 
-Post inline comments on the exact lines, each starting with **Blocking:** or **Nit:**.
-
-Post one summary comment on the pull request:
+Post one comment on the pull request (if it exists yet), in this format:
 
 ```
 ## Sonnet review: Approve | Changes requested
