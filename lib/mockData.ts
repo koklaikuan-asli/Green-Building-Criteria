@@ -162,7 +162,4 @@ export function bandFor(score: number): { label: string; className: string } {
   return { label: 'Not ready', className: 'pill pill-red' };
 }
 
-export const malaysianStates = [
-  'Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang',
-  'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'W.P. Kuala Lumpur', 'W.P. Labuan', 'W.P. Putrajaya',
-];
+export { malaysianStates } from '@/lib/schema/project';

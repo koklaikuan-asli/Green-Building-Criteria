@@ -69,7 +69,7 @@ The MVP is a **single Next.js application** with **no backend database**. All do
 | Language | TypeScript (strict) | Typed domain model for criteria and calculations |
 | Framework | Next.js (App Router) + React | Mixes server and client rendering; deploys to Vercel with no setup |
 | Styling | Plain CSS with design tokens (CSS custom properties) in `app/globals.css` | Already used by all 11 screens; no extra dependency. See [docs/design-system.md](./docs/design-system.md) and ADR-06 |
-| Forms and validation | React Hook Form + Zod *(proposed)* | One schema handles both form validation and engine input types |
+| Forms and validation | Zod (schemas in `lib/schema/`); React Hook Form *(proposed)* | One schema handles both form validation and engine input types |
 | Charts | Recharts *(proposed)* | Pillar radar or bar charts and savings visuals |
 | Testing | Vitest (unit), Playwright (e2e smoke) | The scoring and calculator code must be tested |
 | Source control | GitHub | Pull-request workflow |
@@ -111,7 +111,7 @@ interface Criterion {
   pillar: PillarId;
   title: string;
   description: string;
-  source: { scheme: 'GBI' | 'GreenRE'; ref: string };  // traceability
+  sources: { scheme: 'GBI' | 'GreenRE'; ref: string }[];  // traceability; often both schemes
   input:
     | { kind: 'boolean' }
     | { kind: 'select'; options: { value: string; label: string; points: number }[] }
@@ -123,8 +123,11 @@ interface CriteriaSet {
   version: string;            // e.g. "2026.1"
   pillars: { id: PillarId; name: string; weight: number }[]; // weights sum to 1
   criteria: Criterion[];
+  bands: { id: BandId; label: string; minPct: number }[];    // score band thresholds
 }
 ```
+
+The full types, including factors, assessments and results, are in `lib/schema/`. [docs/data-model.md](./docs/data-model.md) maps every field on the screens to its type.
 
 ### 5.2 Scoring engine (`lib/scoring/`)
 
@@ -205,14 +208,14 @@ Green-Building-Criteria/
 │  ├─ scoring/                  # scoreAssessment + tests (planned)
 │  ├─ impact/                   # energy, water, carbon calculators + tests (planned)
 │  ├─ persistence/              # StorageAdapter, localStorage impl (planned)
-│  └─ schema/                   # Zod schemas / shared types (planned)
+│  └─ schema/                   # Shared types and Zod schemas (data model)
 ├─ config/                      # (planned)
 │  ├─ criteria/                 # CriteriaSet (versioned)
 │  └─ factors/                  # tariffs, emission factors, baselines
 ├─ data/mock/pipeline.json      # (planned)
 ├─ tests/e2e/                   # Playwright smoke test
 ├─ scripts/check-contrast.mjs   # Design-token contrast check
-├─ docs/                       # design-system.md, states.md
+├─ docs/                       # design-system.md, states.md, data-model.md
 ├─ .github/                     # CI workflow, PR template, review guide
 ├─ next.config.ts               # Security headers, including the CSP
 ├─ eslint.config.mjs · vitest.config.mts · playwright.config.ts
