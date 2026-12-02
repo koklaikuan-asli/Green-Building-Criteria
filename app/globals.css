@@ -75,6 +75,11 @@ main.wrap { padding-top: 32px; padding-bottom: 64px; display: flex; flex-directi
 /* Surfaces */
 .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
 .card-lg { padding: 28px; }
+.hero { padding: 40px; }
+@media (max-width: 640px) {
+  .card { padding: 20px; }
+  .card-lg, .hero { padding: 20px; }
+}
 .tint { background: var(--green-tint); border-radius: 16px; padding: 20px 24px; color: var(--green-dark); }
 .notice { display: flex; gap: 12px; align-items: flex-start; background: var(--amber-box); border: 1px solid var(--amber-line); border-radius: 12px; padding: 14px 20px; color: var(--amber-ink); font-size: 14px; line-height: 1.5; }
 .notice p { margin: 0; }

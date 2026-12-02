@@ -12,9 +12,9 @@ const pillarCards = [
 export default function HomePage() {
   return (
     <main className="wrap" style={{ gap: 40 }}>
-      <section className="card row between items-end gap-24" style={{ padding: 40 }}>
-        <div className="stack gap-16" style={{ flex: '1 1 520px' }}>
-          <span className="pill pill-green" style={{ alignSelf: 'flex-start' }}>Indicative pre-screening · not a GBI or GreenRE rating</span>
+      <section className="card hero row between items-end gap-24">
+        <div className="stack gap-16" style={{ flex: '1 1 520px', minWidth: 0 }}>
+          <span className="pill pill-green" style={{ alignSelf: 'flex-start', whiteSpace: 'normal' }}>Indicative pre-screening · not a GBI or GreenRE rating</span>
           <h1 className="hero-title">Check a housing project against green-building criteria</h1>
           <p className="lead" style={{ fontSize: 17 }}>
             Score the design on four pillars, then see estimated household bill savings and carbon avoided. It takes about
