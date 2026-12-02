@@ -119,6 +119,12 @@ main.wrap.page-tight { gap: var(--space-6); }
 main.wrap.page-roomy { gap: var(--space-10); }
 @media (max-width: 640px) { .wrap { padding-left: var(--space-4); padding-right: var(--space-4); } }
 
+/* Responsive views (issue #4). Phone: up to 640px. Tablet and up: 641px and wider.
+   Render both views of the same data; the hidden one is display: none, so it is out of the
+   accessibility tree too. */
+@media (max-width: 640px) { .only-wide { display: none !important; } }
+@media (min-width: 641px) { .only-narrow { display: none !important; } }
+
 .stack { display: flex; flex-direction: column; }
 .row { display: flex; flex-wrap: wrap; }
 .split { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
@@ -176,7 +182,7 @@ main.wrap.layout-toc { flex-direction: row; flex-wrap: wrap; align-items: flex-s
 /* Site header and main nav */
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); padding-top: var(--space-3); padding-bottom: var(--space-3); }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand { display: flex; align-items: center; gap: 10px; min-height: var(--tap); text-decoration: none; color: var(--ink); }
 .brand:hover { color: var(--ink); }
 .brand-logo { color: var(--green); flex: none; }
 .brand-name { display: block; font-family: var(--font-heading); font-weight: 700; font-size: 18px; line-height: 1.15; }
@@ -184,6 +190,14 @@ main.wrap.layout-toc { flex-direction: row; flex-wrap: wrap; align-items: flex-s
 .nav { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .nav a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 14px; border-radius: var(--radius-sm); font-size: var(--fs-md); font-weight: 600; text-decoration: none; color: var(--body); }
 .nav a[aria-current="page"] { color: var(--green); background: var(--green-tint); }
+/* Menu button: phones only. The nav collapses behind it (components/SiteHeader.tsx). */
+.nav-toggle { display: none; align-items: center; gap: var(--space-2); min-height: var(--tap); min-width: var(--tap); padding: 0 var(--space-3); border: 1px solid var(--field-line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font-size: var(--fs-md); font-weight: 600; font-family: inherit; cursor: pointer; }
+@media (max-width: 640px) {
+  .nav-toggle { display: inline-flex; }
+  .site-header .nav { display: none; flex-basis: 100%; flex-direction: column; gap: var(--space-1); padding-bottom: var(--space-2); }
+  .site-header.is-open .nav { display: flex; }
+  .nav a { padding: 0 var(--space-3); }
+}
 
 /* Icons: stroke icons coloured with currentColor */
 .icon { flex: none; }
@@ -202,6 +216,8 @@ main.wrap.layout-toc { flex-direction: row; flex-wrap: wrap; align-items: flex-s
 @media (max-width: 640px) {
   .card { padding: var(--space-5); }
   .card-lg, .hero { padding: var(--space-5); }
+  .card-flush { padding: 0; }
+  .card-flush-title { padding-left: var(--space-5); padding-right: var(--space-5); }
 }
 
 /* Callouts */
@@ -237,7 +253,9 @@ main.wrap.layout-toc { flex-direction: row; flex-wrap: wrap; align-items: flex-s
 .btn-secondary { background: var(--surface); color: var(--green); border-color: var(--green-line); }
 .btn-secondary:hover { border-color: var(--green); }
 .btn-sm { min-height: var(--tap); padding: 0 var(--space-4); font-size: var(--fs-md); }
-.link-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-2); font-size: var(--fs-md); font-weight: 600; }
+.link-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); padding: 0 var(--space-2); font-size: var(--fs-md); font-weight: 600; }
+/* A list of links, one per line, each a full touch target (e.g. the form error summary) */
+.link-list a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .link-flush { padding-left: 0; }
 button.link-btn { background: none; border: none; color: var(--green); font-family: inherit; cursor: pointer; text-decoration: underline; }
 .page-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-2); }
@@ -268,6 +286,7 @@ button.link-btn { background: none; border: none; color: var(--green); font-fami
 
 /* Data tables */
 .table-box { overflow-x: auto; position: relative; }
+.table-box:focus-visible { outline-offset: -3px; }
 table.data { width: 100%; border-collapse: collapse; font-size: var(--fs-base); }
 table.data caption { text-align: left; font-size: var(--fs-md); font-weight: 600; padding-bottom: var(--space-2); }
 table.data th { text-align: left; font-size: var(--fs-sm); color: var(--muted); font-weight: 600; padding: 10px var(--space-3); border-bottom: 1px solid var(--line); }
@@ -277,12 +296,25 @@ table.data .num { text-align: right; }
 table.data.data-sm { min-width: 560px; }
 table.data.data-md { min-width: 640px; }
 table.data.data-lg { min-width: 720px; }
+/* Tablets: let wide tables fit their box instead of scrolling. On phones the data-lg tables
+   switch to card lists and the rest scroll inside their box. */
+@media (min-width: 641px) and (max-width: 900px) { table.data.data-md, table.data.data-lg { min-width: 0; } }
 /* Table flush with the card's content edge (inside a padded card) */
 table.data.data-flush th:first-child, table.data.data-flush td:first-child { padding-left: 0; }
 /* Table edge to edge in a card-flush: indent first and last columns to the card padding */
 .card-flush table.data th:first-child, .card-flush table.data td:first-child { padding-left: var(--space-6); }
 .card-flush table.data th:last-child, .card-flush table.data td:last-child { padding-right: var(--space-6); }
 .score-cell { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+
+/* Item list: a table's rows as stacked cards on phones (drafts, gains, pipeline projects) */
+.item-list > li { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid var(--line-soft); }
+.item-list > li:first-child { border-top: none; padding-top: 0; }
+.card-flush .item-list > li, .card-flush.item-list > li { padding-left: var(--space-5); padding-right: var(--space-5); }
+.card-flush .item-list > li:first-child, .card-flush.item-list > li:first-child { padding-top: var(--space-4); }
+.item-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.item-head > :last-child { flex: none; }
+.item-title { flex: 1 1 auto; min-width: 0; font-size: var(--fs-base); font-weight: 600; color: var(--ink); }
+.item-meta { margin: 0; font-size: var(--fs-md); color: var(--muted); }
 
 /* Definition list of facts (Review, Methodology) */
 .facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px var(--space-6); }
@@ -291,9 +323,16 @@ table.data.data-flush th:first-child, table.data.data-flush td:first-child { pad
 
 /* Step bar */
 .stepper { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.stepper a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-full); font-size: var(--fs-md); font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.stepper a { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-full); font-size: var(--fs-md); font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
 .stepper a.done { background: var(--green-tint); color: var(--green); border-color: var(--green-line); }
 .stepper a[aria-current="step"] { background: var(--green); color: var(--text-inverse); border-color: var(--green); }
+/* Phones: one row of numbered steps; the labels stay for screen readers. The page eyebrow
+   ("Step 2 of 6") and title name the current step. */
+@media (max-width: 640px) {
+  .stepper { flex-wrap: nowrap; justify-content: space-between; gap: var(--space-1); }
+  .stepper a { justify-content: center; min-width: var(--tap); padding: 0; }
+  .stepper-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 /* Criterion card (Pillar screens) */
 .criterion-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }

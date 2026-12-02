@@ -60,7 +60,7 @@ export default async function ProjectDetailsPage({ searchParams }: { searchParam
 
       {invalid && (
         <Notice tone="error" title="5 details need fixing before you go on">
-          <ul>
+          <ul className="link-list">
             <li><a href="#pname">{errors.pname}</a></li>
             <li><a href="#agency">{errors.agency}</a></li>
             <li><a href="#units">{errors.units}</a></li>

@@ -128,7 +128,7 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 | Text link button | `link-btn` (`link-flush` to align with text) | Row actions such as Edit, Answer now. 44px tap height. |
 | Step bar | `stepper` with `.done` and `aria-current="step"` | `components/Stepper.tsx` |
 | Skip link | `skip-link`, targets `#content` (`content-target`) in `app/layout.tsx` | First tab stop on every page; hidden until focused |
-| Main nav | `site-header`, `nav` with `aria-current="page"` | `components/SiteHeader.tsx` |
+| Main nav | `site-header`, `nav` with `aria-current="page"`; `nav-toggle` Menu button on phones | `components/SiteHeader.tsx` |
 | Tabs | `tabs` with `aria-current="page"` | Results views |
 | Card | `card` (+ `card-lg` 28px, `card-compact` 20px, `card-flush` 0 padding) | 16px radius, 1px border |
 | Status badge | `pill` + `pill-green` / `pill-amber` / `pill-red` / `pill-strong` (+ `pill-lg`, `pill-wrap`) | Bands, answered state, factor status |
@@ -136,8 +136,10 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 | Progress row | `progress-row` with `-name`, `-count`, `-bar`, `-pct` | Review: one row per pillar |
 | Band scale | `band-scale`, `band-marker`, `band-labels` | Scorecard |
 | Range bar | `range` | Impact estimate low–high with central marker |
-| Data table | `table-box` > `table.data` (+ `data-compact`, `data-flush`, `data-sm`/`md`/`lg` minimum widths) | Scrolls inside its box on small screens. `.num` right-aligns numbers. |
+| Data table | `components/TableScroll.tsx` (`table-box`, a focusable region) > `table.data` (+ `data-compact`, `data-flush`, `data-sm`/`md`/`lg` minimum widths) | Scrolls inside its box on small screens. `.num` right-aligns numbers. |
 | Facts list | `dl.facts` | Label/value pairs |
+| Item list | `list-plain item-list` > `li` with `item-head`, `item-title`, `item-meta` | A table's rows as cards on phones |
+| Link list | `link-list` on a `ul` | One link per line, each 44px tall (form error summary) |
 | Form field | `form-grid` > `field` (`full` for whole row) > `label` + `input`/`select` | 46px tall inputs. `form-card` for the form container, `form-actions` for its buttons. |
 | Answer option | `option` with `aria-pressed` | Pillar criteria |
 | Filter chip | `chip` with `aria-pressed` | Pipeline agency filter |
@@ -154,6 +156,47 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 | Mockup state switcher | `statebar` (`components/StateBar.tsx`) | Design review only; removed when screens use real data |
 | Formula | `pre.formula` | Methodology |
 | Page actions | `page-actions` | Back / Next row at the end of a step |
+
+## Responsive layouts
+
+Designed for three widths (issue #4). Check every change at 375px and 768px.
+
+| Range | Name | What changes |
+|---|---|---|
+| up to 640px | Phone | 16px page padding, smaller titles, Menu button, numbered step bar, wide tables become card lists, one column |
+| 641–900px | Tablet | Desktop layout, but side panels sit below the main content and wide tables drop their minimum width so they fit |
+| 901px and up | Desktop | As designed in the mockup |
+
+**Rules**
+
+- **No sideways page scroll.** Only a table may scroll sideways, inside its own `TableScroll` box, which takes keyboard focus so arrow keys scroll it.
+- **Touch targets at least 44 × 44px** (`--tap`) for every button, link, input and select. The only exceptions are links inside a sentence (WCAG 2.5.8 inline exception) and the mockup's design-review bars (`mockbar`, `statebar`).
+- **Show one view, not two half-views.** Where a table becomes cards, render both and hide one with `only-wide` / `only-narrow` (`display: none`, so screen readers get only the visible one).
+- **Side panels drop below.** `.split-side` wraps under `.split-main` when there's no room for both (phones and tablets).
+- **Options wrap.** Answer options, filter chips and actions sit in wrapping rows; never shrink their text to make them fit.
+
+**Shared parts**
+
+| Part | Phone (≤640px) | Tablet (768px) |
+|---|---|---|
+| Header and main nav | Brand and a **Menu** button (`aria-expanded`). The menu opens as a full-width list under the header and closes on Escape, on choosing a link, or on page change. | Brand left, three nav links right, as on desktop |
+| Six-step bar | One row of numbered steps (1–6), current step filled. Labels stay for screen readers; the eyebrow ("Step 2 of 6 · Pillar 1 of 4") and page title name the step. | All six steps with labels in one row |
+| Mockup banner and state bar | Wrap onto several lines (design review only) | One or two lines |
+
+**Screens**
+
+| Screen | Phone (≤640px) | Tablet (768px) |
+|---|---|---|
+| Home | Hero buttons stack. **Drafts list becomes cards**: name and action on the first line, problem badge, agency · units · last edited, progress bar. Pillar cards in one column. | Drafts table fits the card; pillar cards in two columns |
+| Project details | Form fields in one column; "Why we ask" panel below the form; error summary links each 44px tall | Fields in two columns; panel below the form |
+| Pillar screens (4) | Criterion cards full width; answer options wrap onto several lines; score summary and "All pillars" below the criteria | Same, with options on one or two lines |
+| Review | Each pillar row wraps onto three lines; completeness panel below | Each pillar row on one line; completeness panel below |
+| Scorecard | Overall score card, then pillar bars. **Where to gain points becomes cards**: criterion and gain on the first line, pillar and current score below. | Overall score card above the pillar bars; gains table fits |
+| Impact estimate | Figure cards in one column; assumptions table scrolls inside its box; "What drives these savings" below | Figure cards in three columns; assumptions table fits; "What drives these savings" below |
+| Methodology | "On this page" menu above the content; weights and bands tables stack; factor register scrolls inside its box | Menu above the content; factor register fits |
+| Agency pipeline | KPI cards in one column; agency chips wrap. **Projects become cards**: name and score with band on the first line, agency · state · units · stage below. "Projects by stage" below. | KPI cards in three columns; projects table fits; "Projects by stage" below |
+
+`tests/e2e/responsive.spec.ts` opens every screen state at 375px and 768px and fails on sideways page scroll or a touch target under 44px.
 
 ## Icons
 

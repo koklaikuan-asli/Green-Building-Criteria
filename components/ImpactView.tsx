@@ -6,6 +6,7 @@ import ResultsHeader from '@/components/ResultsHeader';
 import Notice from '@/components/Notice';
 import { currentCriteriaSet } from '@/config/criteria';
 import { impactFactors, impactHousehold, impactProject } from '@/lib/mockData';
+import TableScroll from '@/components/TableScroll';
 
 type Scope = 'household' | 'project';
 
@@ -70,7 +71,7 @@ export default function ImpactView({ state }: { state: string }) {
       <div className="split">
         <section className="card card-lg split-main">
           <h2 className="card-title">Assumptions behind this estimate</h2>
-          <div className="table-box">
+          <TableScroll label="Assumptions">
             <table className="data data-sm data-compact data-flush">
               <thead>
                 <tr><th>Factor</th><th>Value used</th><th>Source</th></tr>
@@ -85,7 +86,7 @@ export default function ImpactView({ state }: { state: string }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <Link href="/methodology" className="link-btn link-flush self-start">How these estimates are calculated</Link>
         </section>
 

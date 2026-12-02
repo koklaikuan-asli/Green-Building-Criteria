@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { screenStates } from '@/lib/mockStates';
+import TableScroll from '@/components/TableScroll';
 
 export const metadata: Metadata = {
   title: 'Screen states · GreenAfford Criteria Checker (mockup)',
@@ -23,7 +24,7 @@ export default function StatesPage() {
       {screenStates.map((screen) => (
         <section key={screen.id} className="card card-flush">
           <h2 className="card-title card-flush-title">{screen.name}</h2>
-          <div className="table-box">
+          <TableScroll label="Screen states">
             <table className="data data-md">
               <thead>
                 <tr>
@@ -49,7 +50,7 @@ export default function StatesPage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
       ))}
     </main>

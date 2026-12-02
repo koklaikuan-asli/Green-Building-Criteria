@@ -4,6 +4,7 @@ import Notice from '@/components/Notice';
 import { currentCriteriaSet } from '@/config/criteria';
 import { gains, pillarResults } from '@/lib/mockData';
 import { pickState, type SearchParams } from '@/lib/mockStates';
+import TableScroll from '@/components/TableScroll';
 
 const overall = 57;
 const unanswered = 4;
@@ -91,7 +92,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
           <h2 className="card-title">Where to gain points</h2>
           <span className="small">Sorted by gain to the overall score</span>
         </div>
-        <div className="table-box">
+        <TableScroll label="Where to gain points" className="only-wide">
           <table className="data data-md data-flush">
             <thead>
               <tr>
@@ -112,7 +113,18 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
+        <ul className="list-plain item-list only-narrow" aria-label="Where to gain points">
+          {gains.map((g) => (
+            <li key={g.id}>
+              <div className="item-head">
+                <span className="item-title"><strong>{g.id}</strong> {g.title}</span>
+                <span className="positive">{g.gain}</span>
+              </div>
+              <p className="item-meta">{g.pillar} · Now: {g.now}</p>
+            </li>
+          ))}
+        </ul>
         <button type="button" className="btn btn-secondary btn-sm self-start">Show all {totalCriteria} criteria</button>
       </section>
 

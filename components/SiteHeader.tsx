@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 const links = [
   { href: '/', label: 'Assessments', match: (p: string) => p === '/' || p.startsWith('/assess') || p.startsWith('/results') },
@@ -11,8 +12,24 @@ const links = [
 
 export default function SiteHeader() {
   const pathname = usePathname() ?? '/';
+  // Phones only: the nav collapses behind a Menu button (issue #4). Wider screens always show it.
+  const [open, setOpen] = useState(false);
+  const [shownFor, setShownFor] = useState(pathname);
+  if (shownFor !== pathname) {
+    // Close the menu after navigating to another page.
+    setShownFor(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
-    <header className="site-header">
+    <header className={open ? 'site-header is-open' : 'site-header'}>
       <div className="wrap header-inner">
         <Link href="/" className="brand">
           <svg className="brand-logo" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -24,9 +41,21 @@ export default function SiteHeader() {
             <span className="brand-sub">Criteria Checker · MVP</span>
           </span>
         </Link>
-        <nav aria-label="Main" className="nav">
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls="main-nav"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+          Menu
+        </button>
+        <nav id="main-nav" aria-label="Main" className="nav">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={l.match(pathname) ? 'page' : undefined}>
+            <Link key={l.href} href={l.href} aria-current={l.match(pathname) ? 'page' : undefined} onClick={() => setOpen(false)}>
               {l.label}
             </Link>
           ))}
