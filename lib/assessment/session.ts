@@ -92,19 +92,24 @@ export class DraftSession {
     if (s) this.change(withProject(s.assessment, changes, this.now()));
   }
 
-  /** Sets an answer. An answer that doesn't fit the criteria set is refused and nothing changes. */
+  /**
+   * Sets an answer. An answer that doesn't fit the criteria set is refused and nothing changes.
+   * Setting the answer it already has changes nothing and saves nothing (safe to repeat).
+   */
   setAnswer(criterionId: string, value: AnswerValue): AnswerChange | { ok: false; problem: 'not-ready' } {
     const s = this.ready();
     if (!s) return { ok: false, problem: 'not-ready' };
     const result = withAnswer(s.assessment, s.criteriaSet, criterionId, value, this.now());
-    if (result.ok) this.change(result.assessment);
+    if (result.ok && result.assessment !== s.assessment) this.change(result.assessment);
     return result;
   }
 
+  /** Clears an answer. Clearing one that isn't answered changes nothing and saves nothing. */
   clearAnswer(criterionId: string): void {
     const s = this.ready();
-    if (!s || !(criterionId in s.assessment.answers)) return;
-    this.change(withoutAnswer(s.assessment, criterionId, this.now()));
+    if (!s) return;
+    const next = withoutAnswer(s.assessment, criterionId, this.now());
+    if (next !== s.assessment) this.change(next);
   }
 
   /** Saves now instead of waiting: when the page is hidden, and for "Try again". */
