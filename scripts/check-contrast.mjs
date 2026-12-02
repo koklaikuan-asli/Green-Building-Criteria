@@ -62,6 +62,8 @@ const pairs = [
   ['ink', 'red-box', TEXT, 'Strong text in error notices'],
   ['red-ink', 'surface', TEXT, 'Field errors, failed save status in cards'],
   ['red-ink', 'bg', TEXT, 'Failed save status on the page'],
+  ['text-inverse', 'red-ink', TEXT, 'Danger button (Delete, Leave and discard)'],
+  ['text-inverse', 'red-ink-dark', TEXT, 'Danger button hover'],
   ['muted', 'track', TEXT, 'Disabled button'],
   ['muted', 'code-bg', TEXT, 'Mockup state switcher label'],
   ['ink', 'code-bg', TEXT, 'Formula block'],

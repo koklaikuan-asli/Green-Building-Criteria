@@ -1,6 +1,6 @@
 # Screen states
 
-Every state each of the 11 screens can be in, beyond the sample data the mockup shows by default (issue #3). Ticket #26 builds them on real data.
+Every state each screen can be in, beyond the sample data the mockup shows by default (issue #3), plus the screens and dialogs the first mockup left out (issue #5): the import flow, confirm dialogs, the all-criteria view and the data explainer. Ticket #26 builds them on real data.
 
 **See them:** open [`/states`](https://green-building-criteria.vercel.app/states) for a list with links, or use the **Mockup states** bar under the site header on any screen. A state is a query parameter, for example `/?state=empty`. The switches live in [`lib/mockStates.ts`](../lib/mockStates.ts) and exist only in the mockup.
 
@@ -22,6 +22,7 @@ GACC has no server (ARCHITECTURE.md, ADR-01), so there are no loading, network o
 
 5. **Errors on a form** appear twice: an error summary at the top that links to each field, and a message under the field. Each invalid field gets `aria-invalid="true"` and `aria-describedby` pointing at its message.
 6. **A blocked action** stays visible, shown as disabled (`aria-disabled="true"`), with the reason right next to it and a link to fix it.
+7. **Confirm before losing work, and only then.** Deleting a draft, discarding a new one, and leaving a page whose changes aren't saved each ask first. The title is the question ("Delete "…"?"). The text says what is lost, that it can't be undone, and how to keep a copy. Buttons say what they do ("Delete draft", never "OK"). The safe choice comes first and has focus when the dialog opens; the destructive one is red and last. Autosaved changes need no "discard changes" prompt.
 
 ## Shared pieces
 
@@ -29,7 +30,9 @@ GACC has no server (ARCHITECTURE.md, ADR-01), so there are no loading, network o
 |---|---|---|
 | `Notice` | [`components/Notice.tsx`](../components/Notice.tsx) | Title, text and optional action buttons. Tones: error, warning, success, info. |
 | `SaveStatus` | [`components/SaveStatus.tsx`](../components/SaveStatus.tsx) | Autosave indicator: **Saved in this browser** · **Saving…** · **Not saved**. `role="status"` so screen readers hear changes. |
-| `BrowserOnlyNote` | [`components/BrowserOnlyNote.tsx`](../components/BrowserOnlyNote.tsx) | Reminder that drafts live only in this browser. Shown on Home under the drafts. |
+| `BrowserOnlyNote` | [`components/BrowserOnlyNote.tsx`](../components/BrowserOnlyNote.tsx) | Reminder that drafts live only in this browser. Shown on Home under the drafts. Links to the explainer (`/your-data`). |
+| `ConfirmDialog` | [`components/ConfirmDialog.tsx`](../components/ConfirmDialog.tsx) | Modal `<dialog>` opened with `showModal()`: focus is trapped, Escape cancels, focus starts on the action marked `data-autofocus`. In the mockup each dialog is a screen state. |
+| Danger button | `.btn-danger` | Red button for the destructive choice in a confirm dialog. Nowhere else. |
 | Empty state | `.empty-state` | Icon, title, one sentence, then the next action. |
 | Field error | `.field-error`, `[aria-invalid="true"]` | Red text under the field, 2px red border. |
 
@@ -41,9 +44,23 @@ GACC has no server (ARCHITECTURE.md, ADR-01), so there are no loading, network o
 | No drafts yet | Empty state: "No draft assessments yet", with **Start new assessment** and **Import JSON file**. It mentions that clearing browser data removes drafts. |
 | Draft problems | Warning "2 drafts need attention". The row for the older-criteria draft gets an amber "Older criteria set (2025.2)" pill and **Update and open**. The row for the unreadable draft gets a red "Can't be read" pill, "Saved data is damaged" and **Delete**. |
 | Import worked | Success: "Imported "Sample: Flat Desa Indah"". The new draft is at the top of the table. |
-| Import: wrong file type | Error: ""site-photos.zip" isn't an assessment file". Says only exported .json files can be imported. Button: **Choose another file**. |
-| Import: fails validation | Error: ""residensi-a.json" couldn't be imported". Says nothing was imported, lists each problem (field or criterion, and what's wrong) and suggests asking the sender to export it again. |
-| Import: older criteria set | Warning: the file was made with criteria set 2025.2. Says what updating does (unchanged answers kept, changed and new criteria become not answered, the score may change). Buttons: **Import and update to 2026.1** and **Cancel**. |
+| Delete draft | Each draft has **Delete** next to its main action. Dialog: "Delete "Sample: Residensi Block A"?" Says the draft and its answers are removed from this browser, it can't be undone and GACC keeps no other copy. Buttons: **Cancel** (focused), **Export JSON first**, **Delete draft** (red). |
+| Delete damaged draft | From **Delete** on the "Can't be read" draft. Dialog: "Delete the draft that can't be read?" Says it can't be opened or exported, deleting can't be undone, and an earlier JSON export can be imported afterwards. Buttons: **Cancel** (focused), **Delete draft** (red). |
+
+The import errors that #3 put on Home are now steps of the import flow below (issue #5). **Import JSON file** on Home, the Scorecard and the explainer opens `/import`.
+
+## Import JSON file (`/import`)
+
+Three steps: **Choose file**, **Check**, **Import**. The file is read in the browser and validated with Zod before anything is saved; nothing is uploaded.
+
+| State | What it shows |
+|---|---|
+| Choose file (default) | File picker for .json files, with "Only files exported from GACC can be imported" and drop support. **Cancel** goes back to Assessments. |
+| Wrong file type | Error: ""site-photos.zip" isn't an assessment file". Says nothing was imported and only exported .json files work. The picker gets a red border; the user chooses again. |
+| Fails validation | Error: ""residensi-a.json" couldn't be imported". Says nothing was imported, lists each problem (field or criterion, and what's wrong) and suggests asking the sender to export it again. |
+| Preview | The file's project name, agency, state, units, criteria answered, criteria set and export date, so the user can check it's the right file. Says it's added as a new draft and nothing else changes. Buttons: **Choose another file**, **Import draft**. Importing goes to Home, "Import worked". |
+| Older criteria set | Preview with the set shown as an amber "2025.2 (older)" pill, and a warning saying what updating does (unchanged answers kept, changed and new criteria become not answered, the score may change, the file isn't changed). Button: **Import and update to 2026.1**. |
+| Already saved here | Preview with a warning that this assessment is already in this browser, comparing the last-edited and export dates. Buttons: **Replace my copy** (the warning says it overwrites the answers saved here) and **Import as a copy** (primary, keeps both). |
 | Storage blocked | Error: "This browser is blocking storage, so drafts can't be saved". Explains private windows and site-data settings, and that work is lost when the tab closes unless exported. |
 | Storage full | Error: "Browser storage is full, so new changes can't be saved". Export old drafts, then delete them. |
 
@@ -55,6 +72,8 @@ GACC has no server (ARCHITECTURE.md, ADR-01), so there are no loading, network o
 | Saving | **Saving…** with a clock icon. |
 | Save failed | **Not saved** in red, plus the error "Your latest changes aren't saved", with **Try again** and **Export JSON**. |
 | Validation errors | Error summary "5 details need fixing before you go on", linking to each field, and a message under each field. Covers text, select and number fields. Pressing **Next** with errors keeps the user on the page and moves focus to the summary. (In the mockup, Next just reloads this state.) |
+| Discard new assessment | **Cancel** on an assessment that was just started. Dialog: "Discard this new assessment?" Says it's removed from this browser with the details entered, and can't be undone. Buttons: **Keep editing** (focused), **Keep as a draft**, **Discard** (red). |
+| Leave with unsaved changes | Saving has failed and the user tries to leave (Cancel, a step, or the main menu). Dialog: "Leave without saving your latest changes?" Says changes since the last save are lost if they leave. Buttons: **Stay on this page** (focused), **Export JSON**, **Leave and lose changes** (red). Closing the tab can only use the browser's own "Leave site?" prompt. The same dialog applies on the Pillar screens. |
 
 Validation rules (the wording to use):
 
@@ -97,6 +116,15 @@ The ranges are draft limits for catching typos. Confirm them with the criteria a
 | Complete | No warning. The score card says all criteria were answered. |
 | Draft can't be read | Error: "This draft can't be read, so there are no results to show", with **Back to Assessments** and **Import JSON file**. No scores are shown. |
 
+## All criteria (`/results/criteria`)
+
+Opened from **Show all 19 criteria** on the Scorecard. One card per pillar (points earned, available and weight), then each criterion: ID and title, answer, points, and the overall gain if maxed. Each row links to its Pillar screen (**Answer** or **Change**). On phones the tables become card lists.
+
+| State | What it shows |
+|---|---|
+| With gaps (default) | Warning: "4 of 19 criteria not answered", saying they score 0 so the score may be too low, with **Answer the missing criteria**. Unanswered criteria show an amber "Not answered" pill. |
+| Complete | No warning. Criteria already at full points show "–" for gain. |
+
 ## Impact estimate (`/results/impact`)
 
 | State | What it shows |
@@ -116,3 +144,14 @@ There are no other states. The page has no user data, and its factor register al
 |---|---|
 | Mock data (default) | Example projects with the "Mock data" banner. |
 | No projects | Empty table for the chosen agency: "No SPNB projects screened yet", with **Show all agencies**. Average score shows "–" instead of 0%. |
+
+## Your data stays in this browser (`/your-data`)
+
+The explainer, linked from the Home intro, the browser-only reminder and the import page. No other states: it has no user data. Sections:
+
+1. **Where your work is kept**: what is saved (project details, answers, criteria set) and that it doesn't leave the browser unless exported.
+2. **What removes your drafts**: clearing site data, closing a private window, another browser, profile or device, a browser reset or clean-up tool, and Safari removing data for sites not visited in 7 days of use. A full storage stops saving.
+3. **If your drafts are gone**: Home shows "No draft assessments yet"; GACC can't recover them; import an exported file, which holds only what was there at export.
+4. **Keep a copy**: export after changes and keep the file somewhere backed up.
+5. **Move or share an assessment**: export, send, import. Each import is its own copy.
+6. **Shared computers**: anyone on the same browser profile can open your drafts.

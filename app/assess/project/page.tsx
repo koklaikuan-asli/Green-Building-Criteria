@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Stepper from '@/components/Stepper';
 import Notice from '@/components/Notice';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import SaveStatus, { type SaveState } from '@/components/SaveStatus';
 import { LockIcon } from '@/components/Icons';
 import { malaysianStates } from '@/lib/mockData';
@@ -27,7 +28,10 @@ function FieldError({ id, show }: { id: FieldId; show: boolean }) {
 export default async function ProjectDetailsPage({ searchParams }: { searchParams: SearchParams }) {
   const state = pickState('project', (await searchParams).state);
   const invalid = state === 'validation';
-  const save: SaveState = state === 'saving' ? 'saving' : state === 'save-failed' ? 'failed' : 'saved';
+  const leaving = state === 'leave-unsaved';
+  const save: SaveState = state === 'saving' ? 'saving' : state === 'save-failed' || leaving ? 'failed' : 'saved';
+  // Cancel discards a draft that is still new; once saving fails, leaving asks first (issue #5).
+  const cancelHref = save === 'failed' ? '/assess/project?state=leave-unsaved' : '/assess/project?state=discard-new';
 
   return (
     <main className="wrap">
@@ -129,7 +133,7 @@ export default async function ProjectDetailsPage({ searchParams }: { searchParam
           </div>
           <p className="small full field">Project name, agency, state, number of units, unit type and floor area are required.</p>
           <div className="form-actions">
-            <Link href="/" className="btn btn-secondary">Cancel</Link>
+            <Link href={cancelHref} className="btn btn-secondary">Cancel</Link>
             <Link href={invalid ? '/assess/project?state=validation' : '/assess/passive'} className="btn btn-primary">
               Next: Passive architecture
             </Link>
@@ -151,6 +155,41 @@ export default async function ProjectDetailsPage({ searchParams }: { searchParam
           </div>
         </aside>
       </div>
+
+      {state === 'discard-new' && (
+        <ConfirmDialog
+          title="Discard this new assessment?"
+          closeHref="/assess/project"
+          actions={<>
+            <Link href="/assess/project" className="btn btn-secondary" data-autofocus>Keep editing</Link>
+            <Link href="/" className="btn btn-secondary">Keep as a draft</Link>
+            <Link href="/" className="btn btn-danger">Discard</Link>
+          </>}
+        >
+          <p className="text">
+            Discarding removes it from this browser, with the details you’ve entered. This can’t be undone.
+          </p>
+          <p className="text">To finish it later instead, keep it as a draft. It stays on the Assessments page.</p>
+        </ConfirmDialog>
+      )}
+
+      {leaving && (
+        <ConfirmDialog
+          title="Leave without saving your latest changes?"
+          closeHref="/assess/project?state=save-failed"
+          actions={<>
+            <Link href="/assess/project?state=save-failed" className="btn btn-secondary" data-autofocus>Stay on this page</Link>
+            <button type="button" className="btn btn-secondary">Export JSON</button>
+            <Link href="/" className="btn btn-danger">Leave and lose changes</Link>
+          </>}
+        >
+          <p className="text">
+            Browser storage is full or blocked, so the changes you made since 10:42 aren’t saved. If you leave this page,
+            they’re lost.
+          </p>
+          <p className="text">Export a JSON file first to keep them. You can import it again once there’s space.</p>
+        </ConfirmDialog>
+      )}
     </main>
   );
 }

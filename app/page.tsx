@@ -7,6 +7,7 @@ import { BoltIcon, DropIcon, FileIcon, LayersIcon, SunIcon } from '@/components/
 import BrowserOnlyNote from '@/components/BrowserOnlyNote';
 import Notice from '@/components/Notice';
 import TableScroll from '@/components/TableScroll';
+import ConfirmDialog from '@/components/ConfirmDialog';
 
 const pillarCardStyle: Record<PillarId, { Icon: typeof SunIcon; text: string }> = {
   passive: { Icon: SunIcon, text: 'Orientation, cross-ventilation, shading, roof insulation and daylight.' },
@@ -33,59 +34,53 @@ const importedDraft: DraftRow = {
   name: 'Sample: Flat Desa Indah', agency: 'KPKT GLC', units: 300, pct: 100, progress: 'Complete', edited: 'Just now', action: 'View results', href: '/results',
 };
 
+// The import steps and their errors are on /import (issue #5). Home shows only the result.
 function ImportNotice({ state }: { state: string }) {
-  const tryAgain = <button type="button" className="btn btn-secondary btn-sm">Choose another file</button>;
-  switch (state) {
-    case 'import-success':
-      return (
-        <Notice tone="success" title="Imported “Sample: Flat Desa Indah”">
-          <p>It’s now at the top of your drafts and saved in this browser.</p>
-        </Notice>
-      );
-    case 'import-wrong-type':
-      return (
-        <Notice tone="error" title="“site-photos.zip” isn’t an assessment file" actions={tryAgain}>
-          <p>
-            GACC can only import the .json files it exports. Choose a file that ends in .json, or open the draft on the
-            device where it was made and export it again.
-          </p>
-        </Notice>
-      );
-    case 'import-invalid':
-      return (
-        <Notice tone="error" title="“residensi-a.json” couldn’t be imported" actions={tryAgain}>
-          <p>
-            The file isn’t a complete GACC assessment, so nothing was imported. It may have been edited by hand or only
-            partly saved. We found 3 problems:
-          </p>
-          <ul>
-            <li>Project details: number of units is missing</li>
-            <li>EE-02: the answer “6-star” is not one of the options</li>
-            <li>The criteria set version is missing</li>
-          </ul>
-          <p>Ask the person who sent it to export it again from GACC.</p>
-        </Notice>
-      );
-    case 'import-old-version':
-      return (
-        <Notice
-          tone="warning"
-          title="“taman-harmoni.json” was made with an older criteria set (2025.2)"
-          actions={<>
-            <button type="button" className="btn btn-primary btn-sm">Import and update to 2026.1</button>
-            <button type="button" className="btn btn-secondary btn-sm">Cancel</button>
-          </>}
-        >
-          <p>
-            Importing updates it to the current criteria set, 2026.1. Answers to unchanged criteria are kept. 2 criteria
-            changed and 1 is new, so those will show as not answered and the score may change. The file itself is not
-            changed.
-          </p>
-        </Notice>
-      );
-    default:
-      return null;
+  if (state !== 'import-success') return null;
+  return (
+    <Notice tone="success" title="Imported “Sample: Flat Desa Indah”">
+      <p>It’s now at the top of your drafts and saved in this browser.</p>
+    </Notice>
+  );
+}
+
+function DeleteDialogs({ state }: { state: string }) {
+  if (state === 'delete-draft') {
+    return (
+      <ConfirmDialog
+        title={`Delete “${drafts[0].name}”?`}
+        closeHref="/"
+        actions={<>
+          <Link href="/" className="btn btn-secondary" data-autofocus>Cancel</Link>
+          <button type="button" className="btn btn-secondary">Export JSON first</button>
+          <Link href="/" className="btn btn-danger">Delete draft</Link>
+        </>}
+      >
+        <p className="text">
+          This removes the draft and all its answers from this browser. It can’t be undone, and GACC keeps no other copy.
+        </p>
+        <p className="text">If you might need it again, export a JSON file first.</p>
+      </ConfirmDialog>
+    );
   }
+  if (state === 'delete-unreadable') {
+    return (
+      <ConfirmDialog
+        title="Delete the draft that can’t be read?"
+        closeHref="/?state=draft-problems"
+        actions={<>
+          <Link href="/?state=draft-problems" className="btn btn-secondary" data-autofocus>Cancel</Link>
+          <Link href="/?state=draft-problems" className="btn btn-danger">Delete draft</Link>
+        </>}
+      >
+        <p className="text">
+          Its saved data is damaged, so it can’t be opened or exported. Deleting it can’t be undone.
+        </p>
+        <p className="text">If you exported this assessment before, you can import that JSON file afterwards.</p>
+      </ConfirmDialog>
+    );
+  }
+  return null;
 }
 
 function StorageNotice({ state }: { state: string }) {
@@ -130,9 +125,17 @@ function DraftProgress({ d }: { d: DraftRow }) {
 }
 
 function DraftAction({ d }: { d: DraftRow }) {
-  if (d.problem === 'unreadable') return <button type="button" className="link-btn">Delete</button>;
-  if (d.problem === 'old-version') return <Link href="/assess/review" className="link-btn">Update and open</Link>;
-  return <Link href={d.href} className="link-btn">{d.action}</Link>;
+  if (d.problem === 'unreadable') {
+    return <Link href="/?state=delete-unreadable" className="link-btn">Delete<span className="sr-only"> {d.name}</span></Link>;
+  }
+  return (
+    <span className="text-nowrap">
+      {d.problem === 'old-version'
+        ? <Link href="/assess/review" className="link-btn">Update and open</Link>
+        : <Link href={d.href} className="link-btn">{d.action}<span className="sr-only"> {d.name}</span></Link>}
+      <Link href="/?state=delete-draft" className="link-btn">Delete<span className="sr-only"> {d.name}</span></Link>
+    </span>
+  );
 }
 
 /** A table on tablet and desktop, a list of cards on phones (issue #4). */
@@ -190,7 +193,7 @@ function DraftsTable({ rows }: { rows: DraftRow[] }) {
 export default async function HomePage({ searchParams }: { searchParams: SearchParams }) {
   const state = pickState('home', (await searchParams).state);
   const rows: DraftRow[] =
-    state === 'draft-problems' ? problemDrafts : state === 'import-success' ? [importedDraft, ...drafts] : drafts;
+    state === 'draft-problems' || state === 'delete-unreadable' ? problemDrafts : state === 'import-success' ? [importedDraft, ...drafts] : drafts;
 
   return (
     <main className="wrap page-roomy">
@@ -200,12 +203,12 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           <h1 className="hero-title">Check a housing project against green-building criteria</h1>
           <p className="lead lead-lg">
             Score the design on four pillars, then see estimated household bill savings and carbon avoided. It takes about
-            15 minutes, and your answers stay in this browser.
+            15 minutes, and <Link href="/your-data">your answers stay in this browser</Link>.
           </p>
         </div>
         <div className="row gap-12">
           <Link href="/assess/project" className="btn btn-primary">Start new assessment</Link>
-          <button type="button" className="btn btn-secondary">Import JSON file</button>
+          <Link href="/import" className="btn btn-secondary">Import JSON file</Link>
         </div>
       </section>
 
@@ -218,7 +221,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           <span className="small">Saved in this browser only · sample data</span>
         </div>
 
-        {state === 'draft-problems' && (
+        {(state === 'draft-problems' || state === 'delete-unreadable') && (
           <Notice tone="warning" title="2 drafts need attention">
             <p>
               “Sample: Taman Harmoni Phase 2” was made with an older criteria set. Open it to update it; changed criteria
@@ -238,7 +241,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             </p>
             <div className="row gap-12">
               <Link href="/assess/project" className="btn btn-primary">Start new assessment</Link>
-              <button type="button" className="btn btn-secondary">Import JSON file</button>
+              <Link href="/import" className="btn btn-secondary">Import JSON file</Link>
             </div>
           </div>
         ) : (
@@ -266,6 +269,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         GACC gives an indicative pre-screen only. It is not a GBI Malaysia or GreenRE certification.{' '}
         <Link href="/methodology">How scores and estimates are worked out</Link>
       </p>
+      <DeleteDialogs state={state} />
     </main>
   );
 }

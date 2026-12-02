@@ -52,6 +52,7 @@ Everything the screens are built from: colour, type, spacing, components and ico
 | `--red-bg` | `#FBE6E1` | Red pill background |
 | `--red-box` | `#FFF6F3` | Error notice background |
 | `--red-line` | `#E3A99C` | Error notice border |
+| `--red-ink-dark` | `#5C1A0F` | Danger button hover |
 
 ### Score bands
 
@@ -125,6 +126,7 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 |---|---|---|
 | Primary button | `btn btn-primary` | One per view, for the main next step. 48px tall. |
 | Secondary button | `btn btn-secondary` | Other actions. Add `btn-sm` for 44px compact buttons. |
+| Danger button | `btn btn-danger` | Only for the destructive choice in a confirm dialog (Delete draft, Discard). White on `--red-ink`. |
 | Text link button | `link-btn` (`link-flush` to align with text) | Row actions such as Edit, Answer now. 44px tap height. |
 | Step bar | `stepper` with `.done` and `aria-current="step"` | `components/Stepper.tsx` |
 | Skip link | `skip-link`, targets `#content` (`content-target`) in `app/layout.tsx` | First tab stop on every page; hidden until focused |
@@ -153,6 +155,8 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 | Field error | `field-error` under the input; input gets `aria-invalid="true"` and `aria-describedby` | 2px red border |
 | Empty state | `empty-state` | Icon, title, one sentence, next action |
 | Disabled action | `btn` with `aria-disabled="true"` | Always show the reason next to it |
+| Confirm dialog | `components/ConfirmDialog.tsx`: `dialog`, `dialog-title`, `dialog-actions` | Modal `<dialog>` before an action that loses work. Safe choice first and focused, destructive last in `btn-danger`. On phones the actions stack full width in the same order, safe choice on top. See [states.md](./states.md) rule 7. |
+| File picker | `dropzone` (+ `dropzone-error`) | Import step 1. Dashed box with a real `<input type="file">` and its label |
 | Mockup state switcher | `statebar` (`components/StateBar.tsx`) | Design review only; removed when screens use real data |
 | Formula | `pre.formula` | Methodology |
 | Page actions | `page-actions` | Back / Next row at the end of a step |

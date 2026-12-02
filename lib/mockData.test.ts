@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentCriteriaSet } from '@/config/criteria';
 import type { AnswerValue, Criterion } from '@/lib/schema';
-import { bandFor, pillarResults, sampleAnswers } from './mockData';
+import { bandFor, completeSampleAnswers, gains, pillarResults, sampleAnswers, sampleCriterionRows } from './mockData';
 
 const { criteria, pillars } = currentCriteriaSet;
 
@@ -50,5 +50,38 @@ describe('bandFor', () => {
     expect(bandFor(79).label).toBe('Good');
     expect(bandFor(80).label).toBe('Strong');
     expect(bandFor(100)).toEqual({ label: 'Strong', className: 'pill pill-strong' });
+  });
+});
+
+describe('sample criterion rows (All criteria view)', () => {
+  const rows = sampleCriterionRows();
+
+  it('has one row per criterion, with the 4 gaps the Scorecard reports', () => {
+    expect(rows.map((r) => r.id)).toEqual(criteria.map((c) => c.id));
+    expect(rows.filter((r) => r.answer === null).map((r) => r.id)).toEqual(['PA-04', 'EE-05', 'WE-02', 'SM-02']);
+    for (const r of rows.filter((x) => x.answer === null)) expect(r.points).toBe(0);
+  });
+
+  it('adds up to the pillar points the mock results show', () => {
+    for (const p of pillarResults) {
+      const inPillar = rows.filter((r) => r.pillar === p.key);
+      const earned = inPillar.reduce((n, r) => n + r.points, 0);
+      const available = inPillar.reduce((n, r) => n + r.maxPoints, 0);
+      expect(p.points).toBe(`${earned} of ${available} pts`);
+    }
+  });
+
+  it('matches the overall gains on the Scorecard', () => {
+    for (const g of gains) {
+      const row = rows.find((r) => r.id === g.id);
+      expect(`+${row!.overallGain.toFixed(1)} pts`, g.id).toBe(g.gain);
+    }
+  });
+
+  it('leaves nothing to gain once every criterion is maxed', () => {
+    const complete = sampleCriterionRows(completeSampleAnswers());
+    expect(complete.every((r) => r.answer !== null)).toBe(true);
+    // Gaps are filled with the top option; criteria answered below the top still have a gain.
+    expect(complete.find((r) => r.id === 'WE-02')?.overallGain).toBe(0);
   });
 });

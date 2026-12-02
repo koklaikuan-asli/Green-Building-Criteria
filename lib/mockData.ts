@@ -2,7 +2,7 @@
 // The criteria are config (config/criteria/, #7); factors and calculations come later (see ARCHITECTURE.md).
 
 import { currentCriteriaSet } from '@/config/criteria';
-import type { Answers, BandId } from '@/lib/schema';
+import type { Answers, BandId, PillarId } from '@/lib/schema';
 
 /**
  * Sample answers shown on the Pillar screens, keyed by criterion ID: an option `value` for
@@ -25,6 +25,57 @@ export const sampleAnswers: Answers = {
   'SM-04': 'some',
   'SM-05': true,
 };
+
+export interface CriterionRow {
+  id: string;
+  title: string;
+  pillar: PillarId;
+  /** The chosen option's label, "Yes" / "No", or null when not answered. */
+  answer: string | null;
+  points: number;
+  maxPoints: number;
+  /** Points the overall score (0–100) would gain if this criterion were maxed. */
+  overallGain: number;
+}
+
+/**
+ * Mockup only: one row per criterion for the "All criteria" view. Ticket #26 replaces this
+ * with the scoring engine's results; until then it reads points straight from the config.
+ */
+export function sampleCriterionRows(answers: Answers = sampleAnswers): CriterionRow[] {
+  const { criteria, pillars } = currentCriteriaSet;
+  const pillarMax = (id: PillarId) => criteria.filter((c) => c.pillar === id).reduce((n, c) => n + c.maxPoints, 0);
+
+  return criteria.map((c) => {
+    const value = answers[c.id];
+    let answer: string | null = null;
+    let points = 0;
+    if (value !== undefined && value !== null) {
+      if (c.input.kind === 'boolean') {
+        answer = value ? 'Yes' : 'No';
+        points = value ? c.maxPoints : 0;
+      } else if (c.input.kind === 'select') {
+        const option = c.input.options.find((o) => o.value === value);
+        answer = option?.label ?? null;
+        points = option?.points ?? 0;
+      }
+    }
+    const weight = pillars.find((p) => p.id === c.pillar)?.weight ?? 0;
+    const overallGain = ((c.maxPoints - points) / pillarMax(c.pillar)) * weight * 100;
+    return { id: c.id, title: c.title, pillar: c.pillar, answer, points, maxPoints: c.maxPoints, overallGain };
+  });
+}
+
+/** Mockup only: the sample answers with every gap filled with its top option, for "complete" states. */
+export function completeSampleAnswers(): Answers {
+  const filled: Answers = { ...sampleAnswers };
+  for (const c of currentCriteriaSet.criteria) {
+    if (filled[c.id] !== undefined) continue;
+    if (c.input.kind === 'boolean') filled[c.id] = true;
+    else if (c.input.kind === 'select') filled[c.id] = c.input.options[c.input.options.length - 1].value;
+  }
+  return filled;
+}
 
 export const sampleProject = {
   name: 'Sample: Residensi Block A',

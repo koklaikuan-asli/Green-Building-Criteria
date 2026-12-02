@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const links = [
-  { href: '/', label: 'Assessments', match: (p: string) => p === '/' || p.startsWith('/assess') || p.startsWith('/results') },
+  { href: '/', label: 'Assessments', match: (p: string) => p === '/' || p === '/import' || p.startsWith('/assess') || p.startsWith('/results') },
   { href: '/pipeline', label: 'Agency pipeline', match: (p: string) => p.startsWith('/pipeline') },
   { href: '/methodology', label: 'Methodology', match: (p: string) => p.startsWith('/methodology') },
 ];
