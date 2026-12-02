@@ -127,6 +127,7 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 | Secondary button | `btn btn-secondary` | Other actions. Add `btn-sm` for 44px compact buttons. |
 | Text link button | `link-btn` (`link-flush` to align with text) | Row actions such as Edit, Answer now. 44px tap height. |
 | Step bar | `stepper` with `.done` and `aria-current="step"` | `components/Stepper.tsx` |
+| Skip link | `skip-link`, targets `#content` (`content-target`) in `app/layout.tsx` | First tab stop on every page; hidden until focused |
 | Main nav | `site-header`, `nav` with `aria-current="page"` | `components/SiteHeader.tsx` |
 | Tabs | `tabs` with `aria-current="page"` | Results views |
 | Card | `card` (+ `card-lg` 28px, `card-compact` 20px, `card-flush` 0 padding) | 16px radius, 1px border |

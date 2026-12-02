@@ -35,3 +35,22 @@ test('form errors are tied to their fields', async ({ page }) => {
   await expect(units).toHaveAttribute('aria-invalid', 'true');
   await expect(units).toHaveAccessibleDescription('Enter a whole number of units from 1 to 20,000');
 });
+
+test('skip link is the first tab stop and jumps past the header', async ({ page }) => {
+  await page.goto('/assess/project');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to main content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: '1 · Project' })).toBeFocused();
+});
+
+test('keyboard focus stays on the filter after "Show all agencies"', async ({ page }) => {
+  await page.goto('/pipeline?state=no-projects');
+  await page.getByRole('button', { name: 'Show all agencies' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'All agencies' })).toBeFocused();
+  await expect(page.locator('tbody tr')).toHaveCount(8);
+});

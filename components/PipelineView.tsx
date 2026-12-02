@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { InfoIcon } from '@/components/Icons';
 import { bandFor, pipelineProjects } from '@/lib/mockData';
 
@@ -12,6 +12,13 @@ export default function PipelineView({ state }: { state: string }) {
   // "no-projects" shows the empty result for one agency (mockup state, issue #3).
   const noProjects = state === 'no-projects';
   const [agency, setAgency] = useState<AgencyFilter>(noProjects ? 'SPNB' : 'All');
+  const allChip = useRef<HTMLButtonElement>(null);
+
+  // The empty-state button disappears once projects show, so keep keyboard focus on the filter.
+  const showAll = () => {
+    setAgency('All');
+    allChip.current?.focus();
+  };
   const rows = noProjects && agency === 'SPNB' ? [] : pipelineProjects.filter((p) => agency === 'All' || p.agency === agency);
 
   const units = rows.reduce((s, r) => s + r.units, 0);
@@ -41,7 +48,14 @@ export default function PipelineView({ state }: { state: string }) {
         </div>
         <div role="group" aria-label="Filter by agency" className="row gap-8">
           {agencies.map((a) => (
-            <button key={a} type="button" className="chip" aria-pressed={agency === a} onClick={() => setAgency(a)}>
+            <button
+              key={a}
+              ref={a === 'All' ? allChip : undefined}
+              type="button"
+              className="chip"
+              aria-pressed={agency === a}
+              onClick={() => setAgency(a)}
+            >
               {a === 'All' ? 'All agencies' : a}
             </button>
           ))}
@@ -80,7 +94,7 @@ export default function PipelineView({ state }: { state: string }) {
                       <div className="empty-state">
                         <h3 className="card-title">No {agency === 'All' ? '' : `${agency} `}projects screened yet</h3>
                         <p className="text">Projects appear here once the agency has run a pre-screen. Choose another agency, or show all agencies.</p>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAgency('All')}>Show all agencies</button>
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={showAll}>Show all agencies</button>
                       </div>
                     </td>
                   </tr>

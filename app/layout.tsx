@@ -18,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${display.variable}`}>
       <body>
+        <a href="#content" className="skip-link">Skip to main content</a>
         <div className="mockbar">
           Clickable mockup · sample data only · nothing is saved · <Link href="/states">All screen states</Link>
         </div>
@@ -25,7 +26,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
           <StateBar />
         </Suspense>
-        {children}
+        <div id="content" tabIndex={-1} className="content-target">
+          {children}
+        </div>
       </body>
     </html>
   );
