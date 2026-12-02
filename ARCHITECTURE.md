@@ -71,7 +71,7 @@ The MVP is a **single Next.js application** with **no backend database**. All do
 | Styling | Plain CSS with design tokens (CSS custom properties) in `app/globals.css` | Already used by all 11 screens; no extra dependency. See [docs/design-system.md](./docs/design-system.md) and ADR-06 |
 | Forms and validation | React Hook Form + Zod *(proposed)* | One schema handles both form validation and engine input types |
 | Charts | Recharts *(proposed)* | Pillar radar or bar charts and savings visuals |
-| Testing | Vitest (unit), Playwright (e2e smoke) *(proposed)* | The scoring and calculator code must be tested |
+| Testing | Vitest (unit), Playwright (e2e smoke) | The scoring and calculator code must be tested |
 | Source control | GitHub | Pull-request workflow |
 | Hosting / CI | Vercel | Deploys `main` automatically and builds a preview for each PR |
 
@@ -177,31 +177,48 @@ Assessments can be exported and imported as **JSON** so they can be shared witho
 
 ---
 
-## 6. Proposed repository structure
+## 6. Repository structure
+
+Entries marked *(planned)* don't exist yet. Later tickets add them.
 
 ```
-greenafford-mvp/
+Green-Building-Criteria/
 ├─ app/
-│  ├─ page.tsx                  # Landing / start assessment
+│  ├─ page.tsx                  # Home: start or resume an assessment
+│  ├─ layout.tsx
+│  ├─ globals.css               # Design tokens and component classes
 │  ├─ assess/
-│  │  ├─ page.tsx               # Multi-step 4-pillar form
-│  │  └─ results/page.tsx       # Scorecard + impact results
-│  └─ pipeline/page.tsx         # Agency pipeline (mock)
-├─ components/                  # UI: PillarStep, ScoreRadar, ImpactCard, ...
+│  │  ├─ project/page.tsx       # Step 1: project details
+│  │  ├─ [pillar]/page.tsx      # Steps 2–5: passive, energy, water, materials
+│  │  └─ review/page.tsx        # Step 6: review answers and gaps
+│  ├─ results/
+│  │  ├─ page.tsx               # Scorecard
+│  │  └─ impact/page.tsx        # Household and carbon impact estimates
+│  ├─ pipeline/page.tsx         # Agency pipeline (mock)
+│  └─ methodology/page.tsx      # How scores and estimates are worked out
+├─ components/                  # SiteHeader, Stepper, PillarForm, ResultsHeader, Icons
 ├─ lib/
-│  ├─ scoring/                  # scoreAssessment + tests
-│  ├─ impact/                   # energy, water, carbon calculators + tests
-│  ├─ persistence/              # StorageAdapter (localStorage impl)
-│  └─ schema/                   # Zod schemas / shared types
-├─ config/
+│  ├─ mockData.ts               # Sample data for the mockup screens
+│  ├─ scoring/                  # scoreAssessment + tests (planned)
+│  ├─ impact/                   # energy, water, carbon calculators + tests (planned)
+│  ├─ persistence/              # StorageAdapter, localStorage impl (planned)
+│  └─ schema/                   # Zod schemas / shared types (planned)
+├─ config/                      # (planned)
 │  ├─ criteria/                 # CriteriaSet (versioned)
 │  └─ factors/                  # tariffs, emission factors, baselines
-├─ data/mock/pipeline.json
-├─ tests/e2e/                   # Playwright smoke tests
+├─ data/mock/pipeline.json      # (planned)
+├─ tests/e2e/                   # Playwright smoke test
+├─ scripts/check-contrast.mjs   # Design-token contrast check
+├─ docs/design-system.md
+├─ .github/                     # CI workflow, PR template, review guide
+├─ next.config.ts               # Security headers, including the CSP
+├─ eslint.config.mjs · vitest.config.mts · playwright.config.ts
 ├─ .env.example
 ├─ ARCHITECTURE.md
 └─ README.md
 ```
+
+Unit tests sit next to the code they test, as `*.test.ts`.
 
 ---
 
@@ -251,8 +268,8 @@ flowchart LR
     MAIN -->|auto-deploy| PROD[Vercel production]
 ```
 
-- `npm run dev` / `build` / `test` / `lint`
-- PRs must pass typecheck, lint and unit tests before merging. A GitHub Action or Vercel build checks this.
+- `npm run dev` / `build` / `test` / `lint` / `typecheck` / `test:e2e`
+- PRs must pass typecheck, lint, unit tests and the Playwright smoke test before merging. The GitHub Action in `.github/workflows/ci.yml` runs them on every PR.
 - Changes to criteria or factors go through a PR like any code change, which gives them an audit trail.
 
 ---
@@ -289,4 +306,4 @@ flowchart LR
 | Q3 | Pillar weights | Need agreement with stakeholders, since they directly affect the overall score |
 | Q4 | Regional variation | Peninsular vs Sabah vs Sarawak tariffs and grid factors |
 | R1 | Users may treat the score as certification | Mitigated by clear labelling and disclaimers (ADR-04) |
-| R2 | Brief has placeholder links | README's live-preview link and clone URL point to placeholders and need updating |
+| R2 | ~~Brief has placeholder links~~ | Resolved in #2: the README and brief link to the real repository and deployment |
