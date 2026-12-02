@@ -1,13 +1,15 @@
 import Link from 'next/link';
+import { currentCriteriaSet } from '@/config/criteria';
 
+// Project details, one step per pillar in the criteria set, then Review.
 const steps = [
-  { n: 1, label: 'Project', href: '/assess/project' },
-  { n: 2, label: 'Passive', href: '/assess/passive' },
-  { n: 3, label: 'Energy', href: '/assess/energy' },
-  { n: 4, label: 'Water', href: '/assess/water' },
-  { n: 5, label: 'Materials', href: '/assess/materials' },
-  { n: 6, label: 'Review', href: '/assess/review' },
-];
+  { label: 'Project', href: '/assess/project' },
+  ...currentCriteriaSet.pillars.map((p) => ({ label: p.shortName, href: `/assess/${p.id}` })),
+  { label: 'Review', href: '/assess/review' },
+].map((s, i) => ({ ...s, n: i + 1 }));
+
+/** Number of the Review step, the last one. */
+export const reviewStep = steps.length;
 
 export default function Stepper({ current }: { current: number }) {
   return (

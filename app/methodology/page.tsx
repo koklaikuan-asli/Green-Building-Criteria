@@ -1,12 +1,17 @@
-import { factorRegister } from '@/lib/mockData';
+import { currentCriteriaSet } from '@/config/criteria';
+import { bandPillClass, factorRegister } from '@/lib/mockData';
 
-const weights = ['Passive architecture', 'Energy efficiency', 'Water efficiency', 'Sustainable materials'];
-const bands = [
-  { label: 'Not ready', cls: 'pill pill-red', range: '0 to 39%' },
-  { label: 'Emerging', cls: 'pill pill-amber', range: '40 to 59%' },
-  { label: 'Good', cls: 'pill pill-green', range: '60 to 79%' },
-  { label: 'Strong', cls: 'pill pill-strong', range: '80 to 100%' },
-];
+const set = currentCriteriaSet;
+const draft = set.status === 'draft' ? ' (draft)' : '';
+
+const weights = set.pillars.map((p) => ({ name: p.name, weight: `${Math.round(p.weight * 100)}%${draft}` }));
+
+// Each band runs from its minPct up to one below the next band's (the top band to 100%).
+const bands = set.bands.map((b, i) => ({
+  label: b.label,
+  cls: bandPillClass[b.id],
+  range: `${b.minPct} to ${i + 1 < set.bands.length ? set.bands[i + 1].minPct - 1 : 100}%`,
+}));
 
 export default function MethodologyPage() {
   return (
@@ -42,7 +47,7 @@ export default function MethodologyPage() {
                 <thead><tr><th>Pillar</th><th className="num">Weight</th></tr></thead>
                 <tbody>
                   {weights.map((w) => (
-                    <tr key={w}><td>{w}</td><td className="num">25% (draft)</td></tr>
+                    <tr key={w.name}><td>{w.name}</td><td className="num">{w.weight}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -100,7 +105,7 @@ project total  = per-household value × number of units`}</pre>
         <section id="versions" className="card card-lg stack gap-12">
           <h2 className="section-title">Versions and limits</h2>
           <dl className="facts">
-            <div><dt className="small">Criteria set</dt><dd>2026.1 (draft) · 19 criteria</dd></div>
+            <div><dt className="small">Criteria set</dt><dd>{set.version}{draft} · {set.criteria.length} criteria</dd></div>
             <div><dt className="small">Factor set</dt><dd>2026.1 (draft)</dd></div>
           </dl>
           <p className="text">

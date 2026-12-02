@@ -209,9 +209,9 @@ Green-Building-Criteria/
 │  ├─ impact/                   # energy, water, carbon calculators + tests (planned)
 │  ├─ persistence/              # StorageAdapter, localStorage impl (planned)
 │  └─ schema/                   # Shared types and Zod schemas (data model)
-├─ config/                      # (planned)
-│  ├─ criteria/                 # CriteriaSet (versioned)
-│  └─ factors/                  # tariffs, emission factors, baselines
+├─ config/
+│  ├─ criteria/                 # CriteriaSet per version (2026.1 draft) + tests
+│  └─ factors/                  # tariffs, emission factors, baselines (planned)
 ├─ data/mock/pipeline.json      # (planned)
 ├─ tests/e2e/                   # Playwright smoke test
 ├─ scripts/check-contrast.mjs   # Design-token contrast check

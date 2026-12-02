@@ -1,10 +1,13 @@
 import { notFound } from 'next/navigation';
 import PillarForm from '@/components/PillarForm';
-import { pillarOrder, type PillarKey } from '@/lib/mockData';
+import { currentCriteriaSet } from '@/config/criteria';
+import type { PillarId } from '@/lib/schema';
 import { pickState, type SearchParams } from '@/lib/mockStates';
 
+const pillarIds: string[] = currentCriteriaSet.pillars.map((p) => p.id);
+
 export function generateStaticParams() {
-  return pillarOrder.map((pillar) => ({ pillar }));
+  return pillarIds.map((pillar) => ({ pillar }));
 }
 
 export const dynamicParams = false;
@@ -18,6 +21,6 @@ export default async function PillarPage({
 }) {
   const { pillar } = await params;
   const state = pickState('pillar', (await searchParams).state);
-  if (!pillarOrder.includes(pillar as PillarKey)) notFound();
-  return <PillarForm key={state} pillarKey={pillar as PillarKey} state={state} />;
+  if (!pillarIds.includes(pillar)) notFound();
+  return <PillarForm key={state} pillarId={pillar as PillarId} state={state} />;
 }

@@ -1,16 +1,24 @@
 import Link from 'next/link';
+import { currentCriteriaSet } from '@/config/criteria';
+import type { PillarId } from '@/lib/schema';
 import { drafts } from '@/lib/mockData';
 import { pickState, type SearchParams } from '@/lib/mockStates';
 import { BoltIcon, DropIcon, FileIcon, LayersIcon, SunIcon } from '@/components/Icons';
 import BrowserOnlyNote from '@/components/BrowserOnlyNote';
 import Notice from '@/components/Notice';
 
-const pillarCards = [
-  { Icon: SunIcon, name: 'Passive architecture', text: 'Orientation, cross-ventilation, shading, roof insulation and daylight.', count: 5 },
-  { Icon: BoltIcon, name: 'Energy efficiency', text: 'Lighting, fans and air-conditioning, controls, solar PV and envelope heat gain.', count: 5 },
-  { Icon: DropIcon, name: 'Water efficiency', text: 'Efficient fittings, rainwater harvesting, sub-metering and irrigation.', count: 4 },
-  { Icon: LayersIcon, name: 'Sustainable materials', text: 'IBS, recycled content, low-VOC finishes, eco-labels and site waste.', count: 5 },
-];
+const pillarCardStyle: Record<PillarId, { Icon: typeof SunIcon; text: string }> = {
+  passive: { Icon: SunIcon, text: 'Orientation, cross-ventilation, shading, roof insulation and daylight.' },
+  energy: { Icon: BoltIcon, text: 'Lighting, fans and air-conditioning, controls, solar PV and envelope heat gain.' },
+  water: { Icon: DropIcon, text: 'Efficient fittings, rainwater harvesting, sub-metering and irrigation.' },
+  materials: { Icon: LayersIcon, text: 'IBS, recycled content, low-VOC finishes, eco-labels and site waste.' },
+};
+
+const pillarCards = currentCriteriaSet.pillars.map((p) => ({
+  ...pillarCardStyle[p.id],
+  name: p.name,
+  count: currentCriteriaSet.criteria.filter((c) => c.pillar === p.id).length,
+}));
 
 type DraftRow = (typeof drafts)[number] & { problem?: 'old-version' | 'unreadable' };
 
