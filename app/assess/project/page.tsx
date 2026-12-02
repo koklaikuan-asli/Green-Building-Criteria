@@ -15,7 +15,7 @@ export default function ProjectDetailsPage() {
       </div>
 
       <div className="split">
-        <form className="card split-main form-grid" style={{ padding: 32, display: 'grid' }}>
+        <form className="card form-card form-grid">
           <div className="field full">
             <label htmlFor="pname">Project name</label>
             <input id="pname" type="text" placeholder="e.g. Residensi Block A" />
@@ -60,7 +60,7 @@ export default function ProjectDetailsPage() {
               <option>Planning</option><option>Design</option><option>Tender</option><option>Construction</option>
             </select>
           </div>
-          <div className="row between gap-12" style={{ gridColumn: '1 / -1', paddingTop: 16, borderTop: '1px solid var(--line-soft)' }}>
+          <div className="form-actions">
             <Link href="/" className="btn btn-secondary">Cancel</Link>
             <Link href="/assess/passive" className="btn btn-primary">Next: Passive architecture</Link>
           </div>
@@ -68,16 +68,16 @@ export default function ProjectDetailsPage() {
 
         <aside className="split-side">
           <div className="card stack gap-12">
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Why we ask</h2>
-            <ul className="text stack gap-8" style={{ margin: 0, paddingLeft: 18 }}>
-              <li><strong style={{ color: 'var(--ink)' }}>State</strong> sets the electricity tariff and grid emission factor.</li>
-              <li><strong style={{ color: 'var(--ink)' }}>Unit type and floor area</strong> set the baseline household energy and water use.</li>
-              <li><strong style={{ color: 'var(--ink)' }}>Number of units</strong> scales results to the whole project.</li>
+            <h2 className="subheading">Why we ask</h2>
+            <ul className="text list stack gap-8">
+              <li><strong>State</strong> sets the electricity tariff and grid emission factor.</li>
+              <li><strong>Unit type and floor area</strong> set the baseline household energy and water use.</li>
+              <li><strong>Number of units</strong> scales results to the whole project.</li>
             </ul>
           </div>
-          <div className="tint row gap-12" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+          <div className="tint tint-row">
             <LockIcon />
-            <p className="text" style={{ color: 'var(--green-dark)' }}>Saved automatically in this browser. Nothing is sent to a server.</p>
+            <p className="text">Saved automatically in this browser. Nothing is sent to a server.</p>
           </div>
         </aside>
       </div>

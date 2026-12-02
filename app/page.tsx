@@ -11,12 +11,12 @@ const pillarCards = [
 
 export default function HomePage() {
   return (
-    <main className="wrap" style={{ gap: 40 }}>
+    <main className="wrap page-roomy">
       <section className="card hero row between items-end gap-24">
-        <div className="stack gap-16" style={{ flex: '1 1 520px', minWidth: 0 }}>
-          <span className="pill pill-green" style={{ alignSelf: 'flex-start', whiteSpace: 'normal' }}>Indicative pre-screening · not a GBI or GreenRE rating</span>
+        <div className="hero-body stack gap-16">
+          <span className="pill pill-green pill-wrap self-start">Indicative pre-screening · not a GBI or GreenRE rating</span>
           <h1 className="hero-title">Check a housing project against green-building criteria</h1>
-          <p className="lead" style={{ fontSize: 17 }}>
+          <p className="lead lead-lg">
             Score the design on four pillars, then see estimated household bill savings and carbon avoided. It takes about
             15 minutes, and your answers stay in this browser.
           </p>
@@ -28,15 +28,15 @@ export default function HomePage() {
       </section>
 
       <section className="stack gap-16">
-        <div className="row between gap-8" style={{ alignItems: 'baseline' }}>
+        <div className="row between items-baseline gap-8">
           <h2 className="section-title">Your draft assessments</h2>
           <span className="small">Saved in this browser only · sample data</span>
         </div>
-        <div className="card table-box" style={{ padding: 0 }}>
-          <table className="data" style={{ minWidth: 760 }}>
+        <div className="card card-flush table-box">
+          <table className="data data-lg">
             <thead>
               <tr>
-                <th style={{ paddingLeft: 20 }}>Project</th>
+                <th>Project</th>
                 <th>Agency</th>
                 <th>Units</th>
                 <th>Progress</th>
@@ -47,17 +47,17 @@ export default function HomePage() {
             <tbody>
               {drafts.map((d) => (
                 <tr key={d.name}>
-                  <td style={{ paddingLeft: 20, fontWeight: 600 }}>{d.name}</td>
+                  <td className="fw-semibold">{d.name}</td>
                   <td className="muted">{d.agency}</td>
                   <td className="muted">{d.units}</td>
                   <td>
-                    <div className="row items-center gap-12" style={{ flexWrap: 'nowrap' }}>
-                      <div className="bar" style={{ width: 120 }}><span style={{ width: `${d.pct}%` }} /></div>
-                      <span style={{ fontSize: 14 }}>{d.progress}</span>
+                    <div className="row flex-nowrap items-center gap-12">
+                      <div className="bar bar-fixed"><span style={{ width: `${d.pct}%` }} /></div>
+                      <span className="fs-md">{d.progress}</span>
                     </div>
                   </td>
                   <td className="muted">{d.edited}</td>
-                  <td style={{ textAlign: 'right' }}><Link href={d.href} className="link-btn">{d.action}</Link></td>
+                  <td className="text-right"><Link href={d.href} className="link-btn">{d.action}</Link></td>
                 </tr>
               ))}
             </tbody>
@@ -67,11 +67,11 @@ export default function HomePage() {
 
       <section className="stack gap-16">
         <h2 className="section-title">What gets assessed</h2>
-        <div className="grid-auto" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+        <div className="grid-cards">
           {pillarCards.map(({ Icon, name, text, count }) => (
             <div key={name} className="card stack gap-8">
               <Icon />
-              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>{name}</h3>
+              <h3 className="card-title">{name}</h3>
               <p className="text">{text}</p>
               <span className="small">{count} criteria</span>
             </div>
@@ -79,7 +79,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <p className="small" style={{ margin: 0 }}>
+      <p className="small">
         GACC gives an indicative pre-screen only. It is not a GBI Malaysia or GreenRE certification.{' '}
         <Link href="/methodology">How scores and estimates are worked out</Link>
       </p>
