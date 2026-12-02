@@ -6,6 +6,7 @@ import { pickState, type SearchParams } from '@/lib/mockStates';
 import { BoltIcon, DropIcon, FileIcon, LayersIcon, SunIcon } from '@/components/Icons';
 import BrowserOnlyNote from '@/components/BrowserOnlyNote';
 import Notice from '@/components/Notice';
+import TableScroll from '@/components/TableScroll';
 
 const pillarCardStyle: Record<PillarId, { Icon: typeof SunIcon; text: string }> = {
   passive: { Icon: SunIcon, text: 'Orientation, cross-ventilation, shading, roof insulation and daylight.' },
@@ -112,53 +113,77 @@ function StorageNotice({ state }: { state: string }) {
   return null;
 }
 
+function DraftProblem({ d }: { d: DraftRow }) {
+  if (d.problem === 'old-version') return <span className="pill pill-amber self-start">Older criteria set (2025.2)</span>;
+  if (d.problem === 'unreadable') return <span className="pill pill-red self-start">Can’t be read</span>;
+  return null;
+}
+
+function DraftProgress({ d }: { d: DraftRow }) {
+  if (d.problem === 'unreadable') return <span className="fs-md muted">Saved data is damaged</span>;
+  return (
+    <div className="row flex-nowrap items-center gap-12">
+      <div className="bar bar-fixed"><span style={{ width: `${d.pct}%` }} /></div>
+      <span className="fs-md">{d.progress}</span>
+    </div>
+  );
+}
+
+function DraftAction({ d }: { d: DraftRow }) {
+  if (d.problem === 'unreadable') return <button type="button" className="link-btn">Delete</button>;
+  if (d.problem === 'old-version') return <Link href="/assess/review" className="link-btn">Update and open</Link>;
+  return <Link href={d.href} className="link-btn">{d.action}</Link>;
+}
+
+/** A table on tablet and desktop, a list of cards on phones (issue #4). */
 function DraftsTable({ rows }: { rows: DraftRow[] }) {
   return (
-    <div className="card card-flush table-box">
-      <table className="data data-lg">
-        <thead>
-          <tr>
-            <th>Project</th>
-            <th>Agency</th>
-            <th>Units</th>
-            <th>Progress</th>
-            <th>Last edited</th>
-            <th><span className="sr-only">Action</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((d) => (
-            <tr key={d.name}>
-              <td className="fw-semibold">
-                <div className="stack gap-4">
-                  <span>{d.name}</span>
-                  {d.problem === 'old-version' && <span className="pill pill-amber self-start">Older criteria set (2025.2)</span>}
-                  {d.problem === 'unreadable' && <span className="pill pill-red self-start">Can’t be read</span>}
-                </div>
-              </td>
-              <td className="muted">{d.agency}</td>
-              <td className="muted">{d.units || '–'}</td>
-              <td>
-                {d.problem === 'unreadable' ? (
-                  <span className="fs-md muted">Saved data is damaged</span>
-                ) : (
-                  <div className="row flex-nowrap items-center gap-12">
-                    <div className="bar bar-fixed"><span style={{ width: `${d.pct}%` }} /></div>
-                    <span className="fs-md">{d.progress}</span>
-                  </div>
-                )}
-              </td>
-              <td className="muted">{d.edited}</td>
-              <td className="text-right">
-                {d.problem === 'unreadable' && <button type="button" className="link-btn">Delete</button>}
-                {d.problem === 'old-version' && <Link href="/assess/review" className="link-btn">Update and open</Link>}
-                {!d.problem && <Link href={d.href} className="link-btn">{d.action}</Link>}
-              </td>
+    <>
+      <TableScroll label="Your draft assessments" className="card card-flush only-wide">
+        <table className="data data-lg">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Agency</th>
+              <th>Units</th>
+              <th>Progress</th>
+              <th>Last edited</th>
+              <th><span className="sr-only">Action</span></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((d) => (
+              <tr key={d.name}>
+                <td className="fw-semibold">
+                  <div className="stack gap-4">
+                    <span>{d.name}</span>
+                    <DraftProblem d={d} />
+                  </div>
+                </td>
+                <td className="muted">{d.agency}</td>
+                <td className="muted">{d.units || '–'}</td>
+                <td><DraftProgress d={d} /></td>
+                <td className="muted">{d.edited}</td>
+                <td className="text-right"><DraftAction d={d} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
+      <ul className="card card-flush list-plain item-list only-narrow" aria-label="Your draft assessments">
+        {rows.map((d) => (
+          <li key={d.name}>
+            <div className="item-head">
+              <span className="item-title">{d.name}</span>
+              <DraftAction d={d} />
+            </div>
+            <DraftProblem d={d} />
+            <p className="item-meta">{d.problem === 'unreadable' ? `Edited ${d.edited}` : `${d.agency} · ${d.units} units · Edited ${d.edited}`}</p>
+            <DraftProgress d={d} />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

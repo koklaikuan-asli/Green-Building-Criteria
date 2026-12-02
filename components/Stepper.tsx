@@ -22,7 +22,7 @@ export default function Stepper({ current }: { current: number }) {
               className={s.n < current ? 'done' : undefined}
               aria-current={s.n === current ? 'step' : undefined}
             >
-              {s.n} · {s.label}
+              {s.n}<span className="stepper-label"> · {s.label}</span>
             </Link>
           </li>
         ))}

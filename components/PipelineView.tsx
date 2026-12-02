@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { InfoIcon } from '@/components/Icons';
 import { currentCriteriaSet } from '@/config/criteria';
 import { bandFor, pipelineProjects } from '@/lib/mockData';
+import TableScroll from '@/components/TableScroll';
 
 /** Lowest score in the Good band. */
 const goodMin = (() => {
@@ -41,6 +42,14 @@ export default function PipelineView({ state }: { state: string }) {
     { label: 'Average score', value: rows.length ? `${avg}%` : '–', note: 'Indicative pre-screen' },
     { label: 'Good or better', value: `${good} of ${rows.length}`, note: `Score of ${goodMin}% or more` },
   ];
+
+  const emptyState = (
+    <div className="empty-state">
+      <h3 className="card-title">No {agency === 'All' ? '' : `${agency} `}projects screened yet</h3>
+      <p className="text">Projects appear here once the agency has run a pre-screen. Choose another agency, or show all agencies.</p>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={showAll}>Show all agencies</button>
+    </div>
+  );
 
   return (
     <main className="wrap page-tight">
@@ -83,7 +92,7 @@ export default function PipelineView({ state }: { state: string }) {
       <div className="split">
         <section className="card card-flush split-main">
           <h2 className="card-title card-flush-title">Projects</h2>
-          <div className="table-box">
+          <TableScroll label="Projects" className="only-wide">
             <table className="data data-lg">
               <thead>
                 <tr>
@@ -99,11 +108,7 @@ export default function PipelineView({ state }: { state: string }) {
                 {rows.length === 0 && (
                   <tr>
                     <td colSpan={6}>
-                      <div className="empty-state">
-                        <h3 className="card-title">No {agency === 'All' ? '' : `${agency} `}projects screened yet</h3>
-                        <p className="text">Projects appear here once the agency has run a pre-screen. Choose another agency, or show all agencies.</p>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={showAll}>Show all agencies</button>
-                      </div>
+                      {emptyState}
                     </td>
                   </tr>
                 )}
@@ -122,6 +127,24 @@ export default function PipelineView({ state }: { state: string }) {
                 })}
               </tbody>
             </table>
+          </TableScroll>
+          <div className="only-narrow">
+            {rows.length === 0 ? emptyState : (
+              <ul className="list-plain item-list" aria-label="Projects">
+                {rows.map((r) => {
+                  const band = bandFor(r.score);
+                  return (
+                    <li key={r.name}>
+                      <div className="item-head">
+                        <span className="item-title">{r.name}</span>
+                        <span className="score-cell"><strong>{r.score}%</strong><span className={band.className}>{band.label}</span></span>
+                      </div>
+                      <p className="item-meta">{r.agency} · {r.state} · {r.units.toLocaleString('en-MY')} units · {r.stage}</p>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </section>
 

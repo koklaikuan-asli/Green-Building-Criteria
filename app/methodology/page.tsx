@@ -1,5 +1,6 @@
 import { currentCriteriaSet } from '@/config/criteria';
 import { bandPillClass, factorRegister } from '@/lib/mockData';
+import TableScroll from '@/components/TableScroll';
 
 const set = currentCriteriaSet;
 const draft = set.status === 'draft' ? ' (draft)' : '';
@@ -82,7 +83,7 @@ project total  = per-household value × number of units`}</pre>
 
         <section id="factors" className="card card-lg stack gap-12">
           <h2 className="section-title">Factor register</h2>
-          <div className="table-box">
+          <TableScroll label="Factor register">
             <table className="data data-md data-compact data-flush">
               <thead>
                 <tr><th>Factor</th><th>Value</th><th>Source</th><th>Effective</th><th>Status</th></tr>
@@ -99,7 +100,7 @@ project total  = per-household value × number of units`}</pre>
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
 
         <section id="versions" className="card card-lg stack gap-12">
