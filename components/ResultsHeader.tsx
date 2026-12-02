@@ -5,7 +5,7 @@ export default function ResultsHeader({ active }: { active: 'scorecard' | 'impac
   return (
     <>
       <div className="row between items-end gap-16">
-        <div className="stack" style={{ gap: 6 }}>
+        <div className="stack gap-8">
           <span className="eyebrow">
             {sampleProject.name} · {sampleProject.agency} · {sampleProject.units} units · {sampleProject.state}
           </span>

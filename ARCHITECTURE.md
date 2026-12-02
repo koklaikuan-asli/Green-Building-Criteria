@@ -68,7 +68,7 @@ The MVP is a **single Next.js application** with **no backend database**. All do
 |-------|--------|-----|
 | Language | TypeScript (strict) | Typed domain model for criteria and calculations |
 | Framework | Next.js (App Router) + React | Mixes server and client rendering; deploys to Vercel with no setup |
-| Styling | Tailwind CSS *(proposed)* | Fast UI work for an MVP |
+| Styling | Plain CSS with design tokens (CSS custom properties) in `app/globals.css` | Already used by all 11 screens; no extra dependency. See [docs/design-system.md](./docs/design-system.md) and ADR-06 |
 | Forms and validation | React Hook Form + Zod *(proposed)* | One schema handles both form validation and engine input types |
 | Charts | Recharts *(proposed)* | Pillar radar or bar charts and savings visuals |
 | Testing | Vitest (unit), Playwright (e2e smoke) *(proposed)* | The scoring and calculator code must be tested |
@@ -266,6 +266,7 @@ flowchart LR
 | ADR-03 | Domain logic is pure TypeScript with no framework code | Testable, works in both browser and server code, and is ready for a future API |
 | ADR-04 | Results are labelled "indicative pre-screening" and impacts shown as ranges | Avoids being mistaken for certification and is honest about uncertainty |
 | ADR-05 | Repository and adapter interfaces for pipeline data and storage | Mock data and localStorage can be replaced without UI changes |
+| ADR-06 | Plain CSS with design tokens, not Tailwind (decided 2026-12-02, issue #1) | The 11 screens were already built in plain CSS with custom properties, so moving to Tailwind meant rewriting every screen for no user-facing gain and adding a dependency. Tokens, component classes and a contrast check (`npm run check:contrast`) give the same consistency. Revisit if the component count grows a lot. |
 
 ---
 

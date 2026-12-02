@@ -15,7 +15,7 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="wrap header-inner">
         <Link href="/" className="brand">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1E6B47" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg className="brand-logo" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 21c3-6 7-9 13-11" />
             <path d="M5 19C4 11 10 5 21 5c0 11-6 17-14 16" />
           </svg>

@@ -1,0 +1,164 @@
+# GACC design system
+
+Everything the screens are built from: colour, type, spacing, components and icons. The code lives in [`app/globals.css`](../app/globals.css) (tokens at the top, then components, then a few utilities) and [`components/Icons.tsx`](../components/Icons.tsx).
+
+**Approach:** plain CSS with design tokens as CSS custom properties. No Tailwind. See ARCHITECTURE.md, ADR-06.
+
+## Rules
+
+1. **Use tokens, never raw values.** No hex colours or one-off font sizes in components. If a value is missing, add a token here and in `globals.css`.
+2. **Use component classes, not inline styles.** The only inline styles allowed are data-driven ones, such as a bar's `width: 57%` or a marker's `left`.
+3. **Check contrast when you change a colour:** `npm run check:contrast`. It reads the tokens from `globals.css` and fails if any pair drops below WCAG 2.1 AA. When you add a new text-on-background combination, add it to the list in [`scripts/check-contrast.mjs`](../scripts/check-contrast.mjs).
+4. **Real elements:** `<button>` for actions, `<a>`/`<Link>` for navigation, `<label>` for every input, `aria-pressed` on toggles. Touch targets at least 44px (`--tap`).
+
+## Colour
+
+### Neutrals
+
+| Token | Value | Use |
+|---|---|---|
+| `--ink` | `#16211B` | Headings, strong text |
+| `--body` | `#3B4741` | Body text |
+| `--muted` | `#55615A` | Secondary text, labels, table headers |
+| `--bg` | `#F5F7F4` | Page background |
+| `--surface` | `#FFFFFF` | Cards, inputs |
+| `--line` | `#DDE3DE` | Card and table borders |
+| `--line-soft` | `#EDF0EC` | Row dividers |
+| `--track` | `#E3E8E4` | Empty part of bars, segmented control |
+| `--field-line` | `#7F8C85` | Input, option and chip borders |
+| `--code-bg` | `#F2F5F1` | Formula block |
+
+### Brand green
+
+| Token | Value | Use |
+|---|---|---|
+| `--green` | `#1E6B47` | Primary buttons, links, selected state, brand icons |
+| `--green-dark` | `#14492F` | Hover, text on green tint |
+| `--green-tint` | `#E6F1EA` | Info callouts, active nav, done step, green pill |
+| `--green-line` | `#B9CFC0` | Secondary button border |
+| `--green-soft` | `#9FC9AE` | Range fill, Good band |
+
+### Warning and danger
+
+| Token | Value | Use |
+|---|---|---|
+| `--amber-ink` | `#6B3A0B` | Warning text and icons |
+| `--amber-muted` | `#6B5A45` | Secondary text in warning callouts |
+| `--amber-bg` | `#FBEFD9` | Amber pill |
+| `--amber-box` | `#FFFBF3` | Warning notice and callout background |
+| `--amber-line` | `#EBCB97` | Warning border |
+| `--amber-divider` | `#F1DFC0` | Row dividers in warning callouts |
+| `--red-ink` | `#7A2617` | Red pill text |
+| `--red-bg` | `#FBE6E1` | Red pill background |
+
+### Score bands
+
+| Band | Score | Pill class | Bar fill token |
+|---|---|---|---|
+| Not ready | 0–39% | `pill pill-red` | `--band-not-ready` `#E9C3BA` |
+| Emerging | 40–59% | `pill pill-amber` | `--band-emerging` `#F1D49C` |
+| Good | 60–79% | `pill pill-green` | `--band-good` (`--green-soft`) |
+| Strong | 80–100% | `pill pill-strong` | `--band-strong` (`--green`) |
+
+Band thresholds are drafts (ARCHITECTURE.md Q3); they will move to the criteria config (#7). The colours stay here.
+
+### Other
+
+| Token | Value | Use |
+|---|---|---|
+| `--text-inverse` | `#FFFFFF` | Text on green or ink |
+| `--focus` | `#1A5FB4` | Keyboard focus ring (3px, 2px offset), on every focusable element |
+
+## Contrast
+
+`npm run check:contrast` checks 28 pairs. All pass WCAG 2.1 AA as of this version:
+
+- Text pairs need 4.5:1. The lowest is `--green` on `--green-tint` at 5.58:1.
+- Borders, icons and the focus ring need 3:1. Input borders (`--field-line`) are 3.50:1 on white and 3.25:1 on the page background.
+
+## Type
+
+Fonts are loaded in `app/layout.tsx` with `next/font`: **Inter** for body text (`--font-body`), **Space Grotesk** for headings and big numbers (`--font-heading`).
+
+| Token | Size | Class | Use |
+|---|---|---|---|
+| `--fs-display` | 40px (32px on phones) | `.hero-title` | Home hero, Space Grotesk 700 |
+| `--fs-h1` | 34px (28px on phones) | `.title` | Page titles (h1), Space Grotesk 700 |
+| `--fs-h2` | 22px | `.section-title` | Section titles (h2), Space Grotesk 600 |
+| `--fs-xl` | 17px | `.card-title`, `.lead-lg` | Card titles (h2/h3), large lead |
+| `--fs-lg` | 16px | `.subheading`, `.lead` | Side-panel headings, page intro |
+| `--fs-base` | 15px | `.fs-base`, table cells, buttons | Emphasised body |
+| `--fs-md` | 14px | `.text`, `.eyebrow`, labels | Body text in cards |
+| `--fs-sm` | 13px | `.small`, pills, table headers | Small print |
+| `--fs-xs` | 12px | `.criterion-id`, `.criterion-source`, band labels | Smallest text |
+
+Big numbers use `.stat` plus a size: `.stat-sm` 36px (KPI and impact cards), `.stat-md` 40px (Review completeness), `.stat-lg` 48px (pillar score), `.stat-xl` 72px (overall score).
+
+Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amber-muted`, `.list` (indented list), `.list-plain` (no bullets), `.sr-only`.
+
+## Spacing, radius, shadow
+
+**Spacing** is a 4px grid: `--space-1` 4, `--space-2` 8, `--space-3` 12, `--space-4` 16, `--space-5` 20, `--space-6` 24, `--space-7` 28, `--space-8` 32, `--space-10` 40, `--space-16` 64. Gap utilities: `.gap-4`, `.gap-8`, `.gap-12`, `.gap-16`, `.gap-24`.
+
+**Page rhythm:** `main.wrap` has 28px between sections; `.page-tight` 24px (results, pipeline), `.page-roomy` 40px (home). The page is at most 1200px wide (`--page-max`), with 32px side padding (16px on phones).
+
+**Radius:** `--radius-sm` 8 (nav links), `--radius-md` 10 (buttons, inputs, options), `--radius-lg` 12 (notices, segmented control), `--radius-xl` 16 (cards, callouts), `--radius-full` (pills, chips, bars, steps).
+
+**Shadow:** `--shadow-sm`, used only for the selected segment of a segmented control. Surfaces are separated by borders, not shadows.
+
+## Layout
+
+| Class | What it does |
+|---|---|
+| `.wrap` | Centred page column |
+| `.stack` / `.row` | Vertical flex / wrapping horizontal flex |
+| `.split` + `.split-main` + `.split-side` | Main column with a side panel; the side panel drops below on narrow screens. `.split-side-wide` makes the panel 340px (Scorecard overall score). |
+| `.half` | Two equal columns that stack on narrow screens |
+| `.grid-auto` / `.grid-cards` | Auto-fit card grids (min 220px / 240px per card) |
+| `.layout-toc` + `.toc` + `.toc-content` | Page with an "On this page" menu (Methodology) |
+
+## Components
+
+| Component | Classes | Notes |
+|---|---|---|
+| Primary button | `btn btn-primary` | One per view, for the main next step. 48px tall. |
+| Secondary button | `btn btn-secondary` | Other actions. Add `btn-sm` for 44px compact buttons. |
+| Text link button | `link-btn` (`link-flush` to align with text) | Row actions such as Edit, Answer now. 44px tap height. |
+| Step bar | `stepper` with `.done` and `aria-current="step"` | `components/Stepper.tsx` |
+| Main nav | `site-header`, `nav` with `aria-current="page"` | `components/SiteHeader.tsx` |
+| Tabs | `tabs` with `aria-current="page"` | Results views |
+| Card | `card` (+ `card-lg` 28px, `card-compact` 20px, `card-flush` 0 padding) | 16px radius, 1px border |
+| Status badge | `pill` + `pill-green` / `pill-amber` / `pill-red` / `pill-strong` (+ `pill-lg`, `pill-wrap`) | Bands, answered state, factor status |
+| Progress bar | `bar` (+ `bar-md`, `bar-lg`, `bar-fixed`, `bar-fill`) with an inner `<span style={{ width }}>` | |
+| Progress row | `progress-row` with `-name`, `-count`, `-bar`, `-pct` | Review: one row per pillar |
+| Band scale | `band-scale`, `band-marker`, `band-labels` | Scorecard |
+| Range bar | `range` | Impact estimate low–high with central marker |
+| Data table | `table-box` > `table.data` (+ `data-compact`, `data-flush`, `data-sm`/`md`/`lg` minimum widths) | Scrolls inside its box on small screens. `.num` right-aligns numbers. |
+| Facts list | `dl.facts` | Label/value pairs |
+| Form field | `form-grid` > `field` (`full` for whole row) > `label` + `input`/`select` | 46px tall inputs. `form-card` for the form container, `form-actions` for its buttons. |
+| Answer option | `option` with `aria-pressed` | Pillar criteria |
+| Filter chip | `chip` with `aria-pressed` | Pipeline agency filter |
+| Segmented control | `segmented` > `button[aria-pressed]` | Per household / whole project |
+| Criterion card | `card` > `criterion-header`, `criterion-text`, `criterion-id`, `criterion-source` | Pillar screens |
+| Info callout | `tint` (+ `tint-row` for icon and text side by side) | Green; reassurance and tips |
+| Warning notice | `notice` | Amber banner, e.g. "Sample figures", "Mock data" |
+| Warning callout | `callout-warning` (+ `list-plain list-rows`) | Amber box, e.g. unanswered criteria |
+| Formula | `pre.formula` | Methodology |
+| Page actions | `page-actions` | Back / Next row at the end of a step |
+
+## Icons
+
+`components/Icons.tsx`: 24×24 grid, 2px round stroke, drawn with `currentColor`, always `aria-hidden` (the text next to them carries the meaning).
+
+| Icon | Use | Default tone |
+|---|---|---|
+| `SunIcon` | Passive architecture | brand |
+| `BoltIcon` | Energy efficiency | brand |
+| `DropIcon` | Water efficiency | brand |
+| `LayersIcon` | Sustainable materials | brand |
+| `CheckIcon` | Saved / done | brand |
+| `LockIcon` | Data stays in this browser | brand |
+| `WarnIcon` | Warnings, unanswered criteria | warning |
+| `InfoIcon` | Mock-data notices | warning |
+
+`tone` is `brand` (`--green`), `warning` (`--amber-ink`) or `inherit` (the surrounding text colour). `size` defaults to 18–28px depending on the icon. The GreenAfford leaf logo is inline in `SiteHeader.tsx` and uses `.brand-logo`.

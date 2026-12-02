@@ -26,14 +26,14 @@ export default function PipelinePage() {
   ];
 
   return (
-    <main className="wrap" style={{ gap: 24 }}>
-      <div className="notice" style={{ alignItems: 'center' }}>
+    <main className="wrap page-tight">
+      <div className="notice items-center">
         <InfoIcon />
         <p><strong>Mock data.</strong> This view shows example projects only. It is not connected to any agency system yet.</p>
       </div>
 
       <div className="row between items-end gap-16">
-        <div className="stack" style={{ gap: 6 }}>
+        <div className="stack gap-8">
           <h1 className="title">Agency pipeline</h1>
           <p className="lead">Green pre-screening across the RMK-13 affordable housing pipeline.</p>
         </div>
@@ -48,27 +48,27 @@ export default function PipelinePage() {
 
       <div className="grid-auto">
         {kpis.map((k) => (
-          <div key={k.label} className="card stack" style={{ padding: 22, gap: 6 }}>
+          <div key={k.label} className="card card-compact stack gap-8">
             <span className="eyebrow">{k.label}</span>
-            <span className="big" style={{ fontSize: 36, lineHeight: 1.1 }}>{k.value}</span>
+            <span className="stat stat-sm">{k.value}</span>
             <span className="small">{k.note}</span>
           </div>
         ))}
       </div>
 
       <div className="split">
-        <section className="card split-main" style={{ padding: '8px 0 0', gap: 0 }}>
-          <h2 className="card-title" style={{ padding: '18px 24px 8px' }}>Projects</h2>
+        <section className="card card-flush split-main">
+          <h2 className="card-title card-flush-title">Projects</h2>
           <div className="table-box">
-            <table className="data" style={{ minWidth: 720 }}>
+            <table className="data data-lg">
               <thead>
                 <tr>
-                  <th style={{ paddingLeft: 24 }}>Project</th>
+                  <th>Project</th>
                   <th>Agency</th>
                   <th>State</th>
                   <th className="num">Units</th>
                   <th>Pre-screen</th>
-                  <th style={{ paddingRight: 24 }}>Stage</th>
+                  <th>Stage</th>
                 </tr>
               </thead>
               <tbody>
@@ -76,12 +76,12 @@ export default function PipelinePage() {
                   const band = bandFor(r.score);
                   return (
                     <tr key={r.name}>
-                      <td style={{ paddingLeft: 24, fontWeight: 600 }}>{r.name}</td>
+                      <td className="fw-semibold">{r.name}</td>
                       <td className="muted">{r.agency}</td>
                       <td className="muted">{r.state}</td>
                       <td className="num muted">{r.units.toLocaleString('en-MY')}</td>
-                      <td style={{ whiteSpace: 'nowrap' }}><strong>{r.score}%</strong> <span className={band.className} style={{ marginLeft: 6 }}>{band.label}</span></td>
-                      <td className="muted" style={{ paddingRight: 24 }}>{r.stage}</td>
+                      <td><span className="score-cell"><strong>{r.score}%</strong><span className={band.className}>{band.label}</span></span></td>
+                      <td className="muted">{r.stage}</td>
                     </tr>
                   );
                 })}
@@ -90,12 +90,12 @@ export default function PipelinePage() {
           </div>
         </section>
 
-        <section className="card split-side stack" style={{ gap: 14 }}>
+        <section className="card split-side">
           <h2 className="card-title">Projects by stage</h2>
           {stageNames.map((n, i) => (
-            <div key={n} className="stack" style={{ gap: 6 }}>
-              <div className="row between" style={{ fontSize: 14 }}><span>{n}</span><span style={{ fontWeight: 600 }}>{counts[i]}</span></div>
-              <div className="bar" style={{ height: 10 }}><span style={{ width: `${Math.round((counts[i] / maxCount) * 100)}%` }} /></div>
+            <div key={n} className="stack gap-8">
+              <div className="row between fs-md"><span>{n}</span><span className="fw-semibold">{counts[i]}</span></div>
+              <div className="bar bar-md"><span style={{ width: `${Math.round((counts[i] / maxCount) * 100)}%` }} /></div>
             </div>
           ))}
         </section>
