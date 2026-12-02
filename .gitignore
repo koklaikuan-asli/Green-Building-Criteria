@@ -7,4 +7,6 @@ next-env.d.ts
 *.tsbuildinfo
 npm-debug.log*
 .DS_Store
-.claude/
+# Claude Code: keep personal settings out of git, share the reviewer agent
+.claude/*
+!.claude/agents/
