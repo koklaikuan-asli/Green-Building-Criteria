@@ -66,16 +66,20 @@ export interface FactorUsed {
   source: FactorSource | null;
   effectiveDate: string | null;
   status: FactorStatus;
+  /** True when `status` is not "Confirmed": the value is a placeholder or still being checked. */
+  unconfirmed: boolean;
 }
 
 export interface ImpactResult {
   label: typeof RESULT_LABEL;
+  /** The factor set the estimate was made with, e.g. "2026.1" (ARCHITECTURE.md §8). */
+  factorSetVersion: string;
   perHousehold: ImpactFigures;
-  /** perHousehold × number of units. */
+  /** perHousehold × number of units; `utilityCostReductionPct` is the same as per household. */
   wholeProject: ImpactFigures;
   units: number;
   factorsUsed: FactorUsed[];
-  /** True while any factor used is "To source" or "To confirm": show the warning. */
+  /** True while any factor used is not "Confirmed" (To source, To confirm or Draft): show the warning. */
   hasUnconfirmedFactors: boolean;
 }
 

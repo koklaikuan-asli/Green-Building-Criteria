@@ -206,7 +206,7 @@ Green-Building-Criteria/
 │  ├─ mockData.ts               # Sample data for the mockup screens
 │  ├─ mockStates.ts             # Mockup only: which states each screen can show
 │  ├─ scoring/                  # scoreAssessment (pure) + tests
-│  ├─ impact/                   # energy, water, carbon calculators + tests (planned)
+│  ├─ impact/                   # energy, water, carbon calculators + tests
 │  ├─ persistence/              # StorageAdapter, localStorage + in-memory adapters, StorageProvider + tests
 │  ├─ assessment/               # Answer checks, progress, autosave DraftSession, useAssessment hook + tests
 │  └─ schema/                   # Shared types and Zod schemas (data model)
