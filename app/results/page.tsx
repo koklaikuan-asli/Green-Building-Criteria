@@ -1,13 +1,52 @@
 import Link from 'next/link';
 import ResultsHeader from '@/components/ResultsHeader';
+import Notice from '@/components/Notice';
 import { gains, pillarResults } from '@/lib/mockData';
+import { pickState, type SearchParams } from '@/lib/mockStates';
 
 const overall = 57;
+const unanswered = 4;
+const totalCriteria = 19;
 
-export default function ResultsPage() {
+export default async function ResultsPage({ searchParams }: { searchParams: SearchParams }) {
+  const state = pickState('scorecard', (await searchParams).state);
+
+  if (state === 'unreadable') {
+    return (
+      <main className="wrap page-tight">
+        <h1 className="title">Pre-screening results</h1>
+        <Notice
+          tone="error"
+          title="This draft can’t be read, so there are no results to show"
+          actions={<>
+            <Link href="/" className="btn btn-secondary btn-sm">Back to Assessments</Link>
+            <button type="button" className="btn btn-secondary btn-sm">Import JSON file</button>
+          </>}
+        >
+          <p>
+            Its saved data in this browser is damaged or incomplete. If you exported this assessment as JSON, import it
+            again. Otherwise start a new assessment.
+          </p>
+        </Notice>
+      </main>
+    );
+  }
+
+  const complete = state === 'complete';
+
   return (
     <main className="wrap page-tight">
       <ResultsHeader active="scorecard" />
+
+      {!complete && (
+        <Notice
+          tone="warning"
+          title={`${unanswered} of ${totalCriteria} criteria not answered, so this score may be too low`}
+          actions={<Link href="/assess/review" className="btn btn-secondary btn-sm">Answer the missing criteria</Link>}
+        >
+          <p>Unanswered criteria score 0. Answering them can raise the overall score by up to 21 points.</p>
+        </Notice>
+      )}
 
       <div className="split items-stretch">
         <section className="card card-lg split-side split-side-wide">
@@ -23,7 +62,10 @@ export default function ResultsPage() {
             </div>
             <div className="band-labels"><span>Not ready</span><span>Emerging</span><span>Good</span><span>Strong</span></div>
           </div>
-          <p className="text">Weighted across the four pillars (draft weights, 25% each). 4 of 19 criteria were not answered and scored 0.</p>
+          <p className="text">
+            Weighted across the four pillars (draft weights, 25% each).{' '}
+            {complete ? `All ${totalCriteria} criteria answered.` : `${unanswered} of ${totalCriteria} criteria were not answered and scored 0.`}
+          </p>
           <p className="small divider-top">
             Indicative pre-screening only. This is not a GBI Malaysia or GreenRE rating.
           </p>

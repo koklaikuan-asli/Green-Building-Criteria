@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Suspense } from 'react';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import SiteHeader from '@/components/SiteHeader';
+import StateBar from '@/components/StateBar';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -15,8 +18,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${display.variable}`}>
       <body>
-        <div className="mockbar">Clickable mockup · sample data only · nothing is saved</div>
+        <div className="mockbar">
+          Clickable mockup · sample data only · nothing is saved · <Link href="/states">All screen states</Link>
+        </div>
         <SiteHeader />
+        <Suspense fallback={null}>
+          <StateBar />
+        </Suspense>
         {children}
       </body>
     </html>
