@@ -2,7 +2,15 @@
 
 import { useRef, useState } from 'react';
 import { InfoIcon } from '@/components/Icons';
+import { currentCriteriaSet } from '@/config/criteria';
 import { bandFor, pipelineProjects } from '@/lib/mockData';
+
+/** Lowest score in the Good band. */
+const goodMin = (() => {
+  const good = currentCriteriaSet.bands.find((b) => b.id === 'good');
+  if (!good) throw new Error('The criteria set has no Good band');
+  return good.minPct;
+})();
 
 const agencies = ['All', 'KPKT GLC', 'PR1MA', 'SPNB'] as const;
 type AgencyFilter = (typeof agencies)[number];
@@ -23,7 +31,7 @@ export default function PipelineView({ state }: { state: string }) {
 
   const units = rows.reduce((s, r) => s + r.units, 0);
   const avg = rows.length ? Math.round(rows.reduce((s, r) => s + r.score, 0) / rows.length) : 0;
-  const good = rows.filter((r) => r.score >= 60).length;
+  const good = rows.filter((r) => r.score >= goodMin).length;
   const counts = stageNames.map((n) => rows.filter((r) => r.stage === n).length);
   const maxCount = Math.max(1, ...counts);
 
@@ -31,7 +39,7 @@ export default function PipelineView({ state }: { state: string }) {
     { label: 'Projects screened', value: String(rows.length), note: 'Mock data' },
     { label: 'Housing units', value: units.toLocaleString('en-MY'), note: 'Across screened projects' },
     { label: 'Average score', value: rows.length ? `${avg}%` : '–', note: 'Indicative pre-screen' },
-    { label: 'Good or better', value: `${good} of ${rows.length}`, note: 'Score of 60% or more' },
+    { label: 'Good or better', value: `${good} of ${rows.length}`, note: `Score of ${goodMin}% or more` },
   ];
 
   return (

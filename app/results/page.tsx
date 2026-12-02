@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import ResultsHeader from '@/components/ResultsHeader';
 import Notice from '@/components/Notice';
+import { currentCriteriaSet } from '@/config/criteria';
 import { gains, pillarResults } from '@/lib/mockData';
 import { pickState, type SearchParams } from '@/lib/mockStates';
 
 const overall = 57;
 const unanswered = 4;
-const totalCriteria = 19;
+const totalCriteria = currentCriteriaSet.criteria.length;
 
 export default async function ResultsPage({ searchParams }: { searchParams: SearchParams }) {
   const state = pickState('scorecard', (await searchParams).state);
@@ -112,7 +113,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
             </tbody>
           </table>
         </div>
-        <button type="button" className="btn btn-secondary btn-sm self-start">Show all 19 criteria</button>
+        <button type="button" className="btn btn-secondary btn-sm self-start">Show all {totalCriteria} criteria</button>
       </section>
 
       <Link href="/results/impact" className="btn btn-primary self-end">Next: Impact estimate</Link>

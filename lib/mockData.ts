@@ -1,74 +1,29 @@
 // Sample data for the clickable mockup. Nothing here is real or sourced.
-// The real criteria, factors and calculations come later (see ARCHITECTURE.md).
+// The criteria are config (config/criteria/, #7); factors and calculations come later (see ARCHITECTURE.md).
 
-export type PillarKey = 'passive' | 'energy' | 'water' | 'materials';
+import { currentCriteriaSet } from '@/config/criteria';
+import type { Answers, BandId } from '@/lib/schema';
 
-export interface MockCriterion {
-  id: string;
-  title: string;
-  description: string;
-  options: [label: string, points: number][];
-  /** Index of the sample answer, or null for "not answered". */
-  sample: number | null;
-}
-
-export interface MockPillar {
-  key: PillarKey;
-  step: number;
-  name: string;
-  short: string;
-  intro: string;
-  criteria: MockCriterion[];
-}
-
-const yesNo: [string, number][] = [['No', 0], ['Yes', 2]];
-
-export const pillarOrder: PillarKey[] = ['passive', 'energy', 'water', 'materials'];
-
-export const pillars: Record<PillarKey, MockPillar> = {
-  passive: {
-    key: 'passive', step: 2, name: 'Passive architecture', short: 'Passive',
-    intro: 'Design choices that keep homes cool and bright without using energy.',
-    criteria: [
-      { id: 'PA-01', title: 'Building orientation', description: 'Main facades face north and south to cut solar heat gain.', options: [['Not considered', 0], ['Partly', 1], ['Fully', 2]], sample: 2 },
-      { id: 'PA-02', title: 'Natural cross-ventilation', description: 'Units have openable windows on opposite sides.', options: [['None', 0], ['Some units', 1], ['All units', 2]], sample: 2 },
-      { id: 'PA-03', title: 'External shading', description: 'Overhangs, fins or balconies shade east and west windows.', options: [['None', 0], ['Partial', 1], ['Full', 2]], sample: 1 },
-      { id: 'PA-04', title: 'Roof insulation', description: 'An insulated roof reduces heat gain to top-floor units.', options: yesNo, sample: null },
-      { id: 'PA-05', title: 'Daylighting', description: 'Living rooms and bedrooms get usable daylight.', options: [['Limited', 0], ['Most rooms', 1], ['All rooms', 2]], sample: 2 },
-    ],
-  },
-  energy: {
-    key: 'energy', step: 3, name: 'Energy efficiency', short: 'Energy',
-    intro: 'Equipment and systems that lower household and common-area electricity use.',
-    criteria: [
-      { id: 'EE-01', title: 'Efficient lighting', description: 'LED lighting in units and common areas.', options: [['None', 0], ['Common areas only', 1], ['Units and common areas', 2]], sample: 2 },
-      { id: 'EE-02', title: 'Efficient fans and air-conditioning', description: 'Energy-rated appliances supplied or specified.', options: [['Not specified', 0], ['3-star', 1], ['4 to 5-star', 2]], sample: 1 },
-      { id: 'EE-03', title: 'Common-area lighting controls', description: 'Motion sensors or timers in corridors and car parks.', options: yesNo, sample: 1 },
-      { id: 'EE-04', title: 'Solar PV', description: 'Rooftop PV installed, or roof designed to be PV-ready.', options: [['None', 0], ['PV-ready', 1], ['Installed', 2]], sample: 1 },
-      { id: 'EE-05', title: 'Envelope heat gain (OTTV)', description: 'Overall thermal transfer value of the building envelope.', options: [['Not calculated', 0], ['Meets target', 1], ['Beats target', 2]], sample: null },
-    ],
-  },
-  water: {
-    key: 'water', step: 4, name: 'Water efficiency', short: 'Water',
-    intro: 'Fittings and systems that cut household water use and bills.',
-    criteria: [
-      { id: 'WE-01', title: 'Water-efficient fittings', description: 'Low-flow taps and showers, dual-flush toilets.', options: [['None', 0], ['Some', 1], ['All', 2]], sample: 1 },
-      { id: 'WE-02', title: 'Rainwater harvesting', description: 'Collected rainwater used for landscaping or washing.', options: yesNo, sample: null },
-      { id: 'WE-03', title: 'Water sub-metering', description: 'Separate meters for common-area water use.', options: yesNo, sample: 1 },
-      { id: 'WE-04', title: 'Efficient irrigation', description: 'Drip irrigation or drought-tolerant planting.', options: [['No', 0], ['Partial', 1], ['Yes', 2]], sample: 0 },
-    ],
-  },
-  materials: {
-    key: 'materials', step: 5, name: 'Sustainable materials', short: 'Materials',
-    intro: 'Lower-impact materials and construction methods.',
-    criteria: [
-      { id: 'SM-01', title: 'Industrialised Building System (IBS)', description: 'Share of the structure built with IBS components.', options: [['Below 50%', 0], ['50 to 70%', 1], ['Above 70%', 2]], sample: 1 },
-      { id: 'SM-02', title: 'Recycled or regional materials', description: 'Materials with recycled content or sourced locally.', options: [['None', 0], ['Some', 1], ['Significant', 2]], sample: null },
-      { id: 'SM-03', title: 'Low-VOC paints and adhesives', description: 'Finishes with low volatile organic compounds.', options: yesNo, sample: 1 },
-      { id: 'SM-04', title: 'Eco-labelled products', description: 'Certified green-labelled products used.', options: [['None', 0], ['Some', 1], ['Several', 2]], sample: 1 },
-      { id: 'SM-05', title: 'Construction waste management', description: 'A site waste plan with sorting and recycling.', options: yesNo, sample: 1 },
-    ],
-  },
+/**
+ * Sample answers shown on the Pillar screens, keyed by criterion ID: an option `value` for
+ * select criteria, `true` / `false` for yes/no ones. Unanswered criteria are left out.
+ */
+export const sampleAnswers: Answers = {
+  'PA-01': 'fully',
+  'PA-02': 'all-units',
+  'PA-03': 'partial',
+  'PA-05': 'all-rooms',
+  'EE-01': 'units-and-common-areas',
+  'EE-02': '3-star',
+  'EE-03': true,
+  'EE-04': 'pv-ready',
+  'WE-01': 'some',
+  'WE-03': true,
+  'WE-04': 'no',
+  'SM-01': '50-to-70',
+  'SM-03': true,
+  'SM-04': 'some',
+  'SM-05': true,
 };
 
 export const sampleProject = {
@@ -155,11 +110,19 @@ export const pipelineProjects: PipelineProject[] = [
   { name: 'Taman Mock H', agency: 'SPNB', state: 'Pahang', units: 140, score: 52, stage: 'Design' },
 ];
 
+/** Pill style for each score band. */
+export const bandPillClass: Record<BandId, string> = {
+  'not-ready': 'pill pill-red',
+  emerging: 'pill pill-amber',
+  good: 'pill pill-green',
+  strong: 'pill pill-strong',
+};
+
+/** The band a 0–100 score falls in, using the current criteria set's thresholds (lowest band first). */
 export function bandFor(score: number): { label: string; className: string } {
-  if (score >= 80) return { label: 'Strong', className: 'pill pill-strong' };
-  if (score >= 60) return { label: 'Good', className: 'pill pill-green' };
-  if (score >= 40) return { label: 'Emerging', className: 'pill pill-amber' };
-  return { label: 'Not ready', className: 'pill pill-red' };
+  const { bands } = currentCriteriaSet;
+  const band = bands.findLast((b) => score >= b.minPct) ?? bands[0];
+  return { label: band.label, className: bandPillClass[band.id] };
 }
 
 export { malaysianStates } from '@/lib/schema/project';

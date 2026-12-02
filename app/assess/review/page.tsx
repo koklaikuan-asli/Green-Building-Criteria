@@ -1,18 +1,19 @@
 import Link from 'next/link';
-import Stepper from '@/components/Stepper';
+import Stepper, { reviewStep } from '@/components/Stepper';
 import Notice from '@/components/Notice';
 import { WarnIcon } from '@/components/Icons';
-import { pillarResults, sampleProject } from '@/lib/mockData';
+import { currentCriteriaSet } from '@/config/criteria';
+import { pillarResults, sampleAnswers, sampleProject } from '@/lib/mockData';
 import { pickState, type SearchParams } from '@/lib/mockStates';
 
-const gaps = [
-  { id: 'PA-04', title: 'Roof insulation', pillar: 'Passive architecture', href: '/assess/passive' },
-  { id: 'EE-05', title: 'Envelope heat gain (OTTV)', pillar: 'Energy efficiency', href: '/assess/energy' },
-  { id: 'WE-02', title: 'Rainwater harvesting', pillar: 'Water efficiency', href: '/assess/water' },
-  { id: 'SM-02', title: 'Recycled or regional materials', pillar: 'Sustainable materials', href: '/assess/materials' },
-];
+const { criteria, pillars, version, status } = currentCriteriaSet;
 
-const totalCriteria = 19;
+/** Criteria the sample answers leave unanswered. */
+const gaps = criteria
+  .filter((c) => !(c.id in sampleAnswers))
+  .map((c) => ({ id: c.id, title: c.title, pillar: pillars.find((p) => p.id === c.pillar)?.name, href: `/assess/${c.pillar}` }));
+
+const totalCriteria = criteria.length;
 const missing = '–';
 
 export default async function ReviewPage({ searchParams }: { searchParams: SearchParams }) {
@@ -40,10 +41,10 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
 
   return (
     <main className="wrap">
-      <Stepper current={6} />
+      <Stepper current={reviewStep} />
 
       <div className="stack gap-8">
-        <span className="eyebrow">Step 6 of 6</span>
+        <span className="eyebrow">Step {reviewStep} of {reviewStep}</span>
         <h1 className="title">Review your answers</h1>
         <p className="lead">
           Check the project details and fill any gaps before you see results. You can still see results with gaps, but
@@ -91,7 +92,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
           )}
 
           {complete && (
-            <Notice tone="success" title="All 19 criteria answered">
+            <Notice tone="success" title={`All ${totalCriteria} criteria answered`}>
               <p>Your answers are complete. Check the project details below, then see your results.</p>
             </Notice>
           )}
@@ -144,7 +145,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
             )}
             <button type="button" className="btn btn-secondary">Export answers as JSON</button>
           </div>
-          <p className="small">Sample answers shown. Criteria set 2026.1 (draft).</p>
+          <p className="small">Sample answers shown. Criteria set {version}{status === 'draft' ? ' (draft)' : ''}.</p>
         </aside>
       </div>
     </main>

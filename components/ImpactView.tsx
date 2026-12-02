@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import ResultsHeader from '@/components/ResultsHeader';
 import Notice from '@/components/Notice';
+import { currentCriteriaSet } from '@/config/criteria';
 import { impactFactors, impactHousehold, impactProject } from '@/lib/mockData';
 
 type Scope = 'household' | 'project';
@@ -99,7 +100,7 @@ export default function ImpactView({ state }: { state: string }) {
       </div>
 
       {!missingProject && (
-        <p className="small">Based on answered criteria only: 4 of 19 are not answered and add no savings.</p>
+        <p className="small">Based on answered criteria only: 4 of {currentCriteriaSet.criteria.length} are not answered and add no savings.</p>
       )}
 
       <p className="small">Indicative estimate only. Real savings depend on occupant behaviour, appliances and tariffs at the time.</p>
