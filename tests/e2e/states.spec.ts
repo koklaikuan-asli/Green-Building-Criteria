@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { screenStates } from '../../lib/mockStates';
+import { draft, project, seed } from './drafts';
 
 // Every designed state (issue #3) renders with a page title and no console errors.
 for (const screen of screenStates) {
@@ -30,7 +31,8 @@ test('states page links to every state', async ({ page }) => {
 });
 
 test('skip link is the first tab stop and jumps past the header', async ({ page }) => {
-  await page.goto('/assess/review');
+  await seed(page, { d1: draft('d1', { project }) });
+  await page.goto('/assess/review?draft=d1');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to main content' });
   await expect(skip).toBeFocused();

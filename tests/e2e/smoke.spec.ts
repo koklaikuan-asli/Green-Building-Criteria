@@ -31,7 +31,7 @@ test('home → start an assessment → reach results', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Review your answers' })).toBeVisible();
 
   await page.getByRole('link', { name: 'See results' }).click();
-  await expect(page).toHaveURL(/\/results$/);
+  await expect(page).toHaveURL(/\/results\?draft=/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   expect(cspViolations).toEqual([]);

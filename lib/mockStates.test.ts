@@ -17,17 +17,18 @@ describe('mockup design states', () => {
     expect(screenForPath('/states')).toBeUndefined();
   });
 
-  it('has no switches for screens that show real drafts (#18–#20)', () => {
+  it('has no switches for screens that show real drafts (#18–#21)', () => {
     expect(screenForPath('/')).toBeUndefined();
     expect(screenForPath('/import')).toBeUndefined();
     expect(screenForPath('/assess/project')).toBeUndefined();
     expect(screenForPath('/assess/water')).toBeUndefined();
+    expect(screenForPath('/assess/review')).toBeUndefined();
   });
 
   it('falls back to default for a missing or unknown state', () => {
-    expect(pickState('review', 'complete')).toBe('complete');
-    expect(pickState('review', ['complete', 'nothing-answered'])).toBe('complete');
-    expect(pickState('review', undefined)).toBe('default');
-    expect(pickState('review', 'empty')).toBe('default');
+    expect(pickState('scorecard', 'complete')).toBe('complete');
+    expect(pickState('scorecard', ['complete', 'unreadable'])).toBe('complete');
+    expect(pickState('scorecard', undefined)).toBe('default');
+    expect(pickState('scorecard', 'empty')).toBe('default');
   });
 });

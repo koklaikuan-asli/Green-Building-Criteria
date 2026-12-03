@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import DraftScreen, { SaveFailedNotice, type ReadySession } from '@/components/DraftScreen';
 import SaveStatus from '@/components/SaveStatus';
 import Stepper, { reviewStepOf } from '@/components/Stepper';
@@ -55,6 +55,16 @@ function Pillar({ session, pillarId }: { session: ReadySession; pillarId: Pillar
     ? { href: stepHref('review', assessment.id), label: t.nextReview }
     : { href: stepHref(pillars[idx + 1].id, assessment.id), label: format(t.next, { name: pillars[idx + 1].name }) };
 
+  // "Answer now" on Review links to a criterion (#21). The cards only exist once the draft has
+  // loaded, after the browser looked for the #fragment, so go to it here.
+  useEffect(() => {
+    const target = decodeURIComponent(window.location.hash.slice(1));
+    const card = target ? document.getElementById(target) : null;
+    if (!card) return;
+    card.scrollIntoView({ block: 'start' });
+    card.focus({ preventScroll: true });
+  }, []);
+
   const answerOf = (id: string): AnswerValue | undefined => (Object.hasOwn(assessment.answers, id) ? assessment.answers[id] : undefined);
 
   return (
@@ -79,7 +89,7 @@ function Pillar({ session, pillarId }: { session: ReadySession; pillarId: Pillar
           {criteria.map((c) => {
             const result = scored.get(c.id);
             return (
-              <Card as="section" key={c.id} className="stack gap-12">
+              <Card as="section" key={c.id} id={c.id} tabIndex={-1} className="stack gap-12 content-target">
                 <div className="criterion-header">
                   <div className="criterion-text">
                     <span className="criterion-id">{c.id}</span>

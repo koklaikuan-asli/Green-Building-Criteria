@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { sampleAnswers } from '../../lib/mockData';
+import { completeSampleAnswers, sampleAnswers } from '../../lib/mockData';
 import { draft, project, seed } from './drafts';
 
 // App shell (issue #17): every route reachable from the nav and step bar, keyboard navigation
@@ -9,7 +9,12 @@ const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const stepBar = (page: Page) => page.getByRole('navigation', { name: 'Assessment steps' });
 
 /** A draft with project details and some answers, as the Pillar screens need one (#20). */
-const seedDraft = (page: Page) => seed(page, { d1: draft('d1', { project, answers: sampleAnswers }) });
+const seedDraft = (page: Page) =>
+  seed(page, {
+    d1: draft('d1', { project, answers: sampleAnswers }),
+    empty: draft('empty'),
+    full: draft('full', { project, answers: completeSampleAnswers() }),
+  });
 
 test('every main route opens from the main nav', async ({ page }) => {
   await page.goto('/methodology');
@@ -37,8 +42,6 @@ test('every assessment step opens from the step bar', async ({ page }) => {
     ['1 · Project', '/assess/project', 'Project details'],
   ] as const;
   for (const [name, path, heading] of steps) {
-    // Review is still the mockup (#21), so its step bar doesn't carry the draft on.
-    if (path === '/assess/project') await page.goto('/assess/passive?draft=d1');
     await stepBar(page).getByRole('link', { name: new RegExp(`^${name}`) }).click();
     await expect(page).toHaveURL(new RegExp(`${path}[?]draft=d1$`));
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
@@ -57,9 +60,12 @@ test('the step bar shows each step’s progress from the draft', async ({ page }
   await page.getByRole('group', { name: 'Roof insulation' }).getByRole('button', { name: /^Yes/ }).click();
   await expect(step('2 · Passive, done, current step')).toHaveClass(/\bdone\b/);
 
-  await page.goto('/assess/review?state=nothing-answered');
+  await page.goto('/assess/review?draft=d1');
+  await expect(step('6 · Review, partly answered, current step')).toBeVisible();
+  await page.goto('/assess/review?draft=empty');
+  await expect(step('1 · Project, not started')).toBeVisible();
   await expect(step('2 · Passive, not started')).toBeVisible();
-  await page.goto('/assess/review?state=complete');
+  await page.goto('/assess/review?draft=full');
   await expect(step('6 · Review, done, current step')).toBeVisible();
 });
 
