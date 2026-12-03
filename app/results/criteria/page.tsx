@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { currentCriteriaSet } from '@/config/criteria';
 import Notice from '@/components/Notice';
-import TableScroll from '@/components/TableScroll';
 import { completeSampleAnswers, sampleCriterionRows, sampleProject, type CriterionRow } from '@/lib/mockData';
 import { pickState, type SearchParams } from '@/lib/mockStates';
+import { Badge, ButtonLink, Card, DataTable } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'All criteria · GreenAfford Criteria Checker (mockup)',
@@ -17,7 +17,7 @@ function gainText(r: CriterionRow) {
 }
 
 function Answer({ r }: { r: CriterionRow }) {
-  return r.answer === null ? <span className="pill pill-amber">Not answered</span> : <>{r.answer}</>;
+  return r.answer === null ? <Badge tone="amber">Not answered</Badge> : <>{r.answer}</>;
 }
 
 /** Every criterion with its answer and points, grouped by pillar (issue #5). */
@@ -46,7 +46,7 @@ export default async function AllCriteriaPage({ searchParams }: { searchParams: 
         <Notice
           tone="warning"
           title={`${unanswered} of ${criteria.length} criteria not answered`}
-          actions={<Link href="/assess/review" className="btn btn-secondary btn-sm">Answer the missing criteria</Link>}
+          actions={<ButtonLink href="/assess/review" small>Answer the missing criteria</ButtonLink>}
         >
           <p>They score 0 until they’re answered, so the overall score may be too low.</p>
         </Notice>
@@ -58,39 +58,37 @@ export default async function AllCriteriaPage({ searchParams }: { searchParams: 
         const available = inPillar.reduce((n, r) => n + r.maxPoints, 0);
         const headingId = `pillar-${p.id}`;
         return (
-          <section key={p.id} className="card card-flush" aria-labelledby={headingId}>
+          <Card as="section" key={p.id} padding="flush" aria-labelledby={headingId}>
             <div className="card-flush-title row between items-baseline gap-8">
               <h2 id={headingId} className="card-title">{p.name}</h2>
               <span className="small">{earned} of {available} pts · weight {Math.round(p.weight * 100)}%</span>
             </div>
-            <TableScroll label={`${p.name} criteria`} className="only-wide">
-              <table className="data data-md">
-                <thead>
-                  <tr>
-                    <th>Criterion</th>
-                    <th>Answer</th>
-                    <th className="num">Points</th>
-                    <th className="num">Overall gain</th>
-                    <th><span className="sr-only">Action</span></th>
+            <DataTable label={`${p.name} criteria`} minWidth="md" boxClassName="only-wide">
+              <thead>
+                <tr>
+                  <th>Criterion</th>
+                  <th>Answer</th>
+                  <th className="num">Points</th>
+                  <th className="num">Overall gain</th>
+                  <th><span className="sr-only">Action</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {inPillar.map((r) => (
+                  <tr key={r.id}>
+                    <td><strong>{r.id}</strong> {r.title}</td>
+                    <td className="muted"><Answer r={r} /></td>
+                    <td className="num text-nowrap">{r.points} of {r.maxPoints}</td>
+                    <td className={r.overallGain > 0 ? 'num positive' : 'num muted'}>{gainText(r)}</td>
+                    <td className="text-right">
+                      <Link href={`/assess/${p.id}`} className="link-btn">
+                        {r.answer === null ? 'Answer' : 'Change'}<span className="sr-only"> {r.id}</span>
+                      </Link>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {inPillar.map((r) => (
-                    <tr key={r.id}>
-                      <td><strong>{r.id}</strong> {r.title}</td>
-                      <td className="muted"><Answer r={r} /></td>
-                      <td className="num text-nowrap">{r.points} of {r.maxPoints}</td>
-                      <td className={r.overallGain > 0 ? 'num positive' : 'num muted'}>{gainText(r)}</td>
-                      <td className="text-right">
-                        <Link href={`/assess/${p.id}`} className="link-btn">
-                          {r.answer === null ? 'Answer' : 'Change'}<span className="sr-only"> {r.id}</span>
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TableScroll>
+                ))}
+              </tbody>
+            </DataTable>
             <ul className="list-plain item-list only-narrow" aria-label={`${p.name} criteria`}>
               {inPillar.map((r) => (
                 <li key={r.id}>
@@ -107,7 +105,7 @@ export default async function AllCriteriaPage({ searchParams }: { searchParams: 
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         );
       })}
 

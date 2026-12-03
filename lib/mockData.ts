@@ -2,7 +2,7 @@
 // The criteria are config (config/criteria/, #7); factors and calculations come later (see ARCHITECTURE.md).
 
 import { currentCriteriaSet } from '@/config/criteria';
-import type { Answers, BandId, PillarId } from '@/lib/schema';
+import type { Answers, Assessment, BandId, PillarId } from '@/lib/schema';
 
 /**
  * Sample answers shown on the Pillar screens, keyed by criterion ID: an option `value` for
@@ -84,6 +84,20 @@ export const sampleProject = {
   units: 480,
   unitType: 'Apartment / flat, 85 m²',
   stage: 'Design',
+};
+
+/**
+ * Mockup only: the sample project as a draft, so the step bar can show real progress from
+ * progressOf() (#9, #17) until each screen reads its own draft (#19–#21).
+ */
+export const sampleAssessment: Assessment = {
+  id: 'sample-residensi-block-a',
+  // The same project as sampleProject, in the draft's field values.
+  project: { name: sampleProject.name, agency: 'PR1MA', state: 'Selangor', units: sampleProject.units, unitType: 'apartment', floorAreaM2: 85, stage: 'design' },
+  answers: sampleAnswers,
+  criteriaSetVersion: currentCriteriaSet.version,
+  createdAt: '2026-11-28T09:00:00.000Z',
+  updatedAt: '2026-12-01T09:00:00.000Z',
 };
 
 export const drafts = [

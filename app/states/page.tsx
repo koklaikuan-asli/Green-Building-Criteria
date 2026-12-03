@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { screenStates } from '@/lib/mockStates';
-import TableScroll from '@/components/TableScroll';
+import { Card, DataTable } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'Screen states · GreenAfford Criteria Checker (mockup)',
@@ -22,36 +22,34 @@ export default function StatesPage() {
       </div>
 
       {screenStates.map((screen) => (
-        <section key={screen.id} className="card card-flush">
+        <Card as="section" key={screen.id} padding="flush">
           <h2 className="card-title card-flush-title">{screen.name}</h2>
-          <TableScroll label="Screen states">
-            <table className="data data-md">
-              <thead>
-                <tr>
-                  <th>State</th>
-                  <th>When it shows</th>
-                  <th><span className="sr-only">Link</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {screen.states.map((s) => {
-                  const href = s.key === 'default' ? screen.path : `${screen.path}?state=${s.key}`;
-                  return (
-                    <tr key={s.key}>
-                      <td className="fw-semibold">{s.label}</td>
-                      <td className="muted">{s.description}</td>
-                      <td className="text-right">
-                        <Link href={href} className="link-btn">
-                          Open<span className="sr-only">: {screen.name}, {s.label}</span>
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </TableScroll>
-        </section>
+          <DataTable label="Screen states" minWidth="md">
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>When it shows</th>
+                <th><span className="sr-only">Link</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {screen.states.map((s) => {
+                const href = s.key === 'default' ? screen.path : `${screen.path}?state=${s.key}`;
+                return (
+                  <tr key={s.key}>
+                    <td className="fw-semibold">{s.label}</td>
+                    <td className="muted">{s.description}</td>
+                    <td className="text-right">
+                      <Link href={href} className="link-btn">
+                        Open<span className="sr-only">: {screen.name}, {s.label}</span>
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </DataTable>
+        </Card>
       ))}
     </main>
   );

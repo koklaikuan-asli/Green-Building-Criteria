@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { messages } from '@/lib/i18n';
 import { screenForPath } from '@/lib/mockStates';
+
+const t = messages.stateBar;
 
 /** Mockup only: switches the current screen between its designed states. */
 export default function StateBar() {
@@ -12,9 +15,9 @@ export default function StateBar() {
   if (!screen || screen.states.length < 2) return null;
 
   return (
-    <nav aria-label="Design states for this screen" className="statebar">
+    <nav aria-label={t.nav} className="statebar">
       <div className="wrap statebar-inner">
-        <span className="statebar-label">Mockup states:</span>
+        <span className="statebar-label">{t.label}</span>
         {screen.states.map((s) => (
           <Link
             key={s.key}

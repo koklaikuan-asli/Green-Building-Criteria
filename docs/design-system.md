@@ -122,34 +122,36 @@ Other text classes: `.muted`, `.ink`, `.positive` (bold green, for gains), `.amb
 
 ## Components
 
+Shared components in `components/ui/` render these classes, so screens use the component rather than writing the classes by hand: `Button` and `ButtonLink`, `Card`, `Badge`, `ProgressBar`, `FormField` (with `fieldProps()`), `Callout` and `DataTable`. The shell, the step bar and the shared components read their text from the English message catalog in `lib/i18n/` (issue #17).
+
 | Component | Classes | Notes |
 |---|---|---|
-| Primary button | `btn btn-primary` | One per view, for the main next step. 48px tall. |
-| Secondary button | `btn btn-secondary` | Other actions. Add `btn-sm` for 44px compact buttons. |
-| Danger button | `btn btn-danger` | Only for the destructive choice in a confirm dialog (Delete draft, Discard). White on `--red-ink`. |
+| Primary button | `btn btn-primary` (`Button` / `ButtonLink variant="primary"`) | One per view, for the main next step. 48px tall. |
+| Secondary button | `btn btn-secondary` (`Button` / `ButtonLink`, the default) | Other actions. Add `btn-sm` for 44px compact buttons. |
+| Danger button | `btn btn-danger` (`variant="danger"`) | Only for the destructive choice in a confirm dialog (Delete draft, Discard). White on `--red-ink`. |
 | Text link button | `link-btn` (`link-flush` to align with text) | Row actions such as Edit, Answer now. 44px tap height. |
-| Step bar | `stepper` with `.done` and `aria-current="step"` | `components/Stepper.tsx` |
+| Step bar | `stepper` with `.done` (every criterion answered), `.started` (partly answered) and `aria-current="step"` | `components/Stepper.tsx`, given the draft. Status comes from `stepsOf()` in `lib/assessment/`, which uses `progressOf()`. Each step's accessible name says its status, e.g. "2 · Passive, partly answered". |
 | Skip link | `skip-link`, targets `#content` (`content-target`) in `app/layout.tsx` | First tab stop on every page; hidden until focused |
 | Main nav | `site-header`, `nav` with `aria-current="page"`; `nav-toggle` Menu button on phones | `components/SiteHeader.tsx` |
 | Tabs | `tabs` with `aria-current="page"` | Results views |
-| Card | `card` (+ `card-lg` 28px, `card-compact` 20px, `card-flush` 0 padding) | 16px radius, 1px border |
-| Status badge | `pill` + `pill-green` / `pill-amber` / `pill-red` / `pill-strong` (+ `pill-lg`, `pill-wrap`) | Bands, answered state, factor status |
-| Progress bar | `bar` (+ `bar-md`, `bar-lg`, `bar-fixed`, `bar-fill`) with an inner `<span style={{ width }}>` | |
+| Card | `card` (+ `card-lg` 28px, `card-compact` 20px, `card-flush` 0 padding); `Card` with `padding` | 16px radius, 1px border |
+| Status badge | `pill` + `pill-green` / `pill-amber` / `pill-red` / `pill-strong` (+ `pill-lg`, `pill-wrap`); `Badge` | Bands, answered state, factor status |
+| Progress bar | `bar` (+ `bar-md`, `bar-lg`, `bar-fixed`, `bar-fill`) with an inner `<span style={{ width }}>` | `ProgressBar`: a `progressbar` role with a label and value |
 | Progress row | `progress-row` with `-name`, `-count`, `-bar`, `-pct` | Review: one row per pillar |
 | Band scale | `band-scale`, `band-marker`, `band-labels` | Scorecard |
 | Range bar | `range` | Impact estimate low–high with central marker |
-| Data table | `components/TableScroll.tsx` (`table-box`, a focusable region) > `table.data` (+ `data-compact`, `data-flush`, `data-sm`/`md`/`lg` minimum widths) | Scrolls inside its box on small screens. `.num` right-aligns numbers. |
+| Data table | `DataTable`, or `components/TableScroll.tsx` (`table-box`, a focusable region) > `table.data` (+ `data-compact`, `data-flush`, `data-sm`/`md`/`lg` minimum widths) | Scrolls inside its box on small screens. `.num` right-aligns numbers. |
 | Facts list | `dl.facts` | Label/value pairs |
 | Item list | `list-plain item-list` > `li` with `item-head`, `item-title`, `item-meta` | A table's rows as cards on phones |
 | Link list | `link-list` on a `ul` | One link per line, each 44px tall (form error summary) |
-| Form field | `form-grid` > `field` (`full` for whole row) > `label` + `input`/`select` | 46px tall inputs. `form-card` for the form container, `form-actions` for its buttons. |
+| Form field | `form-grid` > `field` (`full` for whole row) > `label` + `input`/`select`; `FormField` | 46px tall inputs. `form-card` for the form container, `form-actions` for its buttons. |
 | Answer option | `option` with `aria-pressed` | Pillar criteria |
 | Filter chip | `chip` with `aria-pressed` | Pipeline agency filter |
 | Segmented control | `segmented` > `button[aria-pressed]` | Per household / whole project |
 | Criterion card | `card` > `criterion-header`, `criterion-text`, `criterion-id`, `criterion-source` | Pillar screens |
-| Info callout | `tint` (+ `tint-row` for icon and text side by side) | Green; reassurance and tips |
+| Info callout | `tint` (+ `tint-row` for icon and text side by side); `Callout` | Green; reassurance and tips |
 | Warning notice | `notice` | Amber banner, e.g. "Sample figures", "Mock data" |
-| Warning callout | `callout-warning` (+ `list-plain list-rows`) | Amber box, e.g. unanswered criteria |
+| Warning callout | `callout-warning` (+ `list-plain list-rows`); `Callout tone="warning"` | Amber box, e.g. unanswered criteria |
 | Status notice | `components/Notice.tsx`: `notice` + `notice-error` / `notice-success` / `notice-info`, with `notice-body`, `notice-title`, `notice-actions` | Errors, warnings and confirmations. Title says what happened, text and buttons say what to do. Errors use `role="alert"`. See [states.md](./states.md). |
 | Autosave indicator | `components/SaveStatus.tsx`, `save-status` + `-saved` / `-saving` / `-failed` | Next to the page title on Project details and Pillar screens |
 | Field error | `field-error` under the input; input gets `aria-invalid="true"` and `aria-describedby` | 2px red border |

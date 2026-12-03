@@ -6,8 +6,8 @@ import { pickState, type SearchParams } from '@/lib/mockStates';
 import { BoltIcon, DropIcon, FileIcon, LayersIcon, SunIcon } from '@/components/Icons';
 import BrowserOnlyNote from '@/components/BrowserOnlyNote';
 import Notice from '@/components/Notice';
-import TableScroll from '@/components/TableScroll';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import { Badge, Button, ButtonLink, Card, DataTable, ProgressBar } from '@/components/ui';
 
 const pillarCardStyle: Record<PillarId, { Icon: typeof SunIcon; text: string }> = {
   passive: { Icon: SunIcon, text: 'Orientation, cross-ventilation, shading, roof insulation and daylight.' },
@@ -51,9 +51,9 @@ function DeleteDialogs({ state }: { state: string }) {
         title={`Delete “${drafts[0].name}”?`}
         closeHref="/"
         actions={<>
-          <Link href="/" className="btn btn-secondary" data-autofocus>Cancel</Link>
-          <button type="button" className="btn btn-secondary">Export JSON first</button>
-          <Link href="/" className="btn btn-danger">Delete draft</Link>
+          <ButtonLink href="/" data-autofocus>Cancel</ButtonLink>
+          <Button>Export JSON first</Button>
+          <ButtonLink href="/" variant="danger">Delete draft</ButtonLink>
         </>}
       >
         <p className="text">
@@ -69,8 +69,8 @@ function DeleteDialogs({ state }: { state: string }) {
         title="Delete the draft that can’t be read?"
         closeHref="/?state=draft-problems"
         actions={<>
-          <Link href="/?state=draft-problems" className="btn btn-secondary" data-autofocus>Cancel</Link>
-          <Link href="/?state=draft-problems" className="btn btn-danger">Delete draft</Link>
+          <ButtonLink href="/?state=draft-problems" data-autofocus>Cancel</ButtonLink>
+          <ButtonLink href="/?state=draft-problems" variant="danger">Delete draft</ButtonLink>
         </>}
       >
         <p className="text">
@@ -109,8 +109,8 @@ function StorageNotice({ state }: { state: string }) {
 }
 
 function DraftProblem({ d }: { d: DraftRow }) {
-  if (d.problem === 'old-version') return <span className="pill pill-amber self-start">Older criteria set (2025.2)</span>;
-  if (d.problem === 'unreadable') return <span className="pill pill-red self-start">Can’t be read</span>;
+  if (d.problem === 'old-version') return <Badge tone="amber" className="self-start">Older criteria set (2025.2)</Badge>;
+  if (d.problem === 'unreadable') return <Badge tone="red" className="self-start">Can’t be read</Badge>;
   return null;
 }
 
@@ -118,7 +118,7 @@ function DraftProgress({ d }: { d: DraftRow }) {
   if (d.problem === 'unreadable') return <span className="fs-md muted">Saved data is damaged</span>;
   return (
     <div className="row flex-nowrap items-center gap-12">
-      <div className="bar bar-fixed"><span style={{ width: `${d.pct}%` }} /></div>
+      <ProgressBar percent={d.pct} width="fixed" label={d.name} />
       <span className="fs-md">{d.progress}</span>
     </div>
   );
@@ -142,37 +142,35 @@ function DraftAction({ d }: { d: DraftRow }) {
 function DraftsTable({ rows }: { rows: DraftRow[] }) {
   return (
     <>
-      <TableScroll label="Your draft assessments" className="card card-flush only-wide">
-        <table className="data data-lg">
-          <thead>
-            <tr>
-              <th>Project</th>
-              <th>Agency</th>
-              <th>Units</th>
-              <th>Progress</th>
-              <th>Last edited</th>
-              <th><span className="sr-only">Action</span></th>
+      <DataTable label="Your draft assessments" minWidth="lg" boxClassName="card card-flush only-wide">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Agency</th>
+            <th>Units</th>
+            <th>Progress</th>
+            <th>Last edited</th>
+            <th><span className="sr-only">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((d) => (
+            <tr key={d.name}>
+              <td className="fw-semibold">
+                <div className="stack gap-4">
+                  <span>{d.name}</span>
+                  <DraftProblem d={d} />
+                </div>
+              </td>
+              <td className="muted">{d.agency}</td>
+              <td className="muted">{d.units || '–'}</td>
+              <td><DraftProgress d={d} /></td>
+              <td className="muted">{d.edited}</td>
+              <td className="text-right"><DraftAction d={d} /></td>
             </tr>
-          </thead>
-          <tbody>
-            {rows.map((d) => (
-              <tr key={d.name}>
-                <td className="fw-semibold">
-                  <div className="stack gap-4">
-                    <span>{d.name}</span>
-                    <DraftProblem d={d} />
-                  </div>
-                </td>
-                <td className="muted">{d.agency}</td>
-                <td className="muted">{d.units || '–'}</td>
-                <td><DraftProgress d={d} /></td>
-                <td className="muted">{d.edited}</td>
-                <td className="text-right"><DraftAction d={d} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableScroll>
+          ))}
+        </tbody>
+      </DataTable>
       <ul className="card card-flush list-plain item-list only-narrow" aria-label="Your draft assessments">
         {rows.map((d) => (
           <li key={d.name}>
@@ -197,9 +195,9 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
   return (
     <main className="wrap page-roomy">
-      <section className="card hero row between items-end gap-24">
+      <Card as="section" className="hero row between items-end gap-24">
         <div className="hero-body stack gap-16">
-          <span className="pill pill-green pill-wrap self-start">Indicative pre-screening · not a GBI or GreenRE rating</span>
+          <Badge tone="green" wrap className="self-start">Indicative pre-screening · not a GBI or GreenRE rating</Badge>
           <h1 className="hero-title">Check a housing project against green-building criteria</h1>
           <p className="lead lead-lg">
             Score the design on four pillars, then see estimated household bill savings and carbon avoided. It takes about
@@ -207,10 +205,10 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           </p>
         </div>
         <div className="row gap-12">
-          <Link href="/assess/project" className="btn btn-primary">Start new assessment</Link>
-          <Link href="/import" className="btn btn-secondary">Import JSON file</Link>
+          <ButtonLink href="/assess/project" variant="primary">Start new assessment</ButtonLink>
+          <ButtonLink href="/import">Import JSON file</ButtonLink>
         </div>
-      </section>
+      </Card>
 
       <StorageNotice state={state} />
       <ImportNotice state={state} />
@@ -232,7 +230,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         )}
 
         {state === 'empty' ? (
-          <div className="card empty-state">
+          <Card className="empty-state">
             <FileIcon />
             <h3 className="card-title">No draft assessments yet</h3>
             <p className="text">
@@ -240,10 +238,10 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
               removed when browser data was cleared.
             </p>
             <div className="row gap-12">
-              <Link href="/assess/project" className="btn btn-primary">Start new assessment</Link>
-              <Link href="/import" className="btn btn-secondary">Import JSON file</Link>
+              <ButtonLink href="/assess/project" variant="primary">Start new assessment</ButtonLink>
+              <ButtonLink href="/import">Import JSON file</ButtonLink>
             </div>
-          </div>
+          </Card>
         ) : (
           <DraftsTable rows={rows} />
         )}
@@ -255,12 +253,12 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         <h2 className="section-title">What gets assessed</h2>
         <div className="grid-cards">
           {pillarCards.map(({ Icon, name, text, count }) => (
-            <div key={name} className="card stack gap-8">
+            <Card key={name} className="stack gap-8">
               <Icon />
               <h3 className="card-title">{name}</h3>
               <p className="text">{text}</p>
               <span className="small">{count} criteria</span>
-            </div>
+            </Card>
           ))}
         </div>
       </section>

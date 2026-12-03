@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import Stepper, { reviewStep } from '@/components/Stepper';
+import Stepper, { reviewStepOf } from '@/components/Stepper';
 import Notice from '@/components/Notice';
 import { WarnIcon } from '@/components/Icons';
+import { Badge, Button, ButtonLink, Callout, Card, ProgressBar } from '@/components/ui';
 import { currentCriteriaSet } from '@/config/criteria';
-import { pillarResults, sampleAnswers, sampleProject } from '@/lib/mockData';
+import { completeSampleAnswers, pillarResults, sampleAnswers, sampleAssessment, sampleProject } from '@/lib/mockData';
 import { pickState, type SearchParams } from '@/lib/mockStates';
 
 const { criteria, pillars, version, status } = currentCriteriaSet;
@@ -15,6 +16,7 @@ const gaps = criteria
 
 const totalCriteria = criteria.length;
 const missing = '–';
+const reviewStep = reviewStepOf(sampleAssessment);
 
 export default async function ReviewPage({ searchParams }: { searchParams: SearchParams }) {
   const state = pickState('review', (await searchParams).state);
@@ -22,6 +24,12 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
   const nothing = state === 'nothing-answered';
   const projectIncomplete = state === 'project-incomplete';
 
+  // The sample draft as each state has it, so the step bar shows that state's real progress.
+  const draft = {
+    ...sampleAssessment,
+    answers: complete ? completeSampleAnswers() : nothing ? {} : sampleAssessment.answers,
+    project: projectIncomplete ? { ...sampleAssessment.project, state: undefined, units: undefined } : sampleAssessment.project,
+  };
   const answered = complete ? totalCriteria : nothing ? 0 : totalCriteria - gaps.length;
   const rows = pillarResults.map((p) => {
     const total = Number(p.answered.split(' of ')[1].split(' ')[0]);
@@ -41,7 +49,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
 
   return (
     <main className="wrap">
-      <Stepper current={reviewStep} />
+      <Stepper assessment={draft} current={reviewStep} />
 
       <div className="stack gap-8">
         <span className="eyebrow">Step {reviewStep} of {reviewStep}</span>
@@ -65,7 +73,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
       <div className="split">
         <div className="split-main">
           {!complete && !nothing && (
-            <section className="callout-warning stack gap-12">
+            <Callout tone="warning" as="section" className="stack gap-12">
               <div className="row items-center gap-8">
                 <WarnIcon />
                 <h2 className="card-title">{gaps.length} criteria not answered</h2>
@@ -78,14 +86,14 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
                   </li>
                 ))}
               </ul>
-            </section>
+            </Callout>
           )}
 
           {nothing && (
             <Notice
               tone="warning"
               title="No criteria answered yet"
-              actions={<Link href="/assess/passive" className="btn btn-secondary btn-sm">Start with Passive architecture</Link>}
+              actions={<ButtonLink href="/assess/passive" small>Start with Passive architecture</ButtonLink>}
             >
               <p>Results would all be 0%. Answer at least one criterion in each pillar to get a useful pre-screen.</p>
             </Notice>
@@ -97,22 +105,22 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
             </Notice>
           )}
 
-          <section className="card stack gap-8">
+          <Card as="section" className="stack gap-8">
             <h2 className="card-title">Pillars</h2>
             {rows.map((p) => (
               <div key={p.key} className="progress-row">
                 <span className="progress-row-name">{p.name}</span>
                 <span className="text progress-row-count">{p.answered}</span>
                 <div className="progress-row-bar">
-                  <div className="bar bar-fill"><span style={{ width: `${p.pct}%` }} /></div>
+                  <ProgressBar percent={p.pct} width="fill" label={p.name} />
                   <span className="progress-row-pct">{p.pct}%</span>
                 </div>
                 <Link href={`/assess/${p.key}`} className="link-btn">Edit</Link>
               </div>
             ))}
-          </section>
+          </Card>
 
-          <section className="card stack gap-12">
+          <Card as="section" className="stack gap-12">
             <div className="row between items-center gap-12">
               <h2 className="card-title">Project details</h2>
               <Link href="/assess/project" className="link-btn">Edit</Link>
@@ -122,16 +130,16 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
                 <div key={k}>
                   <dt className="small">{k}</dt>
                   <dd>
-                    {isMissing ? <span className="pill pill-red">Missing</span> : v}
+                    {isMissing ? <Badge tone="red">Missing</Badge> : v}
                   </dd>
                 </div>
               ))}
             </dl>
-          </section>
+          </Card>
         </div>
 
         <aside className="split-side">
-          <div className="card stack gap-12">
+          <Card className="stack gap-12">
             <span className="eyebrow">Completeness</span>
             <span className="stat stat-md">{answered} of {totalCriteria}</span>
             <span className="text">criteria answered</span>
@@ -141,10 +149,10 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
                 <p className="small">Add the missing project details first.</p>
               </>
             ) : (
-              <Link href="/results" className="btn btn-primary">See results</Link>
+              <ButtonLink href="/results" variant="primary">See results</ButtonLink>
             )}
-            <button type="button" className="btn btn-secondary">Export answers as JSON</button>
-          </div>
+            <Button>Export answers as JSON</Button>
+          </Card>
           <p className="small">Sample answers shown. Criteria set {version}{status === 'draft' ? ' (draft)' : ''}.</p>
         </aside>
       </div>
