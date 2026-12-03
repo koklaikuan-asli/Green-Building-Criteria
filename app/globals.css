@@ -416,6 +416,7 @@ table.data.data-flush th:first-child, table.data.data-flush td:first-child { pad
 /* File picker (Import) */
 .dropzone { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding: var(--space-10) var(--space-6); border: 2px dashed var(--field-line); border-radius: var(--radius-xl); background: var(--surface); }
 .dropzone-error { border-color: var(--red-ink); }
+.dropzone-over { border-color: var(--green); background: var(--green-tint); }
 .dropzone label { font-size: var(--fs-base); font-weight: 600; color: var(--ink); }
 .dropzone input[type="file"] { max-width: 100%; min-height: var(--tap); font-family: inherit; font-size: var(--fs-md); color: var(--body); }
 .dropzone input[type="file"]::file-selector-button { min-height: var(--tap); margin-right: var(--space-3); padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--green); background: var(--green); color: var(--text-inverse); font-family: inherit; font-size: var(--fs-md); font-weight: 600; cursor: pointer; }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { criteriaSets, currentCriteriaSet } from '@/config/criteria';
 import { FileIcon, LockIcon } from '@/components/Icons';
 import Notice from '@/components/Notice';
@@ -105,10 +105,34 @@ export default function ImportView() {
     requestAnimationFrame(() => inputRef.current?.focus());
   };
 
-  const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
+  const onFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = ''; // so choosing the same file again still fires a change
-    if (!file) return;
+    if (file) void checkFile(file);
+  };
+
+  // Dropping a file on the box (#26) checks it the same way as choosing it. Only the first
+  // file counts; the picker is still there for keyboard and screen reader users.
+  const [dragging, setDragging] = useState(false);
+  const canDrop = state.status !== 'reading';
+  const onDragOver = (e: DragEvent<HTMLDivElement>) => {
+    if (!canDrop || !e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    setDragging(true);
+  };
+  const onDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    // Moving onto a child of the box fires dragleave on the box; only count leaving it.
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+  };
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files[0];
+    if (canDrop && file) void checkFile(file);
+  };
+
+  async function checkFile(file: File) {
     setSaveError(null);
     setState({ status: 'reading' });
     let text = '';
@@ -128,7 +152,7 @@ export default function ImportView() {
     } catch (err) {
       setState({ status: 'storage', error: errorKindOf(err) });
     }
-  };
+  }
 
   const save = async (check: Ready, choice: ImportChoice) => {
     setSaving(true);
@@ -179,7 +203,12 @@ export default function ImportView() {
 
       {choosing ? (
         <>
-          <div className={hasError ? 'dropzone dropzone-error' : 'dropzone'}>
+          <div
+            className={['dropzone', hasError && 'dropzone-error', dragging && 'dropzone-over'].filter(Boolean).join(' ')}
+            onDragOver={onDragOver}
+            onDragLeave={onDragLeave}
+            onDrop={onDrop}
+          >
             <FileIcon />
             <label htmlFor="import-file">{t.picker}</label>
             <input

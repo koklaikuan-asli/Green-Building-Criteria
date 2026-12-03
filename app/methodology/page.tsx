@@ -106,7 +106,8 @@ export default function MethodologyPage() {
         <Card as="section" id="impact" padding="lg" className="stack gap-12" aria-labelledby="impact-title">
           <h2 className="section-title" id="impact-title">{t.impactTitle}</h2>
           <p className="text fs-base">{format(t.impactLead, { pillars: listFormat.format(savingPillars(criteria, factors)) })}</p>
-          <pre className="formula">{t.formula}</pre>
+          {/* Scrolls sideways on phones, so it can take focus and be scrolled with the arrow keys. */}
+          <pre className="formula" tabIndex={0} role="region" aria-label={t.formulaLabel}>{t.formula}</pre>
           <p className="text">{t.tariffNote}</p>
           <p className="text">{t.waterNote}</p>
         </Card>
@@ -114,7 +115,7 @@ export default function MethodologyPage() {
         <Card as="section" id="factors" padding="lg" className="stack gap-12" aria-labelledby="factors-title">
           <h2 className="section-title" id="factors-title">{t.factorsTitle}</h2>
           <p className="text">{format(t.factorsLead, { version: factors.version })}</p>
-          <DataTable label={t.factorsTitle} minWidth="md" compact flush>
+          <DataTable label={t.factorsTable} minWidth="md" compact flush>
             <thead>
               <tr><th>{t.colFactor}</th><th>{t.colValue}</th><th>{t.colSource}</th><th>{t.colEffective}</th><th>{t.colStatus}</th></tr>
             </thead>

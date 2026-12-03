@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-test('home → start an assessment → reach results', async ({ page }) => {
+// The full flow (issues #2, #26): Home, Project details, every pillar, Review, then each
+// Results screen, with no Content Security Policy violations on the way.
+
+test('home → start an assessment → answer every pillar → review → every results screen', async ({ page }) => {
   const cspViolations: string[] = [];
   page.on('console', (msg) => {
     if (msg.type() === 'error' && /Content Security Policy/i.test(msg.text())) cspViolations.push(msg.text());
@@ -23,16 +26,39 @@ test('home → start an assessment → reach results', async ({ page }) => {
   await page.getByRole('button', { name: 'Next: Passive architecture' }).click();
   await expect(page).toHaveURL(/\/assess\/passive\?draft=/);
 
-  await page.getByRole('group', { name: 'Roof insulation' }).getByRole('button', { name: /^Yes/ }).click();
-  await page.getByRole('link', { name: 'Next: Energy efficiency' }).click();
-  await page.getByRole('link', { name: 'Next: Water efficiency' }).click();
-  await page.getByRole('link', { name: 'Next: Sustainable materials' }).click();
-  await page.getByRole('link', { name: 'Next: Review answers' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Review your answers' })).toBeVisible();
+  // One answer in each pillar, then on to the next.
+  const steps = [
+    { pillar: 'Passive architecture', next: 'Next: Energy efficiency' },
+    { pillar: 'Energy efficiency', next: 'Next: Water efficiency' },
+    { pillar: 'Water efficiency', next: 'Next: Sustainable materials' },
+    { pillar: 'Sustainable materials', next: 'Next: Review answers' },
+  ];
+  for (const { pillar, next } of steps) {
+    await expect(page.getByRole('heading', { level: 1, name: pillar })).toBeVisible();
+    const answer = page.getByRole('main').getByRole('group').first().getByRole('button').last();
+    await answer.click();
+    await expect(answer).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Saved in this browser')).toBeVisible();
+    await page.getByRole('link', { name: next }).click();
+  }
 
+  await expect(page.getByRole('heading', { level: 1, name: 'Review your answers' })).toBeVisible();
   await page.getByRole('link', { name: 'See results' }).click();
+
   await expect(page).toHaveURL(/\/results\?draft=/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Pre-screening results' })).toBeVisible();
+  await expect(page.getByText('Indicative pre-screening only. This is not a GBI Malaysia or GreenRE rating.')).toBeVisible();
+
+  await page.getByRole('link', { name: /^Show all \d+ criteria$/ }).click();
+  await expect(page).toHaveURL(/\/results\/criteria\?draft=/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: '← Scorecard' }).click();
+
+  await page.getByRole('link', { name: 'Next: Impact estimate' }).click();
+  await expect(page).toHaveURL(/\/results\/impact\?draft=/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Estimated yearly savings' })).toBeVisible();
+  await page.getByRole('button', { name: 'Whole project' }).click();
+  await expect(page.getByText('per year, 480 units').first()).toBeVisible();
 
   expect(cspViolations).toEqual([]);
 });

@@ -28,7 +28,7 @@ Then open http://localhost:3000.
 | `npm run typecheck` | Generates Next.js route types, then runs `tsc --noEmit` (strict mode) |
 | `npm run lint` | Runs ESLint with the Next.js and TypeScript rules |
 | `npm run test` | Runs the Vitest unit tests once (`npm run test:watch` to keep watching) |
-| `npm run test:e2e` | Builds the app and runs the Playwright smoke test: home → start an assessment → results. Run `npx playwright install chromium` once first. Uses port 3210; set `E2E_PORT` to change it |
+| `npm run test:e2e` | Builds the app and runs the Playwright suite: the full-flow smoke test (home → every pillar → review → every results screen), every screen's states, phone and tablet layouts, the keyboard-only assessment and the axe accessibility scan. Run `npx playwright install chromium` once first. Uses port 3210; set `E2E_PORT` to change it |
 | `npm run check:contrast` | Checks the design tokens' text contrast against WCAG AA |
 
 ## Checks on pull requests

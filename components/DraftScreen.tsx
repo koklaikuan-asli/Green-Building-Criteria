@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import LeaveGuard from '@/components/LeaveGuard';
 import Notice from '@/components/Notice';
 import { Button, ButtonLink } from '@/components/ui';
 import { useAssessment } from '@/lib/assessment/useAssessment';
@@ -9,8 +10,8 @@ import type { StorageErrorKind } from '@/lib/persistence';
 import { downloadExport } from '@/lib/transfer/download';
 
 // What the screens that edit a draft share (Project details #19, the Pillar screens #20):
-// opening the draft named by ?draft=<id>, saying why it can't be opened, and the notice
-// shown when saving fails.
+// opening the draft named by ?draft=<id>, saying why it can't be opened, the notice shown
+// when saving fails, and asking before leaving while it has (LeaveGuard, #26).
 
 const t = messages.draftScreen;
 
@@ -71,7 +72,12 @@ function OpenDraft({ draftId, title, children }: { draftId: string; title: strin
         ? <CantOpen title={title} heading={t.blockedTitle} body={t.blockedBody} />
         : <CantOpen title={title} heading={t.loadFailedTitle} body={t.loadFailedBody} />;
     default:
-      return children({ ...session, state });
+      return (
+        <>
+          {children({ ...session, state })}
+          <LeaveGuard assessment={state.assessment} failed={state.save === 'failed'} />
+        </>
+      );
   }
 }
 

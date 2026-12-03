@@ -17,14 +17,14 @@ export default function StatesPage() {
         <h1 className="title">Screen states</h1>
         <p className="lead">
           Every state each screen can be in, {stateCount} in all. Open one to see it, or use the “Mockup states” bar at the
-          top of any screen. The wording and rules are in docs/states.md. Ticket #26 builds them on real data.
+          top of any screen. The wording and rules are in docs/states.md. Every other screen shows its states from real drafts.
         </p>
       </div>
 
       {screenStates.map((screen) => (
         <Card as="section" key={screen.id} padding="flush">
           <h2 className="card-title card-flush-title">{screen.name}</h2>
-          <DataTable label="Screen states" minWidth="md">
+          <DataTable label={`${screen.name} states`} minWidth="md">
             <thead>
               <tr>
                 <th>State</th>
