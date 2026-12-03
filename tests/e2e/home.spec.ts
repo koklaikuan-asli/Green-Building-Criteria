@@ -123,7 +123,7 @@ test('delete a draft: modal, Cancel first, removes it from storage', async ({ pa
   expect(await storedIds(page)).toEqual([]);
 });
 
-test('storage blocked shows the error and still renders the page', async ({ page }) => {
+test('storage blocked shows only the error, not the empty state', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
       get() {
@@ -134,6 +134,8 @@ test('storage blocked shows the error and still renders the page', async ({ page
   await page.goto('/');
   await expect(page.getByText('This browser is blocking storage, so drafts can’t be saved')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // Drafts couldn't be read, so don't suggest there are none.
+  await expect(page.getByRole('heading', { name: 'No draft assessments yet' })).toHaveCount(0);
 });
 
 const exportFile = (id: string, name: string, over: Record<string, unknown> = {}) =>

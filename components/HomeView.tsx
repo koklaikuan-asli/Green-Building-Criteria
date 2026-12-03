@@ -313,7 +313,7 @@ export default function HomeView({ importedId }: { importedId: string | null }) 
 
         {load.status === 'loading' && <p className="text" role="status">{t.loading}</p>}
 
-        {(empty || load.status === 'failed') && (
+        {empty && (
           <Card className="empty-state">
             <FileIcon />
             <h3 className="card-title">{t.emptyTitle}</h3>
