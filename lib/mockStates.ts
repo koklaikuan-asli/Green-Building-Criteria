@@ -1,7 +1,7 @@
 // Design states for the clickable mockup (issue #3).
 // Each screen can be opened in another state with `?state=<key>`, for example
 // `/assess/review?state=complete`. Each screen's switches go when its ticket shows the
-// real conditions: Home and Import did in #18, Project details in #19; #26 finishes the rest.
+// real conditions: Home and Import did in #18, Project details in #19, the Pillar screens in #20; #26 finishes the rest.
 
 export interface ScreenState {
   key: string;
@@ -18,7 +18,6 @@ export interface ScreenStates {
 }
 
 export type ScreenId =
-  | 'pillar'
   | 'review'
   | 'scorecard'
   | 'criteria'
@@ -29,21 +28,7 @@ export type ScreenId =
 
 const DEFAULT = 'default';
 
-const save: ScreenState[] = [
-  { key: 'saving', label: 'Saving', description: 'An answer was just changed and is being written to browser storage.' },
-  { key: 'save-failed', label: 'Save failed', description: 'Browser storage is full or blocked, so the latest change is not saved.' },
-];
-
 export const screenStates: ScreenStates[] = [
-  {
-    id: 'pillar', name: 'Pillar screens (all four)', path: '/assess/passive',
-    states: [
-      { key: DEFAULT, label: 'Partly answered', description: 'Some criteria answered, one not answered.' },
-      { key: 'not-started', label: 'Not started', description: 'No criteria answered yet.' },
-      { key: 'complete', label: 'All answered', description: 'Every criterion in the pillar is answered.' },
-      ...save,
-    ],
-  },
   {
     id: 'review', name: 'Review', path: '/assess/review',
     states: [
@@ -111,7 +96,6 @@ export function pickState(id: ScreenId, requested: string | string[] | undefined
 /** Maps a pathname to the screen whose states apply there. */
 export function screenForPath(pathname: string): ScreenStates | undefined {
   if (pathname === '/assess/review') return statesFor('review');
-  if (/^\/assess\/(passive|energy|water|materials)$/.test(pathname)) return statesFor('pillar');
   if (pathname === '/results') return statesFor('scorecard');
   if (pathname === '/results/criteria') return statesFor('criteria');
   if (pathname === '/results/impact') return statesFor('impact');

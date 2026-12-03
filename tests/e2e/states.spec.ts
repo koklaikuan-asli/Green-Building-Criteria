@@ -30,7 +30,7 @@ test('states page links to every state', async ({ page }) => {
 });
 
 test('skip link is the first tab stop and jumps past the header', async ({ page }) => {
-  await page.goto('/assess/passive');
+  await page.goto('/assess/review');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to main content' });
   await expect(skip).toBeFocused();

@@ -7,14 +7,13 @@ import { useForm, type FieldErrors } from 'react-hook-form';
 import type { z } from 'zod';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { LockIcon } from '@/components/Icons';
+import DraftScreen, { SaveFailedNotice, type ReadySession } from '@/components/DraftScreen';
 import Notice from '@/components/Notice';
 import SaveStatus from '@/components/SaveStatus';
 import Stepper, { reviewStepOf } from '@/components/Stepper';
 import { Button, ButtonLink, Callout, Card, FormField, fieldProps } from '@/components/ui';
 import { numberFromInput, projectFields, textFromInput, toProjectDraft, type ProjectField } from '@/lib/assessment';
-import { useAssessment } from '@/lib/assessment/useAssessment';
 import { format, messages } from '@/lib/i18n';
-import type { StorageErrorKind } from '@/lib/persistence';
 import { useStorage } from '@/lib/persistence/StorageProvider';
 import { stepHref } from '@/lib/routes';
 import {
@@ -27,7 +26,6 @@ import {
   unitTypeLabels,
   unitTypes,
   type Assessment,
-  type CriteriaSet,
   type ProjectDetails,
 } from '@/lib/schema';
 import { downloadExport } from '@/lib/transfer/download';
@@ -37,6 +35,8 @@ import { downloadExport } from '@/lib/transfer/download';
 // States are in docs/states.md, "Project details".
 
 const t = messages.projectForm;
+/** Text shared with the other screens that edit a draft. */
+const shared = messages.draftScreen;
 
 type FormInput = z.input<typeof projectDetailsSchema>;
 
@@ -54,14 +54,14 @@ const inputId: Record<ProjectField, string> = {
 
 const SUMMARY_ID = 'error-summary';
 
-/** Shell for the screen: title, and the step bar once the draft is open. */
-function Frame({ assessment, set, children, save }: { assessment?: Assessment; set?: CriteriaSet; children: React.ReactNode; save?: React.ReactNode }) {
+/** Shell for the screen: step bar, title and save status. */
+function Frame({ assessment, children, save }: { assessment: Assessment; children: React.ReactNode; save: React.ReactNode }) {
   return (
     <main className="wrap">
-      {assessment && <Stepper assessment={assessment} current={1} linkDraft />}
+      <Stepper assessment={assessment} current={1} linkDraft />
       <div className="row between items-end gap-12">
         <div className="stack gap-8">
-          {assessment && set && <span className="eyebrow">{format(t.eyebrow, { total: reviewStepOf(assessment) })}</span>}
+          <span className="eyebrow">{format(t.eyebrow, { total: reviewStepOf(assessment) })}</span>
           <h1 className="title">{t.title}</h1>
           <p className="lead">{t.lead}</p>
         </div>
@@ -72,54 +72,20 @@ function Frame({ assessment, set, children, save }: { assessment?: Assessment; s
   );
 }
 
-function CantOpen({ title, body }: { title: string; body: string }) {
+/** `draftId` comes from ?draft=; `isNew` from ?new=1, set when Home has just started it. */
+export default function ProjectForm({ draftId, isNew }: { draftId: string | null; isNew: boolean }) {
   return (
-    <Frame>
-      <Notice tone="error" title={title} actions={<ButtonLink href="/" small>{t.toAssessments}</ButtonLink>}>
-        <p>{body}</p>
-      </Notice>
-    </Frame>
+    <DraftScreen draftId={draftId} title={t.title}>
+      {/* Keyed by draft, so the form's starting values are read once per draft. */}
+      {(session) => <Form key={session.state.assessment.id} session={session} isNew={isNew} />}
+    </DraftScreen>
   );
 }
 
-/** `draftId` comes from ?draft=; `isNew` from ?new=1, set when Home has just started it. */
-export default function ProjectForm({ draftId, isNew }: { draftId: string | null; isNew: boolean }) {
-  if (!draftId) return <CantOpen title={t.noDraftTitle} body={t.noDraftBody} />;
-  return <OpenDraft draftId={draftId} isNew={isNew} />;
-}
-
-function OpenDraft({ draftId, isNew }: { draftId: string; isNew: boolean }) {
-  const session = useAssessment(draftId);
+function Form({ session, isNew }: { session: ReadySession; isNew: boolean }) {
   const { state } = session;
-
-  if (state.status === 'loading') {
-    return (
-      <Frame>
-        <p className="text" role="status">{t.loading}</p>
-      </Frame>
-    );
-  }
-  if (state.status === 'missing') return <CantOpen title={t.missingTitle} body={t.missingBody} />;
-  if (state.status === 'damaged') return <CantOpen title={t.damagedTitle} body={t.damagedBody} />;
-  if (state.status === 'load-failed') {
-    return state.error === 'unavailable'
-      ? <CantOpen title={t.blockedTitle} body={t.blockedBody} />
-      : <CantOpen title={t.loadFailedTitle} body={t.loadFailedBody} />;
-  }
-  // Keyed by draft, so the form's starting values are read once per draft.
-  return <Form key={state.assessment.id} session={session} isNew={isNew} />;
-}
-
-type Session = ReturnType<typeof useAssessment>;
-type Ready = Extract<Session['state'], { status: 'ready' }>;
-
-const saveFailedText = (error: StorageErrorKind | null) =>
-  error === 'full' ? t.saveFailedFull : error === 'unavailable' ? t.saveFailedBlocked : t.saveFailedOther;
-
-function Form({ session, isNew }: { session: Session; isNew: boolean }) {
-  const state = session.state as Ready;
   const { assessment, criteriaSet } = state;
-  const { setProject, saveNow, retrySave } = session;
+  const { setProject, saveNow } = session;
   const router = useRouter();
   const adapter = useStorage();
   const [dialog, setDialog] = useState<null | 'discard' | 'leave'>(null);
@@ -202,19 +168,8 @@ function Form({ session, isNew }: { session: Session; isNew: boolean }) {
   const exportJson = () => downloadExport(assessment);
 
   return (
-    <Frame assessment={assessment} set={criteriaSet} save={<SaveStatus state={state.save} />}>
-      {state.save === 'failed' && (
-        <Notice
-          tone="error"
-          title={t.saveFailedTitle}
-          actions={<>
-            <Button small onClick={() => void retrySave()}>{t.tryAgain}</Button>
-            <Button small onClick={exportJson}>{t.exportJson}</Button>
-          </>}
-        >
-          <p>{saveFailedText(state.saveError)}</p>
-        </Notice>
-      )}
+    <Frame assessment={assessment} save={<SaveStatus state={state.save} />}>
+      <SaveFailedNotice session={session} title={t.saveFailedTitle} />
 
       {showSummary && (
         <div id={SUMMARY_ID} tabIndex={-1} className="content-target">
@@ -313,7 +268,7 @@ function Form({ session, isNew }: { session: Session; isNew: boolean }) {
           onClose={closeDialog}
           actions={<>
             <Button onClick={closeDialog} data-autofocus>{t.stay}</Button>
-            <Button onClick={exportJson}>{t.exportJson}</Button>
+            <Button onClick={exportJson}>{shared.exportJson}</Button>
             <ButtonLink href="/" variant="danger">{t.leave}</ButtonLink>
           </>}
         >

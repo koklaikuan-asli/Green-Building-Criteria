@@ -14,14 +14,14 @@ describe('mockup design states', () => {
     for (const screen of screenStates) {
       expect(screenForPath(screen.path)?.id).toBe(screen.id);
     }
-    expect(screenForPath('/assess/water')?.id).toBe('pillar');
     expect(screenForPath('/states')).toBeUndefined();
   });
 
-  it('has no switches for screens that show real drafts (#18, #19)', () => {
+  it('has no switches for screens that show real drafts (#18–#20)', () => {
     expect(screenForPath('/')).toBeUndefined();
     expect(screenForPath('/import')).toBeUndefined();
     expect(screenForPath('/assess/project')).toBeUndefined();
+    expect(screenForPath('/assess/water')).toBeUndefined();
   });
 
   it('falls back to default for a missing or unknown state', () => {

@@ -101,12 +101,15 @@ The ranges are draft limits for catching typos. Confirm them with the criteria a
 
 ## Pillar screens (`/assess/passive`, `energy`, `water`, `materials`)
 
+Work with real drafts since #20, so these states come from real conditions, not `?state=` switches. Each screen opens the draft named by `?draft=<id>` and shows the pillar's criteria from the draft's criteria set (`config/criteria`, #7), each with its GBI / GreenRE source. Yes/no and select criteria are toggle buttons (`aria-pressed` on the chosen one); a number criterion is a number input, where blank clears the answer and a negative number isn't saved. Each answer is saved to the draft at once (#9). The side panel's pillar score comes from the scoring engine (#10). Back and Next keep `?draft=`.
+
 | State | What it shows |
 |---|---|
-| Partly answered (default) | Unanswered criteria have an amber "Not answered" pill. The side panel says how many are left, and that they score 0 and can be answered later from Review. |
+| Can't open | Same as Project details, under the pillar's name. |
+| Partly answered | Unanswered criteria have an amber "Not answered" pill. The side panel says how many are left, and that they score 0 and can be answered later from Review. |
 | Not started | Every criterion "Not answered", score 0%, "Nothing answered yet". |
 | All answered | Every criterion has a points pill. The "not answered" callout is gone. |
-| Saving / Save failed | Same as Project details. |
+| Saving / Save failed | Same as Project details, with "Your latest answer isn't saved". Leaving while saving has failed asks first from #26. |
 
 ## Review (`/assess/review`)
 
