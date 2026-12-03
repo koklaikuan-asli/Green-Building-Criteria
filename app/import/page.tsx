@@ -4,6 +4,7 @@ import { currentCriteriaSet } from '@/config/criteria';
 import { FileIcon, LockIcon } from '@/components/Icons';
 import Notice from '@/components/Notice';
 import { pickState, type SearchParams } from '@/lib/mockStates';
+import { Badge, ButtonLink, Callout, Card } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'Import JSON file · GreenAfford Criteria Checker (mockup)',
@@ -65,7 +66,7 @@ const files: Record<'new' | 'older' | 'saved', SampleFile> = {
 /** What the file contains, so the user can check it's the right one before importing. */
 function Preview({ f }: { f: SampleFile }) {
   return (
-    <section className="card card-lg stack gap-16" aria-labelledby="preview-title">
+    <Card as="section" padding="lg" className="stack gap-16" aria-labelledby="preview-title">
       <div className="stack gap-4">
         <span className="eyebrow">{f.file} · 14 KB</span>
         <h2 id="preview-title" className="card-title">{f.name}</h2>
@@ -77,14 +78,14 @@ function Preview({ f }: { f: SampleFile }) {
         <div><dt className="small">Criteria answered</dt><dd>{f.answered}</dd></div>
         <div>
           <dt className="small">Criteria set</dt>
-          <dd>{f.version === current ? current : <span className="pill pill-amber">{f.version} (older)</span>}</dd>
+          <dd>{f.version === current ? current : <Badge tone="amber">{f.version} (older)</Badge>}</dd>
         </div>
         <div><dt className="small">Exported</dt><dd>{f.exported}</dd></div>
       </dl>
       <p className="text">
         Importing adds this as a new draft in this browser. Your other drafts and the file itself are not changed.
       </p>
-    </section>
+    </Card>
   );
 }
 
@@ -133,9 +134,9 @@ export default async function ImportPage({ searchParams }: { searchParams: Searc
         <>
           <FilePicker invalid={state !== 'default'} />
           <div className="page-actions">
-            <Link href="/" className="btn btn-secondary">Cancel</Link>
+            <ButtonLink href="/">Cancel</ButtonLink>
             {/* Mockup only: shows the next step. In the app, choosing a file checks it straight away. */}
-            <Link href="/import?state=preview" className="btn btn-primary">See sample preview</Link>
+            <ButtonLink href="/import?state=preview" variant="primary">See sample preview</ButtonLink>
           </div>
         </>
       ) : (
@@ -163,30 +164,29 @@ export default async function ImportPage({ searchParams }: { searchParams: Searc
           <Preview f={older ? files.older : state === 'already-saved' ? files.saved : files.new} />
 
           <div className="page-actions">
-            <Link href="/import" className="btn btn-secondary">Choose another file</Link>
+            <ButtonLink href="/import">Choose another file</ButtonLink>
             <div className="row gap-12">
               {state === 'already-saved' ? (
                 <>
-                  <Link href="/?state=import-success" className="btn btn-secondary">Replace my copy</Link>
-                  <Link href="/?state=import-success" className="btn btn-primary">Import as a copy</Link>
+                  <ButtonLink href="/?state=import-success">Replace my copy</ButtonLink>
+                  <ButtonLink href="/?state=import-success" variant="primary">Import as a copy</ButtonLink>
                 </>
               ) : (
-                <Link href="/?state=import-success" className="btn btn-primary">
+                <ButtonLink href="/?state=import-success" variant="primary">
                   {older ? `Import and update to ${current}` : 'Import draft'}
-                </Link>
+                </ButtonLink>
               )}
             </div>
           </div>
         </>
       )}
 
-      <div className="tint tint-row">
-        <LockIcon />
+      <Callout icon={<LockIcon />}>
         <p className="text">
           Imported drafts are saved only in this browser, like the ones you start here.{' '}
           <Link href="/your-data">How your data is kept</Link>
         </p>
-      </div>
+      </Callout>
     </main>
   );
 }

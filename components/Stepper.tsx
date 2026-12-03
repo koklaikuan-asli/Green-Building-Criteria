@@ -1,31 +1,56 @@
 import Link from 'next/link';
-import { currentCriteriaSet } from '@/config/criteria';
+import { criteriaSetFor, stepsOf, type StepStatus } from '@/lib/assessment';
+import { format, messages } from '@/lib/i18n';
+import type { Assessment } from '@/lib/schema';
 
-// Project details, one step per pillar in the criteria set, then Review.
-const steps = [
-  { label: 'Project', href: '/assess/project' },
-  ...currentCriteriaSet.pillars.map((p) => ({ label: p.shortName, href: `/assess/${p.id}` })),
-  { label: 'Review', href: '/assess/review' },
-].map((s, i) => ({ ...s, n: i + 1 }));
+// The step bar (issue #17): Project details, one step per pillar, then Review. Each step
+// shows the draft's real progress from stepsOf(), which uses progressOf() (#9): done,
+// partly answered or not started. The current step has aria-current="step".
 
-/** Number of the Review step, the last one. */
-export const reviewStep = steps.length;
+const t = messages.stepper;
 
-export default function Stepper({ current }: { current: number }) {
+const statusText: Record<StepStatus, string> = {
+  done: t.done,
+  'in-progress': t.inProgress,
+  'not-started': t.notStarted,
+};
+
+const statusClass: Record<StepStatus, string | undefined> = {
+  done: 'done',
+  'in-progress': 'started',
+  'not-started': undefined,
+};
+
+/** Number of the Review step, the last one, for a draft's criteria set. */
+export function reviewStepOf(assessment: Pick<Assessment, 'criteriaSetVersion'>) {
+  return criteriaSetFor(assessment.criteriaSetVersion).pillars.length + 2;
+}
+
+export default function Stepper({ assessment, current }: { assessment: Assessment; /** 1-based. */ current: number }) {
+  const set = criteriaSetFor(assessment.criteriaSetVersion);
+  const steps = stepsOf(assessment, set);
+  const labelOf = (id: string, kind: string) =>
+    kind === 'project' ? t.project : kind === 'review' ? t.review : (set.pillars.find((p) => p.id === id)?.shortName ?? id);
+
   return (
-    <nav aria-label="Assessment steps">
+    <nav aria-label={t.nav}>
       <ol className="stepper">
-        {steps.map((s) => (
-          <li key={s.n}>
-            <Link
-              href={s.href}
-              className={s.n < current ? 'done' : undefined}
-              aria-current={s.n === current ? 'step' : undefined}
-            >
-              {s.n}<span className="stepper-label"> · {s.label}</span>
-            </Link>
-          </li>
-        ))}
+        {steps.map((s) => {
+          const label = labelOf(s.id, s.kind);
+          const isCurrent = s.n === current;
+          return (
+            <li key={s.id}>
+              <Link
+                href={`/assess/${s.id}`}
+                className={statusClass[s.status]}
+                aria-current={isCurrent ? 'step' : undefined}
+                aria-label={format(isCurrent ? t.stepNameCurrent : t.stepName, { n: s.n, label, status: statusText[s.status] })}
+              >
+                {s.n}<span className="stepper-label"> · {label}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ol>
     </nav>
   );

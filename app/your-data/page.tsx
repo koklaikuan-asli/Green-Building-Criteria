@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LockIcon } from '@/components/Icons';
+import { ButtonLink, Callout, Card } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'Your data stays in this browser · GreenAfford Criteria Checker (mockup)',
@@ -29,7 +30,7 @@ export default function YourDataPage() {
           </p>
         </div>
 
-        <section id="where" className="card card-lg stack gap-12">
+        <Card as="section" id="where" padding="lg" className="stack gap-12">
           <h2 className="section-title">Where your work is kept</h2>
           <p className="text">
             Each change is saved automatically in this browser’s storage for this site. That includes the project details
@@ -41,9 +42,9 @@ export default function YourDataPage() {
             they don’t leave this browser unless you export a file. GACC doesn’t ask for anything that identifies a
             household.
           </p>
-        </section>
+        </Card>
 
-        <section id="lost" className="card card-lg stack gap-12">
+        <Card as="section" id="lost" padding="lg" className="stack gap-12">
           <h2 className="section-title">What removes your drafts</h2>
           <p className="text">Your drafts are lost, or can’t be seen, if:</p>
           <ul className="text list stack gap-8">
@@ -60,9 +61,9 @@ export default function YourDataPage() {
             If this browser’s storage fills up, new changes can’t be saved. GACC tells you when that happens, and you can
             export your work before you leave the page.
           </p>
-        </section>
+        </Card>
 
-        <section id="cleared" className="card card-lg stack gap-12">
+        <Card as="section" id="cleared" padding="lg" className="stack gap-12">
           <h2 className="section-title">If your drafts are gone</h2>
           <p className="text">
             The Assessments page shows “No draft assessments yet”. GACC keeps no other copy, so it can’t bring them back.
@@ -71,41 +72,40 @@ export default function YourDataPage() {
             If you exported an assessment as a JSON file, import that file to carry on from where the export was made.
             Changes made after the export are not in the file.
           </p>
-          <Link href="/import" className="btn btn-secondary btn-sm self-start">Import JSON file</Link>
-        </section>
+          <ButtonLink href="/import" small className="self-start">Import JSON file</ButtonLink>
+        </Card>
 
-        <section id="keep" className="card card-lg stack gap-12">
+        <Card as="section" id="keep" padding="lg" className="stack gap-12">
           <h2 className="section-title">Keep a copy</h2>
           <p className="text">
             Use <strong>Export JSON</strong> on the results screens to save the assessment as a file on your device. Export
             again after you make changes, and keep the file somewhere backed up, such as your organisation’s shared drive.
           </p>
-        </section>
+        </Card>
 
-        <section id="move" className="card card-lg stack gap-12">
+        <Card as="section" id="move" padding="lg" className="stack gap-12">
           <h2 className="section-title">Move or share an assessment</h2>
           <p className="text">
             Export the JSON file, send it the way you usually share files, and import it in the other browser. The
             person who imports it gets their own copy: changes on one side don’t reach the other, so agree who updates
             it.
           </p>
-        </section>
+        </Card>
 
-        <section id="shared" className="card card-lg stack gap-12">
+        <Card as="section" id="shared" padding="lg" className="stack gap-12">
           <h2 className="section-title">Shared computers</h2>
           <p className="text">
             Anyone who uses the same browser profile on this computer can open your drafts. On a shared computer, export
             what you need, then delete your drafts from the Assessments page.
           </p>
-        </section>
+        </Card>
 
-        <div className="tint tint-row">
-          <LockIcon />
+        <Callout icon={<LockIcon />}>
           <p className="text">
             Saving to an account or an agency database is planned for a later version. Until then, the exported file is
             your backup. <Link href="/">Back to Assessments</Link>
           </p>
-        </div>
+        </Callout>
       </div>
     </main>
   );

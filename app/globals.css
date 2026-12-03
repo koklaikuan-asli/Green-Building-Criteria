@@ -328,6 +328,8 @@ table.data.data-flush th:first-child, table.data.data-flush td:first-child { pad
 .stepper { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .stepper a { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-full); font-size: var(--fs-md); font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
 .stepper a.done { background: var(--green-tint); color: var(--green); border-color: var(--green-line); }
+/* Partly answered: darker text and a green border; not started keeps the muted default. */
+.stepper a.started { color: var(--ink); border-color: var(--green-line); }
 .stepper a[aria-current="step"] { background: var(--green); color: var(--text-inverse); border-color: var(--green); }
 /* Phones: one row of numbered steps; the labels stay for screen readers. The page eyebrow
    ("Step 2 of 6") and title name the current step. */

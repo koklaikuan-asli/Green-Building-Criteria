@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import Stepper from '@/components/Stepper';
 import Notice from '@/components/Notice';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import SaveStatus, { type SaveState } from '@/components/SaveStatus';
 import { LockIcon } from '@/components/Icons';
-import { malaysianStates } from '@/lib/mockData';
+import { Button, ButtonLink, Callout, Card, FormField, fieldProps } from '@/components/ui';
+import { malaysianStates, sampleAssessment } from '@/lib/mockData';
 import { pickState, type SearchParams } from '@/lib/mockStates';
 
 // Sample errors for the "validation" state. Each says what is wrong and how to fix it.
@@ -17,17 +17,11 @@ const errors = {
 } as const;
 type FieldId = keyof typeof errors;
 
-function fieldProps(id: FieldId, invalid: boolean) {
-  return invalid ? { 'aria-invalid': true as const, 'aria-describedby': `${id}-error` } : {};
-}
-
-function FieldError({ id, show }: { id: FieldId; show: boolean }) {
-  return show ? <p id={`${id}-error`} className="field-error">{errors[id]}</p> : null;
-}
 
 export default async function ProjectDetailsPage({ searchParams }: { searchParams: SearchParams }) {
   const state = pickState('project', (await searchParams).state);
   const invalid = state === 'validation';
+  const err = (id: FieldId) => (invalid ? errors[id] : null);
   const leaving = state === 'leave-unsaved';
   const save: SaveState = state === 'saving' ? 'saving' : state === 'save-failed' || leaving ? 'failed' : 'saved';
   // Cancel discards a draft that is still new; once saving fails, leaving asks first (issue #5).
@@ -35,7 +29,7 @@ export default async function ProjectDetailsPage({ searchParams }: { searchParam
 
   return (
     <main className="wrap">
-      <Stepper current={1} />
+      <Stepper assessment={sampleAssessment} current={1} />
 
       <div className="row between items-end gap-12">
         <div className="stack gap-8">
@@ -51,8 +45,8 @@ export default async function ProjectDetailsPage({ searchParams }: { searchParam
           tone="error"
           title="Your latest changes aren’t saved"
           actions={<>
-            <button type="button" className="btn btn-secondary btn-sm">Try again</button>
-            <button type="button" className="btn btn-secondary btn-sm">Export JSON</button>
+            <Button small>Try again</Button>
+            <Button small>Export JSON</Button>
           </>}
         >
           <p>
@@ -75,84 +69,70 @@ export default async function ProjectDetailsPage({ searchParams }: { searchParam
       )}
 
       <div className="split">
-        <form className="card form-card form-grid" noValidate>
-          <div className="field full">
-            <label htmlFor="pname">Project name</label>
-            <input id="pname" type="text" placeholder="e.g. Residensi Block A" required {...fieldProps('pname', invalid)} />
-            <FieldError id="pname" show={invalid} />
-          </div>
-          <div className="field">
-            <label htmlFor="agency">Agency</label>
-            <select id="agency" defaultValue="" required {...fieldProps('agency', invalid)}>
+        <Card as="form" className="form-card form-grid" noValidate>
+          <FormField id="pname" label="Project name" error={err('pname')} full>
+            <input type="text" placeholder="e.g. Residensi Block A" required {...fieldProps('pname', err('pname'))} />
+          </FormField>
+          <FormField id="agency" label="Agency" error={err('agency')}>
+            <select defaultValue="" required {...fieldProps('agency', err('agency'))}>
               <option value="" disabled>Choose an agency</option>
               <option>KPKT GLC</option><option>PR1MA</option><option>SPNB</option><option>Other</option>
             </select>
-            <FieldError id="agency" show={invalid} />
-          </div>
-          <div className="field">
-            <label htmlFor="state">State</label>
+          </FormField>
+          <FormField id="state" label="State">
             <select id="state" defaultValue={invalid ? 'Selangor' : ''} required>
               <option value="" disabled>Choose a state</option>
               {malaysianStates.map((s) => <option key={s}>{s}</option>)}
             </select>
-          </div>
-          <div className="field">
-            <label htmlFor="units">Number of units</label>
+          </FormField>
+          <FormField id="units" label="Number of units" error={err('units')}>
             <input
-              id="units" type="number" min={1} max={20000} step={1} placeholder="e.g. 480" required
-              defaultValue={invalid ? '0' : undefined} {...fieldProps('units', invalid)}
+              type="number" min={1} max={20000} step={1} placeholder="e.g. 480" required
+              defaultValue={invalid ? '0' : undefined} {...fieldProps('units', err('units'))}
             />
-            <FieldError id="units" show={invalid} />
-          </div>
-          <div className="field">
-            <label htmlFor="utype">Main unit type</label>
-            <select id="utype" defaultValue="" required {...fieldProps('utype', invalid)}>
+          </FormField>
+          <FormField id="utype" label="Main unit type" error={err('utype')}>
+            <select defaultValue="" required {...fieldProps('utype', err('utype'))}>
               <option value="" disabled>Choose a unit type</option>
               <option>Apartment / flat</option><option>Terrace house</option><option>Townhouse</option>
             </select>
-            <FieldError id="utype" show={invalid} />
-          </div>
-          <div className="field">
-            <label htmlFor="area">Typical floor area (m²)</label>
+          </FormField>
+          <FormField id="area" label="Typical floor area (m²)" error={err('area')}>
             <input
-              id="area" type="number" min={20} max={300} placeholder="e.g. 85" required
-              defaultValue={invalid ? '850' : undefined} {...fieldProps('area', invalid)}
+              type="number" min={20} max={300} placeholder="e.g. 85" required
+              defaultValue={invalid ? '850' : undefined} {...fieldProps('area', err('area'))}
             />
-            <FieldError id="area" show={invalid} />
-          </div>
-          <div className="field">
-            <label htmlFor="hh">Average household size</label>
+          </FormField>
+          <FormField id="hh" label="Average household size">
             <input id="hh" type="number" min={1} max={15} step={0.1} placeholder="e.g. 4" />
-          </div>
-          <div className="field">
-            <label htmlFor="stage">Development stage</label>
+          </FormField>
+          <FormField id="stage" label="Development stage">
             <select id="stage" defaultValue="">
               <option value="" disabled>Choose a stage</option>
               <option>Planning</option><option>Design</option><option>Tender</option><option>Construction</option>
             </select>
-          </div>
+          </FormField>
           <p className="small full field">Project name, agency, state, number of units, unit type and floor area are required.</p>
           <div className="form-actions">
-            <Link href={cancelHref} className="btn btn-secondary">Cancel</Link>
-            <Link href={invalid ? '/assess/project?state=validation' : '/assess/passive'} className="btn btn-primary">
+            <ButtonLink href={cancelHref}>Cancel</ButtonLink>
+            <ButtonLink href={invalid ? '/assess/project?state=validation' : '/assess/passive'} variant="primary">
               Next: Passive architecture
-            </Link>
+            </ButtonLink>
           </div>
-        </form>
+        </Card>
 
         <aside className="split-side">
-          <div className="card stack gap-12">
+          <Card className="stack gap-12">
             <h2 className="subheading">Why we ask</h2>
             <ul className="text list stack gap-8">
               <li><strong>State</strong> sets the electricity tariff and grid emission factor.</li>
               <li><strong>Unit type and floor area</strong> set the baseline household energy and water use.</li>
               <li><strong>Number of units</strong> scales results to the whole project.</li>
             </ul>
-          </div>
-          <div className="tint tint-row">
-            <LockIcon />
+          </Card>
+          <Callout icon={<LockIcon />}>
             <p className="text">Saved automatically in this browser. Nothing is sent to a server.</p>
-          </div>
+          </Callout>
         </aside>
       </div>
 
@@ -161,9 +141,9 @@ export default async function ProjectDetailsPage({ searchParams }: { searchParam
           title="Discard this new assessment?"
           closeHref="/assess/project"
           actions={<>
-            <Link href="/assess/project" className="btn btn-secondary" data-autofocus>Keep editing</Link>
-            <Link href="/" className="btn btn-secondary">Keep as a draft</Link>
-            <Link href="/" className="btn btn-danger">Discard</Link>
+            <ButtonLink href="/assess/project" data-autofocus>Keep editing</ButtonLink>
+            <ButtonLink href="/">Keep as a draft</ButtonLink>
+            <ButtonLink href="/" variant="danger">Discard</ButtonLink>
           </>}
         >
           <p className="text">
@@ -178,9 +158,9 @@ export default async function ProjectDetailsPage({ searchParams }: { searchParam
           title="Leave without saving your latest changes?"
           closeHref="/assess/project?state=save-failed"
           actions={<>
-            <Link href="/assess/project?state=save-failed" className="btn btn-secondary" data-autofocus>Stay on this page</Link>
-            <button type="button" className="btn btn-secondary">Export JSON</button>
-            <Link href="/" className="btn btn-danger">Leave and lose changes</Link>
+            <ButtonLink href="/assess/project?state=save-failed" data-autofocus>Stay on this page</ButtonLink>
+            <Button>Export JSON</Button>
+            <ButtonLink href="/" variant="danger">Leave and lose changes</ButtonLink>
           </>}
         >
           <p className="text">

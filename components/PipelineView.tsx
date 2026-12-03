@@ -8,7 +8,7 @@ import { bandPillClass } from '@/lib/mockData';
 import { agencyFilters, bandOf, countByStage, filterByAgency, summarize, type AgencyFilter } from '@/lib/pipeline';
 import { usePipeline } from '@/lib/pipeline/usePipeline';
 import { developmentStageLabels, type PipelineProject } from '@/lib/schema';
-import TableScroll from '@/components/TableScroll';
+import { Button, Card, DataTable, ProgressBar } from '@/components/ui';
 
 const set = currentCriteriaSet;
 
@@ -50,7 +50,7 @@ export default function PipelineView({ state }: { state: string }) {
     <div className="empty-state">
       <h3 className="card-title">No {agency === 'All' ? '' : `${agency} `}projects screened yet</h3>
       <p className="text">Projects appear here once the agency has run a pre-screen. Choose another agency, or show all agencies.</p>
-      <button type="button" className="btn btn-secondary btn-sm" onClick={showAll}>Show all agencies</button>
+      <Button small onClick={showAll}>Show all agencies</Button>
     </div>
   );
 
@@ -90,53 +90,51 @@ export default function PipelineView({ state }: { state: string }) {
 
       <div className="grid-auto">
         {kpis.map((k) => (
-          <div key={k.label} className="card card-compact stack gap-8">
+          <Card key={k.label} padding="compact" className="stack gap-8">
             <span className="eyebrow">{k.label}</span>
             <span className="stat stat-sm">{k.value}</span>
             <span className="small">{k.note}</span>
-          </div>
+          </Card>
         ))}
       </div>
 
       <div className="split">
-        <section className="card card-flush split-main">
+        <Card as="section" padding="flush" className="split-main">
           <h2 className="card-title card-flush-title">Projects</h2>
-          <TableScroll label="Projects" className="only-wide">
-            <table className="data data-lg">
-              <thead>
+          <DataTable label="Projects" minWidth="lg" boxClassName="only-wide">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Agency</th>
+                <th>State</th>
+                <th className="num">Units</th>
+                <th>Pre-screen</th>
+                <th>Stage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loaded && rows.length === 0 && (
                 <tr>
-                  <th>Project</th>
-                  <th>Agency</th>
-                  <th>State</th>
-                  <th className="num">Units</th>
-                  <th>Pre-screen</th>
-                  <th>Stage</th>
+                  <td colSpan={6}>
+                    {emptyState}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {loaded && rows.length === 0 && (
-                  <tr>
-                    <td colSpan={6}>
-                      {emptyState}
-                    </td>
+              )}
+              {rows.map((r) => {
+                const band = bandPill(r);
+                return (
+                  <tr key={r.id}>
+                    <td className="fw-semibold">{r.name}</td>
+                    <td className="muted">{r.agency}</td>
+                    <td className="muted">{r.state}</td>
+                    <td className="num muted">{r.units.toLocaleString('en-MY')}</td>
+                    <td><span className="score-cell"><strong>{Math.round(r.overallPct)}%</strong><span className={band.className}>{band.label}</span></span></td>
+                    <td className="muted">{developmentStageLabels[r.stage]}</td>
                   </tr>
-                )}
-                {rows.map((r) => {
-                  const band = bandPill(r);
-                  return (
-                    <tr key={r.id}>
-                      <td className="fw-semibold">{r.name}</td>
-                      <td className="muted">{r.agency}</td>
-                      <td className="muted">{r.state}</td>
-                      <td className="num muted">{r.units.toLocaleString('en-MY')}</td>
-                      <td><span className="score-cell"><strong>{Math.round(r.overallPct)}%</strong><span className={band.className}>{band.label}</span></span></td>
-                      <td className="muted">{developmentStageLabels[r.stage]}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </TableScroll>
+                );
+              })}
+            </tbody>
+          </DataTable>
           <div className="only-narrow">
             {loaded && rows.length === 0 ? emptyState : (
               <ul className="list-plain item-list" aria-label="Projects">
@@ -155,17 +153,17 @@ export default function PipelineView({ state }: { state: string }) {
               </ul>
             )}
           </div>
-        </section>
+        </Card>
 
-        <section className="card split-side">
+        <Card as="section" className="split-side">
           <h2 className="card-title">Projects by stage</h2>
           {counts.map(({ stage, count }) => (
             <div key={stage} className="stack gap-8">
               <div className="row between fs-md"><span>{developmentStageLabels[stage]}</span><span className="fw-semibold">{count}</span></div>
-              <div className="bar bar-md"><span style={{ width: `${Math.round((count / maxCount) * 100)}%` }} /></div>
+              <ProgressBar percent={(count / maxCount) * 100} size="md" label={developmentStageLabels[stage]} />
             </div>
           ))}
-        </section>
+        </Card>
       </div>
     </main>
   );

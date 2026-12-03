@@ -6,7 +6,7 @@ import ResultsHeader from '@/components/ResultsHeader';
 import Notice from '@/components/Notice';
 import { currentCriteriaSet } from '@/config/criteria';
 import { impactFactors, impactHousehold, impactProject } from '@/lib/mockData';
-import TableScroll from '@/components/TableScroll';
+import { ButtonLink, Callout, Card, DataTable } from '@/components/ui';
 
 type Scope = 'household' | 'project';
 
@@ -23,7 +23,7 @@ export default function ImpactView({ state }: { state: string }) {
         <Notice
           tone="error"
           title="Impact can’t be estimated: state and number of units are missing"
-          actions={<Link href="/assess/project?state=validation" className="btn btn-secondary btn-sm">Add project details</Link>}
+          actions={<ButtonLink href="/assess/project?state=validation" small>Add project details</ButtonLink>}
         >
           <p>The state sets the tariff and grid emission factor, and the number of units scales savings to the whole project.</p>
         </Notice>
@@ -50,54 +50,52 @@ export default function ImpactView({ state }: { state: string }) {
       </div>
 
       {missingProject ? (
-        <div className="card empty-state">
+        <Card className="empty-state">
           <h3 className="card-title">No estimate yet</h3>
           <p className="text">Add the state and number of units in Project details to see savings per household and for the whole project.</p>
-        </div>
+        </Card>
       ) : (
       <div className="grid-auto">
         {metrics.map((m) => (
-          <section key={m.label} className="card card-compact stack gap-8">
+          <Card as="section" key={m.label} padding="compact" className="stack gap-8">
             <span className="eyebrow">{m.label}</span>
             <span className="stat stat-sm">{m.central}</span>
             <span className="text">{m.unit}</span>
             <div className="range" aria-hidden="true" />
             <span className="small">Range {m.range}</span>
-          </section>
+          </Card>
         ))}
       </div>
       )}
 
       <div className="split">
-        <section className="card card-lg split-main">
+        <Card as="section" padding="lg" className="split-main">
           <h2 className="card-title">Assumptions behind this estimate</h2>
-          <TableScroll label="Assumptions">
-            <table className="data data-sm data-compact data-flush">
-              <thead>
-                <tr><th>Factor</th><th>Value used</th><th>Source</th></tr>
-              </thead>
-              <tbody>
-                {impactFactors.map((f) => (
-                  <tr key={f.name}>
-                    <td className="fw-semibold">{f.name}</td>
-                    <td className="muted">{f.value}</td>
-                    <td className="muted">{f.source}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableScroll>
+          <DataTable label="Assumptions" minWidth="sm" compact flush>
+            <thead>
+              <tr><th>Factor</th><th>Value used</th><th>Source</th></tr>
+            </thead>
+            <tbody>
+              {impactFactors.map((f) => (
+                <tr key={f.name}>
+                  <td className="fw-semibold">{f.name}</td>
+                  <td className="muted">{f.value}</td>
+                  <td className="muted">{f.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
           <Link href="/methodology" className="link-btn link-flush self-start">How these estimates are calculated</Link>
-        </section>
+        </Card>
 
-        <aside className="split-side tint">
+        <Callout as="aside" className="split-side">
           <h2 className="subheading">What drives these savings</h2>
           <p className="text">
             Mostly the Passive architecture and Energy efficiency answers. Raising the Water score adds water savings but no
             carbon savings.
           </p>
           <Link href="/results" className="link-btn link-flush">See where to gain points</Link>
-        </aside>
+        </Callout>
       </div>
 
       {!missingProject && (

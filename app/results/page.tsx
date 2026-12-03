@@ -1,10 +1,9 @@
-import Link from 'next/link';
 import ResultsHeader from '@/components/ResultsHeader';
 import Notice from '@/components/Notice';
 import { currentCriteriaSet } from '@/config/criteria';
 import { gains, pillarResults } from '@/lib/mockData';
 import { pickState, type SearchParams } from '@/lib/mockStates';
-import TableScroll from '@/components/TableScroll';
+import { Badge, ButtonLink, Card, DataTable, ProgressBar } from '@/components/ui';
 
 const overall = 57;
 const unanswered = 4;
@@ -21,8 +20,8 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
           tone="error"
           title="This draft can’t be read, so there are no results to show"
           actions={<>
-            <Link href="/" className="btn btn-secondary btn-sm">Back to Assessments</Link>
-            <Link href="/import" className="btn btn-secondary btn-sm">Import JSON file</Link>
+            <ButtonLink href="/" small>Back to Assessments</ButtonLink>
+            <ButtonLink href="/import" small>Import JSON file</ButtonLink>
           </>}
         >
           <p>
@@ -44,18 +43,18 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
         <Notice
           tone="warning"
           title={`${unanswered} of ${totalCriteria} criteria not answered, so this score may be too low`}
-          actions={<Link href="/assess/review" className="btn btn-secondary btn-sm">Answer the missing criteria</Link>}
+          actions={<ButtonLink href="/assess/review" small>Answer the missing criteria</ButtonLink>}
         >
           <p>Unanswered criteria score 0. Answering them can raise the overall score by up to 21 points.</p>
         </Notice>
       )}
 
       <div className="split items-stretch">
-        <section className="card card-lg split-side split-side-wide">
+        <Card as="section" padding="lg" className="split-side split-side-wide">
           <span className="eyebrow">Overall score</span>
           <div className="row items-baseline gap-12">
             <span className="stat stat-xl">{overall}%</span>
-            <span className="pill pill-amber pill-lg">Emerging</span>
+            <Badge tone="amber" large>Emerging</Badge>
           </div>
           <div className="stack gap-8">
             <div className="band-scale">
@@ -71,9 +70,9 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
           <p className="small divider-top">
             Indicative pre-screening only. This is not a GBI Malaysia or GreenRE rating.
           </p>
-        </section>
+        </Card>
 
-        <section className="card card-lg split-main">
+        <Card as="section" padding="lg" className="split-main">
           <h2 className="card-title">Score by pillar</h2>
           {pillarResults.map((p) => (
             <div key={p.key} className="stack gap-8">
@@ -81,39 +80,37 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
                 <span className="fw-semibold">{p.name}</span>
                 <span className="muted">{p.points} · <strong className="ink">{p.pct}%</strong></span>
               </div>
-              <div className="bar bar-lg"><span style={{ width: `${p.pct}%` }} /></div>
+              <ProgressBar percent={p.pct} size="lg" label={p.name} />
             </div>
           ))}
-        </section>
+        </Card>
       </div>
 
-      <section className="card card-lg stack gap-16">
+      <Card as="section" padding="lg" className="stack gap-16">
         <div className="row between items-baseline gap-8">
           <h2 className="card-title">Where to gain points</h2>
           <span className="small">Sorted by gain to the overall score</span>
         </div>
-        <TableScroll label="Where to gain points" className="only-wide">
-          <table className="data data-md data-flush">
-            <thead>
-              <tr>
-                <th>Criterion</th>
-                <th>Pillar</th>
-                <th>Now</th>
-                <th className="num">Overall gain if maxed</th>
+        <DataTable label="Where to gain points" minWidth="md" flush boxClassName="only-wide">
+          <thead>
+            <tr>
+              <th>Criterion</th>
+              <th>Pillar</th>
+              <th>Now</th>
+              <th className="num">Overall gain if maxed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gains.map((g) => (
+              <tr key={g.id}>
+                <td><strong>{g.id}</strong> {g.title}</td>
+                <td className="muted">{g.pillar}</td>
+                <td className="muted">{g.now}</td>
+                <td className="num positive">{g.gain}</td>
               </tr>
-            </thead>
-            <tbody>
-              {gains.map((g) => (
-                <tr key={g.id}>
-                  <td><strong>{g.id}</strong> {g.title}</td>
-                  <td className="muted">{g.pillar}</td>
-                  <td className="muted">{g.now}</td>
-                  <td className="num positive">{g.gain}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TableScroll>
+            ))}
+          </tbody>
+        </DataTable>
         <ul className="list-plain item-list only-narrow" aria-label="Where to gain points">
           {gains.map((g) => (
             <li key={g.id}>
@@ -125,12 +122,12 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
             </li>
           ))}
         </ul>
-        <Link href={complete ? '/results/criteria?state=complete' : '/results/criteria'} className="btn btn-secondary btn-sm self-start">
+        <ButtonLink href={complete ? '/results/criteria?state=complete' : '/results/criteria'} small className="self-start">
           Show all {totalCriteria} criteria
-        </Link>
-      </section>
+        </ButtonLink>
+      </Card>
 
-      <Link href="/results/impact" className="btn btn-primary self-end">Next: Impact estimate</Link>
+      <ButtonLink href="/results/impact" variant="primary" className="self-end">Next: Impact estimate</ButtonLink>
     </main>
   );
 }
