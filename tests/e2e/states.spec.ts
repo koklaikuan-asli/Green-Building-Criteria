@@ -52,11 +52,3 @@ test('keyboard focus stays on the filter after "Show all agencies"', async ({ pa
 
 // Confirm dialogs (issue #5) are tested with real drafts: Home's delete dialog and the import
 // flow in home.spec.ts (#18), Project details' discard and leave dialogs in project.spec.ts (#19).
-
-test('Scorecard links to every criterion', async ({ page }) => {
-  await page.goto('/results');
-  await page.getByRole('link', { name: 'Show all 19 criteria' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'All 19 criteria' })).toBeVisible();
-  await expect(page.locator('table.data tbody tr')).toHaveCount(19);
-  await expect(page.locator('table.data .pill-amber')).toHaveCount(4);
-});

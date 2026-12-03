@@ -17,6 +17,15 @@ export function resultsHref(draftId: string): string {
   return withDraft('/results', draftId);
 }
 
+/** Every criterion with its answer and points (#22). */
+export function criteriaHref(draftId: string): string {
+  return withDraft('/results/criteria', draftId);
+}
+
+export function impactHref(draftId: string): string {
+  return withDraft('/results/impact', draftId);
+}
+
 export function destinationHref(d: DraftDestination, draftId: string): string {
   return d.kind === 'results' ? resultsHref(draftId) : stepHref(d.step, draftId);
 }

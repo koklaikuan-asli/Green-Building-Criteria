@@ -73,6 +73,10 @@ const pairs = [
   ['red-ink', 'surface', UI, 'Invalid input border'],
   ['red-ink', 'red-box', UI, 'Error icons'],
   ['green', 'surface', UI, 'Brand icons, selected option border'],
+  ['ink', 'band-not-ready', UI, 'Score marker on the not-ready band (Scorecard)'],
+  ['ink', 'band-emerging', UI, 'Score marker on the emerging band (Scorecard)'],
+  ['ink', 'band-good', UI, 'Score marker on the good band (Scorecard)'],
+  ['surface', 'band-strong', UI, 'Score marker outline on the strong band (Scorecard)'],
   ['focus', 'surface', UI, 'Focus ring on cards'],
   ['focus', 'bg', UI, 'Focus ring on the page'],
   // The ring is drawn 2px outside the element (outline-offset), so it sits on what

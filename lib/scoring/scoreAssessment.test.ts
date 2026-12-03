@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { currentCriteriaSet } from '@/config/criteria';
-import { gains as mockGains, sampleAnswers, sampleCriterionRows } from '@/lib/mockData';
+import { sampleAnswers } from '@/lib/mockData';
 import type { Answers, CriteriaSet, Criterion } from '@/lib/schema';
 import { RESULT_LABEL } from '@/lib/schema';
 import { bandForScore, pointsForAnswer, scoreAssessment } from './scoreAssessment';
@@ -59,10 +59,9 @@ describe('scoreAssessment: the mockup example', () => {
     expect(result.criteria.map((c) => c.criterionId)).toEqual(set.criteria.map((c) => c.id));
   });
 
-  it('matches the gains on the Scorecard (WE-02 +6.3 pts, PA-04 +5.0 pts)', () => {
+  it('works out the overall gain if a criterion were maxed (WE-02 +6.3 pts, PA-04 +5.0 pts)', () => {
     expect(gainOf(result, 'WE-02')).toBeCloseTo(6.25, 10);
     expect(gainOf(result, 'PA-04')).toBeCloseTo(5, 10);
-    for (const g of mockGains) expect(`+${gainOf(result, g.id)!.toFixed(1)} pts`, g.id).toBe(g.gain);
   });
 
   it('lists gains largest first, ties in criteria set order, and leaves out maxed criteria', () => {
@@ -71,14 +70,6 @@ describe('scoreAssessment: the mockup example', () => {
       expect(result.gains[i - 1].overallGain).toBeGreaterThanOrEqual(result.gains[i].overallGain);
     }
     expect(gainOf(result, 'PA-01')).toBeUndefined(); // "Fully", already maxed
-  });
-
-  it('agrees with the mockup helper for every criterion', () => {
-    for (const row of sampleCriterionRows()) {
-      const c = result.criteria.find((x) => x.criterionId === row.id)!;
-      expect(c.points, row.id).toBe(row.points);
-      expect(gainOf(result, row.id) ?? 0, row.id).toBeCloseTo(row.overallGain, 10);
-    }
   });
 });
 

@@ -43,6 +43,17 @@ describe('export', () => {
     expect(exportFileSchema.parse(json)).toEqual({ format: 'gacc-assessment', formatVersion: 1, exportedAt: T_EXPORT, assessment });
   });
 
+  it('records the factor set version when exported from Results (#22), and still imports', async () => {
+    const text = exportText(assessment, T_EXPORT, '2026.1');
+    const json = JSON.parse(text);
+    expect(json.factorSetVersion).toBe('2026.1');
+    expect(json.assessment.criteriaSetVersion).toBe(assessment.criteriaSetVersion);
+    expect(Object.keys(JSON.parse(exportText(assessment, T_EXPORT)))).not.toContain('factorSetVersion');
+    const check = ready(await checkImport({ name: 'r.json', size: text.length, text }, new MemoryAdapter()));
+    expect(check.file.factorSetVersion).toBe('2026.1');
+    expect(check.file.assessment).toEqual(assessment);
+  });
+
   it('names the file after the project', () => {
     expect(exportFileName(assessment)).toBe('residensi-block-a.json');
     expect(exportFileName({ ...assessment, project: { name: 'Flat Désa Indah (Fasa 2)' } })).toBe('flat-desa-indah-fasa-2.json');

@@ -1,8 +1,8 @@
 // English UI text (issue #17): the app shell, the step bar, the shared components, and each
 // screen wired to real data so far (Home and Import, #18; Project details, #19; the Pillar
-// screens, #20; Review, #21). One catalog per language, with the same keys, so Bahasa Malaysia can be
+// screens, #20; Review, #21; the Scorecard and All criteria, #22). One catalog per language, with the same keys, so Bahasa Malaysia can be
 // added later (ARCHITECTURE.md §8).
-// Each other screen moves its own text here when its ticket wires it up (#22–#25).
+// Each other screen moves its own text here when its ticket wires it up (#23–#25).
 // Placeholders in braces, such as {n}, are filled in with format().
 
 export const en = {
@@ -56,7 +56,9 @@ export const en = {
     views: 'Results views',
     scorecard: 'Scorecard',
     impact: 'Impact estimate',
-    projectLine: '{name} · {agency} · {units} units · {state}',
+    /** Parts of the project line above the title, joined with " · ". */
+    untitled: 'Untitled assessment',
+    unitsCount: '{n} units',
   },
   home: {
     disclaimer: 'Indicative pre-screening · not a GBI or GreenRE rating',
@@ -272,6 +274,62 @@ export const en = {
     nothingAnswered: 'Nothing answered yet',
     notAnsweredCount: '{n} not answered',
     skipHint: 'Unanswered criteria score 0. You can skip them now and come back from the Review step.',
+  },
+  scorecard: {
+    unknownSetTitle: 'Results can’t be worked out for this draft',
+    unknownSetBody: 'It was answered against criteria set {version}, which this version of GACC doesn’t have. Import it into a version that has that set, or start a new assessment.',
+    gapsTitle: '{n} of {total} criteria not answered, so this score may be too low',
+    gapsBody: 'Unanswered criteria score 0. Answering them can raise the overall score by up to {gain} points.',
+    answerMissing: 'Answer the missing criteria',
+    overall: 'Overall score',
+    bandScale: 'Score bands',
+    weighted: 'Weighted across the {n} pillars ({weights}).',
+    weightPart: '{name} {pct}%',
+    allAnswered: 'All {total} criteria answered.',
+    someUnanswered: '{n} of {total} criteria were not answered and scored 0.',
+    disclaimer: 'Indicative pre-screening only. This is not a GBI Malaysia or GreenRE rating.',
+    versions: 'Criteria set {criteria} · factor set {factors}',
+    draftSuffix: ' (draft)',
+    byPillar: 'Score by pillar',
+    pillarPoints: '{earned} of {available} pts',
+    gainsTitle: 'Where to gain points',
+    gainsSort: 'Sorted by gain to the overall score',
+    gainsNone: 'Every criterion already has full points.',
+    colCriterion: 'Criterion',
+    colPillar: 'Pillar',
+    colNow: 'Now',
+    colGain: 'Overall gain if maxed',
+    now: 'Now: {now}',
+    nowPoints: '{points} of {max}',
+    notAnswered: 'Not answered',
+    gain: '+{n} pts',
+    showAll: 'Show all {n} criteria',
+    nextImpact: 'Next: Impact estimate',
+  },
+  allCriteria: {
+    /** Title while the draft opens, or when it can't be. */
+    titlePlain: 'All criteria',
+    title: 'All {n} criteria',
+    lead: 'Each criterion’s answer and points, by pillar. “Overall gain” is how much the overall score would rise if that criterion got full points.',
+    back: '← Scorecard',
+    eyebrow: '{name} · Criteria set {version}',
+    gapsTitle: '{n} of {total} criteria not answered',
+    gapsBody: 'They score 0 until they’re answered, so the overall score may be too low.',
+    pillarLine: '{earned} of {available} pts · weight {weight}%',
+    pillarCriteria: '{name} criteria',
+    colAnswer: 'Answer',
+    colPoints: 'Points',
+    colGain: 'Overall gain',
+    colAction: 'Action',
+    points: '{points} of {max}',
+    pointsNarrow: '{points} of {max} pts',
+    gainNarrow: 'overall if maxed',
+    noGain: '–',
+    yes: 'Yes',
+    no: 'No',
+    answer: 'Answer',
+    change: 'Change',
+    methodLink: 'How scores are worked out',
   },
   review: {
     eyebrow: 'Step {step} of {step}',

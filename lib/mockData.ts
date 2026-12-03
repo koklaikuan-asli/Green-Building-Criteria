@@ -2,7 +2,7 @@
 // The criteria are config (config/criteria/, #7); factors and calculations come later (see ARCHITECTURE.md).
 
 import { currentCriteriaSet } from '@/config/criteria';
-import type { Answers, Assessment, BandId, PillarId } from '@/lib/schema';
+import type { Answers, Assessment, BandId } from '@/lib/schema';
 
 /**
  * Sample answers shown on the Pillar screens, keyed by criterion ID: an option `value` for
@@ -26,46 +26,6 @@ export const sampleAnswers: Answers = {
   'SM-05': true,
 };
 
-export interface CriterionRow {
-  id: string;
-  title: string;
-  pillar: PillarId;
-  /** The chosen option's label, "Yes" / "No", or null when not answered. */
-  answer: string | null;
-  points: number;
-  maxPoints: number;
-  /** Points the overall score (0–100) would gain if this criterion were maxed. */
-  overallGain: number;
-}
-
-/**
- * Mockup only: one row per criterion for the "All criteria" view. Ticket #26 replaces this
- * with the scoring engine's results; until then it reads points straight from the config.
- */
-export function sampleCriterionRows(answers: Answers = sampleAnswers): CriterionRow[] {
-  const { criteria, pillars } = currentCriteriaSet;
-  const pillarMax = (id: PillarId) => criteria.filter((c) => c.pillar === id).reduce((n, c) => n + c.maxPoints, 0);
-
-  return criteria.map((c) => {
-    const value = answers[c.id];
-    let answer: string | null = null;
-    let points = 0;
-    if (value !== undefined && value !== null) {
-      if (c.input.kind === 'boolean') {
-        answer = value ? 'Yes' : 'No';
-        points = value ? c.maxPoints : 0;
-      } else if (c.input.kind === 'select') {
-        const option = c.input.options.find((o) => o.value === value);
-        answer = option?.label ?? null;
-        points = option?.points ?? 0;
-      }
-    }
-    const weight = pillars.find((p) => p.id === c.pillar)?.weight ?? 0;
-    const overallGain = ((c.maxPoints - points) / pillarMax(c.pillar)) * weight * 100;
-    return { id: c.id, title: c.title, pillar: c.pillar, answer, points, maxPoints: c.maxPoints, overallGain };
-  });
-}
-
 /** Mockup only: the sample answers with every gap filled with its top option, for "complete" states. */
 export function completeSampleAnswers(): Answers {
   const filled: Answers = { ...sampleAnswers };
@@ -77,44 +37,18 @@ export function completeSampleAnswers(): Answers {
   return filled;
 }
 
-export const sampleProject = {
-  name: 'Sample: Residensi Block A',
-  agency: 'PR1MA',
-  state: 'Selangor',
-  units: 480,
-  unitType: 'Apartment / flat, 85 m²',
-  stage: 'Design',
-};
-
 /**
  * Mockup only: the sample project as a draft, so the step bar can show real progress from
- * progressOf() (#9, #17) until each screen reads its own draft (#19–#21).
+ * progressOf() (#9, #17). The Impact mockup uses it until it reads its own draft (#23).
  */
 export const sampleAssessment: Assessment = {
   id: 'sample-residensi-block-a',
-  // The same project as sampleProject, in the draft's field values.
-  project: { name: sampleProject.name, agency: 'PR1MA', state: 'Selangor', units: sampleProject.units, unitType: 'apartment', floorAreaM2: 85, stage: 'design' },
+  project: { name: 'Sample: Residensi Block A', agency: 'PR1MA', state: 'Selangor', units: 480, unitType: 'apartment', floorAreaM2: 85, stage: 'design' },
   answers: sampleAnswers,
   criteriaSetVersion: currentCriteriaSet.version,
   createdAt: '2026-11-28T09:00:00.000Z',
   updatedAt: '2026-12-01T09:00:00.000Z',
 };
-
-export const pillarResults = [
-  { key: 'passive', name: 'Passive architecture', answered: '4 of 5 answered', points: '7 of 10 pts', pct: 70 },
-  { key: 'energy', name: 'Energy efficiency', answered: '4 of 5 answered', points: '6 of 10 pts', pct: 60 },
-  { key: 'water', name: 'Water efficiency', answered: '3 of 4 answered', points: '3 of 8 pts', pct: 38 },
-  { key: 'materials', name: 'Sustainable materials', answered: '4 of 5 answered', points: '6 of 10 pts', pct: 60 },
-];
-
-export const gains = [
-  { id: 'WE-02', title: 'Rainwater harvesting', pillar: 'Water', now: 'Not answered', gain: '+6.3 pts' },
-  { id: 'WE-04', title: 'Efficient irrigation', pillar: 'Water', now: '0 of 2', gain: '+6.3 pts' },
-  { id: 'PA-04', title: 'Roof insulation', pillar: 'Passive', now: 'Not answered', gain: '+5.0 pts' },
-  { id: 'EE-05', title: 'Envelope heat gain (OTTV)', pillar: 'Energy', now: 'Not answered', gain: '+5.0 pts' },
-  { id: 'SM-02', title: 'Recycled or regional materials', pillar: 'Materials', now: 'Not answered', gain: '+5.0 pts' },
-  { id: 'EE-02', title: 'Efficient fans and air-conditioning', pillar: 'Energy', now: '1 of 2', gain: '+2.5 pts' },
-];
 
 export const impactHousehold = [
   { label: 'Electricity saved', central: '500', unit: 'kWh per year', range: '380 to 620 kWh' },
