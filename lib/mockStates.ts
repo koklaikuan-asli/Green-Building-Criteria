@@ -3,7 +3,8 @@
 // `/pipeline?state=no-projects`. Each screen's switches go when its ticket shows the real
 // conditions: Home and Import did in #18, Project details in #19, the Pillar screens in #20,
 // Review in #21, the Scorecard and All criteria in #22, the Impact estimate in #23, Methodology
-// in #24; #26 finishes the rest.
+// in #24. The Agency pipeline stays mock data in the MVP (#25), so its "No projects" state
+// stays a switch; the explainer has no data, so it has only its default.
 
 export interface ScreenState {
   key: string;

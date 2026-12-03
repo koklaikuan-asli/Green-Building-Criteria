@@ -22,9 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${display.variable}`}>
       <body>
         <a href="#content" className="skip-link">{t.skipLink}</a>
-        <div className="mockbar">
+        <aside className="mockbar" aria-label={t.mockBannerLabel}>
           {t.mockBanner} <Link href="/states">{t.mockBannerLink}</Link>
-        </div>
+        </aside>
         <SiteHeader />
         <Suspense fallback={null}>
           <StateBar />

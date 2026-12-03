@@ -143,6 +143,31 @@ test('import works end to end, and an import already saved here can be kept as a
   await expect(table(page).getByRole('row').filter({ hasText: 'Flat Desa Indah' })).toHaveCount(2);
 });
 
+test('dropping a file on the box checks it the same way as choosing it (#26)', async ({ page }) => {
+  await page.goto('/import');
+  await expect(page.getByText('Or drop the file on this box.')).toBeVisible();
+  const box = page.locator('.dropzone');
+  const drop = async (name: string, text: string) => {
+    const data = await page.evaluateHandle(({ name, text }) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([text], name, { type: 'application/json' }));
+      return dt;
+    }, { name, text });
+    await box.dispatchEvent('dragover', { dataTransfer: data });
+    await expect(box).toHaveClass(/dropzone-over/);
+    await box.dispatchEvent('drop', { dataTransfer: data });
+  };
+
+  await drop('site-photos.zip', 'PK');
+  await expect(page.getByText('“site-photos.zip” isn’t an assessment file')).toBeVisible();
+  await expect(box).not.toHaveClass(/dropzone-over/);
+
+  await drop('flat-desa-indah.json', exportFile('desa', 'Flat Desa Indah'));
+  await expect(page.getByRole('heading', { name: 'Flat Desa Indah' })).toBeFocused();
+  await page.getByRole('button', { name: 'Import draft' }).click();
+  await expect(page).toHaveURL(/\/\?imported=desa$/);
+});
+
 test('import refuses the wrong file type and files that fail validation', async ({ page }) => {
   await page.goto('/import');
   await choose(page, 'site-photos.zip', 'PK');

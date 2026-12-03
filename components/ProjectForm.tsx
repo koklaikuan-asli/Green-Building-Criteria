@@ -6,12 +6,13 @@ import { useEffect, useState } from 'react';
 import { useForm, type FieldErrors } from 'react-hook-form';
 import type { z } from 'zod';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import { LeaveDialog } from '@/components/LeaveGuard';
 import { LockIcon } from '@/components/Icons';
 import DraftScreen, { SaveFailedNotice, type ReadySession } from '@/components/DraftScreen';
 import Notice from '@/components/Notice';
 import SaveStatus from '@/components/SaveStatus';
 import Stepper, { reviewStepOf } from '@/components/Stepper';
-import { Button, ButtonLink, Callout, Card, FormField, fieldProps } from '@/components/ui';
+import { Button, Callout, Card, FormField, fieldProps } from '@/components/ui';
 import { numberFromInput, projectFields, textFromInput, toProjectDraft, type ProjectField } from '@/lib/assessment';
 import { format, messages } from '@/lib/i18n';
 import { useStorage } from '@/lib/persistence/StorageProvider';
@@ -28,15 +29,12 @@ import {
   type Assessment,
   type ProjectDetails,
 } from '@/lib/schema';
-import { downloadExport } from '@/lib/transfer/download';
 
 // Project details (issue #19): the draft's project details, saved as the user types
 // (#9 autosave) and checked with the project schema (#6) through React Hook Form.
 // States are in docs/states.md, "Project details".
 
 const t = messages.projectForm;
-/** Text shared with the other screens that edit a draft. */
-const shared = messages.draftScreen;
 
 type FormInput = z.input<typeof projectDetailsSchema>;
 
@@ -165,7 +163,6 @@ function Form({ session, isNew }: { session: ReadySession; isNew: boolean }) {
   };
 
   const closeDialog = () => setDialog(null);
-  const exportJson = () => downloadExport(assessment);
 
   return (
     <Frame assessment={assessment} save={<SaveStatus state={state.save} />}>
@@ -262,20 +259,7 @@ function Form({ session, isNew }: { session: ReadySession; isNew: boolean }) {
         </ConfirmDialog>
       )}
 
-      {dialog === 'leave' && (
-        <ConfirmDialog
-          title={t.leaveTitle}
-          onClose={closeDialog}
-          actions={<>
-            <Button onClick={closeDialog} data-autofocus>{t.stay}</Button>
-            <Button onClick={exportJson}>{shared.exportJson}</Button>
-            <ButtonLink href="/" variant="danger">{t.leave}</ButtonLink>
-          </>}
-        >
-          <p className="text">{t.leaveBody}</p>
-          <p className="text">{t.leaveHint}</p>
-        </ConfirmDialog>
-      )}
+      {dialog === 'leave' && <LeaveDialog assessment={assessment} href="/" onClose={closeDialog} />}
     </Frame>
   );
 }

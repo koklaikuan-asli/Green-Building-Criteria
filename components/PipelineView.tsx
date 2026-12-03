@@ -120,7 +120,7 @@ export default function PipelineView({ state }: { state: string }) {
       <div className="split">
         <Card as="section" padding="flush" className="split-main" aria-labelledby="projects-title">
           <h2 className="card-title card-flush-title" id="projects-title">{t.projectsTitle}</h2>
-          <DataTable label={t.projectsTitle} minWidth="lg" boxClassName="only-wide">
+          <DataTable label={t.projectsTable} minWidth="lg" boxClassName="only-wide">
             <thead>
               <tr>
                 <th>{t.colProject}</th>

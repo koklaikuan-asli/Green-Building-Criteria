@@ -1,6 +1,6 @@
 # Screen states
 
-Every state each screen can be in, beyond the sample data the mockup shows by default (issue #3), plus the screens and dialogs the first mockup left out (issue #5): the import flow, confirm dialogs, the all-criteria view and the data explainer. Ticket #26 builds them on real data.
+Every state each screen can be in, beyond the sample data the mockup shows by default (issue #3), plus the screens and dialogs the first mockup left out (issue #5): the import flow, confirm dialogs, the all-criteria view and the data explainer. Tickets #18–#26 built them on real data; the Agency pipeline stays mock data in the MVP, so its "No projects" state is still a `?state=` switch.
 
 **See them:** open [`/states`](https://green-building-criteria.vercel.app/states) for a list with links, or use the **Mockup states** bar under the site header on any screen. A state is a query parameter, for example `/?state=empty`. The switches live in [`lib/mockStates.ts`](../lib/mockStates.ts) and exist only in the mockup.
 
@@ -61,7 +61,7 @@ Two steps: **Choose file**, then **Check and import**. The file is read in the b
 
 | State | What it shows |
 |---|---|
-| Choose file (default) | File picker for .json files, with "Only files exported from GACC can be imported". Dropping a file on the box is to be built in #26. **Cancel** goes back to Assessments. |
+| Choose file (default) | File picker for .json files, with "Or drop the file on this box. Only files exported from GACC can be imported." A file can also be dropped on the box (#26): it is checked the same way, and the box turns green while a file is over it. Only the first file counts. **Cancel** goes back to Assessments. |
 | Wrong file type | Error: ""site-photos.zip" isn't an assessment file". Says nothing was imported and only exported .json files work. The picker gets a red border; the user chooses again. |
 | Fails validation | Error: ""residensi-a.json" couldn't be imported". Says nothing was imported, lists each problem (field or criterion, and what's wrong) and suggests asking the sender to export it again. |
 | Preview | The file's project name, agency, state, units, criteria answered, criteria set and export date, so the user can check it's the right file. Says it's added as a new draft and nothing else changes. Buttons: **Choose another file**, **Import draft**. Importing goes to Home, "Import worked". |
@@ -82,7 +82,7 @@ Works with real drafts since #19, so these states come from real conditions, not
 | Save failed | **Not saved** in red, plus the error "Your latest changes aren't saved", with **Try again** and **Export JSON**. |
 | Validation errors | Error summary "N details need fixing before you go on" ("1 detail needs fixing…" for one), linking to each field, and a message under each field. Covers text, select and number fields. Pressing **Next** with errors keeps the user on the page and moves focus to the summary. After that, a message clears as soon as its field is fixed. Before Next, a field shows its message once the user leaves it. |
 | Discard new assessment | **Cancel** on an assessment that was just started. Dialog: "Discard this new assessment?" Says it's removed from this browser with the details entered, and can't be undone. Buttons: **Keep editing** (focused), **Keep as a draft**, **Discard** (red). |
-| Leave with unsaved changes | Saving has failed and the user tries to leave. Built for **Cancel** (#19); while saving has failed, **Next** stays on the page too; #26 applies it to the step links and the main menu too. Dialog: "Leave without saving your latest changes?" Says changes since the last save are lost if they leave. Buttons: **Stay on this page** (focused), **Export JSON**, **Leave and lose changes** (red). Closing the tab can only use the browser's own "Leave site?" prompt. #26 adds the same dialog to the Pillar screens. |
+| Leave with unsaved changes | Saving has failed and the user tries to leave. Asks on **Cancel** (#19) and, since #26, on any link that leaves the page: the step bar, the main menu and the logo (`components/LeaveGuard.tsx`). **Leave and lose changes** goes where that link pointed. While saving has failed, **Next** stays on the page. Dialog: "Leave without saving your latest changes?" Says changes since the last save are lost if they leave. Buttons: **Stay on this page** (focused), **Export JSON**, **Leave and lose changes** (red). Closing or reloading the tab shows the browser's own "Leave site?" prompt instead. The Pillar screens ask the same way (#26). Once **Try again** saves, links leave without asking. |
 
 Validation rules (the wording to use):
 
@@ -109,7 +109,7 @@ Work with real drafts since #20, so these states come from real conditions, not 
 | Partly answered | Unanswered criteria have an amber "Not answered" pill. The side panel says how many are left, and that they score 0 and can be answered later from Review. |
 | Not started | Every criterion "Not answered", score 0%, "Nothing answered yet". |
 | All answered | Every criterion has a points pill. The "not answered" callout is gone. |
-| Saving / Save failed | Same as Project details, with "Your latest answer isn't saved". Leaving while saving has failed asks first from #26. |
+| Saving / Save failed | Same as Project details, with "Your latest answer isn't saved". Leaving while saving has failed asks first: Back, Next, the step bar and the main menu open "Leave without saving your latest changes?" (#26). |
 
 ## Review (`/assess/review`)
 

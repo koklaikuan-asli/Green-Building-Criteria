@@ -264,7 +264,7 @@ sequenceDiagram
 - **Security and privacy.** There is no login and no server-side storage of user data in the MVP. Project data stays in the user's browser. Strict Next.js security headers (CSP) are set. Nothing that could identify a household is collected.
 - **Configuration and secrets.** The MVP needs no secrets. `.env.example` is kept for future keys such as a database URL or analytics. Keys for each environment are set in Vercel's Environment Variables.
 - **Versioning.** Every result records the `criteriaSet.version` and the factor-set version, so older results can be reproduced after the config changes.
-- **Accessibility and language.** The target is WCAG 2.1 AA. UI text is structured for adding Bahasa Malaysia alongside English (i18n-ready).
+- **Accessibility and language.** The target is WCAG 2.1 AA. UI text is structured for adding Bahasa Malaysia alongside English (i18n-ready). The Playwright suite checks it on every change (#26): an axe-core scan of every screen and its dialogs and error states at desktop and phone widths (`tests/e2e/a11y.spec.ts`; any WCAG 2.1 A/AA violation fails, as does a critical or serious best-practice one), the accessibility tree of forms, answer buttons, tables and charts, the full assessment by keyboard only (`tests/e2e/keyboard.spec.ts`), and no sideways page scroll at 375 px (`tests/e2e/responsive.spec.ts`). No screen reader (NVDA or VoiceOver) run is part of it.
 - **Performance.** Content is mostly static and calculations run on the client, so pages should load fast on agency networks.
 - **Observability.** Vercel Analytics, plus error reporting such as Sentry, is optional and can be added later.
 

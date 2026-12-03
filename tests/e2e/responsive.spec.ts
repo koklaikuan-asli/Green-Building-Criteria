@@ -4,8 +4,9 @@ import { sampleAnswers } from '../../lib/mockData';
 import { draft, project, seed } from './drafts';
 
 // Phone and tablet layouts (issue #4): no sideways page scroll, touch targets at least 44px.
-// Every designed state, plus the screens built on real data (#18–#24). d1 is a new
-// draft; d2 has project details and some answers.
+// Every designed state, plus the screens built on real data (#18–#25) and the ones #26 added:
+// the states list and a draft that can't be opened. d1 is a new draft; d2 has project
+// details and some answers.
 const pages: { name: string; url: string; seed?: true; submit?: true }[] = [
   ...screenStates.flatMap((screen) =>
     screen.states.map((state) => ({
@@ -28,6 +29,9 @@ const pages: { name: string; url: string; seed?: true; submit?: true }[] = [
   { name: 'Impact estimate', url: '/results/impact?draft=d2', seed: true },
   { name: 'Impact estimate · Project details missing', url: '/results/impact?draft=d1', seed: true },
   { name: 'Methodology', url: '/methodology' },
+  { name: 'Screen states', url: '/states' },
+  { name: 'Scorecard · Can’t open', url: '/results?draft=missing' },
+  { name: 'Project details · Can’t open', url: '/assess/project?draft=missing' },
 ];
 
 const viewports = [
