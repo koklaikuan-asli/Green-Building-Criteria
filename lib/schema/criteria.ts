@@ -7,8 +7,12 @@ export type PillarId = (typeof pillarIds)[number];
 /** Where a criterion comes from, so every score can be traced (quality goal 1). */
 export interface CriterionSource {
   scheme: 'GBI' | 'GreenRE';
-  /** Clause or credit reference in that scheme, e.g. "EE1". Placeholder until #28. */
-  ref: string;
+  /**
+   * The scheme's item code and title, e.g. "EQ4 Daylighting" (#28). Never the scheme's own
+   * criteria text: we paraphrase and cite (ARCHITECTURE.md ADR-07). `null` when the scheme
+   * has no equivalent clause.
+   */
+  ref: string | null;
 }
 
 export interface SelectOption {

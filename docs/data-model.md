@@ -51,7 +51,7 @@ The shared types live in [`lib/schema/`](../lib/schema/) (issue #6). There is no
 | Pillar name, intro, "Passive score" | `Pillar.name`, `.intro`, `.shortName` |
 | Criterion ID, title, description | `Criterion.id`, `.title`, `.description` |
 | Answer options and their points | `Criterion.input` (`SelectOption.label`, `.points`; boolean = `maxPoints`; number `bands`) |
-| "Source: GBI [ref] · GreenRE [ref]" | `Criterion.sources` |
+| "Source: GBI EQ4 Daylighting · GreenRE RES 1-3 Daylighting" | `Criterion.sources` (`ref: null` shows "(no equivalent clause)") |
 | "1 of 2 pts" / "Not answered" | `CriterionScore.points`, `.maxPoints`, `.answered` |
 | Pillar score, points, answered count | `PillarScore.pct`, `.earned`, `.available`, `.answeredCount`, `.criteriaCount` |
 

@@ -111,7 +111,7 @@ interface Criterion {
   pillar: PillarId;
   title: string;
   description: string;
-  sources: { scheme: 'GBI' | 'GreenRE'; ref: string }[];  // traceability; often both schemes
+  sources: { scheme: 'GBI' | 'GreenRE'; ref: string | null }[];  // item code and title, e.g. "EQ4 Daylighting"; null = no equivalent clause (ADR-07)
   input:
     | { kind: 'boolean' }
     | { kind: 'select'; options: { value: string; label: string; points: number }[] }
@@ -297,6 +297,7 @@ flowchart LR
 | ADR-04 | Results are labelled "indicative pre-screening" and impacts shown as ranges | Avoids being mistaken for certification and is honest about uncertainty |
 | ADR-05 | Repository and adapter interfaces for pipeline data and storage | Mock data and localStorage can be replaced without UI changes |
 | ADR-06 | Plain CSS with design tokens, not Tailwind (decided 2026-12-02, issue #1) | The 11 screens were already built in plain CSS with custom properties, so moving to Tailwind meant rewriting every screen for no user-facing gain and adding a dependency. Tokens, component classes and a contrast check (`npm run check:contrast`) give the same consistency. Revisit if the component count grows a lot. |
+| ADR-07 | GBI and GreenRE criteria are paraphrased with a reference, never quoted (decided 2026-12-04, issue #28) | Both schemes reserve their criteria: GBI's RNC tool (v3.0, July 2013) forbids using or reproducing any part without Greenbuildingindex Sdn Bhd's prior written permission, and GreenRE's RES v4.0 (Jan 2026) forbids reproducing, displaying or distributing its criteria without GreenRE Sdn Bhd's prior written consent. So GACC shows its own titles and descriptions and cites each scheme's item code and title as the source (`Criterion.sources`), quoting no criteria text or threshold tables. A scheme with no equivalent clause has `ref: null`, shown as "(no equivalent clause)". Public standards a criterion relies on (CIDB IBS score, MS 1525, Energy Commission star ratings) may be named directly. Quoting would need written consent from both bodies. |
 
 ---
 
@@ -314,7 +315,7 @@ flowchart LR
 
 | # | Item | Notes |
 |---|------|-------|
-| Q1 | Licensing and permitted use of GBI and GreenRE criteria text | The text may need to be paraphrased with a reference rather than quoted |
+| Q1 | ~~Licensing and permitted use of GBI and GreenRE criteria text~~ | Resolved in #28: paraphrase with a reference (ADR-07). Still to confirm with GBI that RNC v3.0/3.1 is its current residential tool |
 | Q2 | Authoritative factor sources | TNB tariff, ST/SEDA grid emission factors, B40/M40 baseline consumption by unit type |
 | Q3 | Pillar weights | Need agreement with stakeholders, since they directly affect the overall score |
 | Q4 | Regional variation | Peninsular vs Sabah vs Sarawak tariffs and grid factors |

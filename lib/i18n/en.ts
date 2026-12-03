@@ -263,6 +263,8 @@ export const en = {
     numberLabel: 'Answer in {unit}',
     numberError: 'Enter a number of 0 or more',
     source: 'Source: {refs}',
+    /** Stands in for a scheme reference when the scheme has no equivalent clause (#28). */
+    noEquivalent: '(no equivalent clause)',
     back: 'Back: {name}',
     backProject: 'Back: Project details',
     next: 'Next: {name}',

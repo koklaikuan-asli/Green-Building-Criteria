@@ -5,10 +5,10 @@ import DraftScreen, { SaveFailedNotice, type ReadySession } from '@/components/D
 import SaveStatus from '@/components/SaveStatus';
 import Stepper, { reviewStepOf } from '@/components/Stepper';
 import { Badge, ButtonLink, Callout, Card, FormField, ProgressBar, fieldProps } from '@/components/ui';
-import { choicesFor, numberAnswerFromInput, progressOf, stepsOf } from '@/lib/assessment';
+import { choicesFor, numberAnswerFromInput, progressOf, sourcesText, stepsOf } from '@/lib/assessment';
 import { format, messages } from '@/lib/i18n';
 import { stepHref } from '@/lib/routes';
-import type { AnswerValue, Criterion, CriterionSource, PillarId } from '@/lib/schema';
+import type { AnswerValue, Criterion, PillarId } from '@/lib/schema';
 import { scoreAssessment } from '@/lib/scoring';
 
 // The Pillar screens (issue #20): one pillar's criteria from the draft's criteria set (#7),
@@ -18,7 +18,6 @@ import { scoreAssessment } from '@/lib/scoring';
 const t = messages.pillarForm;
 
 const pointsText = (n: number) => format(n === 1 ? t.pointsOne : t.pointsMany, { n });
-const sourceText = (sources: CriterionSource[]) => sources.map((s) => `${s.scheme} ${s.ref}`).join(' · ');
 
 /** `draftId` comes from ?draft=; `title` is the pillar's name, shown until the draft opens. */
 export default function PillarForm({ pillarId, title, draftId }: { pillarId: PillarId; title: string; draftId: string | null }) {
@@ -103,7 +102,7 @@ function Pillar({ session, pillarId }: { session: ReadySession; pillarId: Pillar
                 {c.input.kind === 'number'
                   ? <NumberAnswer criterion={c} value={answerOf(c.id)} onAnswer={(v) => setAnswer(c.id, v)} onClear={() => clearAnswer(c.id)} />
                   : <Choices criterion={c} value={answerOf(c.id)} answered={!!result?.answered} onAnswer={(v) => setAnswer(c.id, v)} />}
-                <span className="criterion-source">{format(t.source, { refs: sourceText(c.sources) })}</span>
+                <span className="criterion-source">{format(t.source, { refs: sourcesText(c.sources, t.noEquivalent) })}</span>
               </Card>
             );
           })}
