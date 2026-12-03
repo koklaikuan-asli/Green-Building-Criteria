@@ -4,11 +4,11 @@ import { useMemo, type ReactNode } from 'react';
 import DraftScreen, { type ReadySession } from '@/components/DraftScreen';
 import Notice from '@/components/Notice';
 import ResultsHeader from '@/components/ResultsHeader';
-import { Badge, ButtonLink, Card, DataTable, ProgressBar, type BadgeTone } from '@/components/ui';
+import { Badge, ButtonLink, Card, DataTable, ProgressBar } from '@/components/ui';
 import { format, messages } from '@/lib/i18n';
-import { buildResult, bandWidths, unansweredGain } from '@/lib/results';
+import { bandTone, buildResult, bandWidths, unansweredGain } from '@/lib/results';
 import { criteriaHref, impactHref, stepHref } from '@/lib/routes';
-import type { AssessmentResult, BandId } from '@/lib/schema';
+import type { AssessmentResult } from '@/lib/schema';
 
 // The Scorecard (issue #22): the overall score, band, pillar scores and where to gain points,
 // all from the assessment result (#13). States are in docs/states.md, "Scorecard".
@@ -17,14 +17,6 @@ const t = messages.scorecard;
 
 /** Rows shown in "Where to gain points"; "Show all criteria" lists the rest. */
 const GAINS_SHOWN = 5;
-
-/** Band pill colours. Each pill's text and background pass WCAG AA (scripts/check-contrast.mjs). */
-export const bandTone: Record<BandId, BadgeTone> = {
-  'not-ready': 'red',
-  emerging: 'amber',
-  good: 'green',
-  strong: 'strong',
-};
 
 /** Points to one decimal place, as the gains are shown ("+6.3 pts"). */
 const oneDecimal = (n: number) => n.toFixed(1);

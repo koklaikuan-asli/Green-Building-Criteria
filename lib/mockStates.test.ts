@@ -17,7 +17,7 @@ describe('mockup design states', () => {
     expect(screenForPath('/states')).toBeUndefined();
   });
 
-  it('has no switches for screens that show real drafts (#18–#23)', () => {
+  it('has no switches for screens built on real data (#18–#24)', () => {
     expect(screenForPath('/')).toBeUndefined();
     expect(screenForPath('/import')).toBeUndefined();
     expect(screenForPath('/assess/project')).toBeUndefined();
@@ -26,6 +26,7 @@ describe('mockup design states', () => {
     expect(screenForPath('/results')).toBeUndefined();
     expect(screenForPath('/results/criteria')).toBeUndefined();
     expect(screenForPath('/results/impact')).toBeUndefined();
+    expect(screenForPath('/methodology')).toBeUndefined();
   });
 
   it('falls back to default for a missing or unknown state', () => {

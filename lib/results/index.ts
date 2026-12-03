@@ -2,3 +2,4 @@
 export * from './buildResult';
 export * from './impact';
 export * from './scorecard';
+export * from './methodology';

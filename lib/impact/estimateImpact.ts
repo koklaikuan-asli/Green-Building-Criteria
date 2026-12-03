@@ -112,12 +112,13 @@ export function combinedSaving(scores: ScoreResult, factors: FactorSet, utility:
   return mapRange(remaining, (r) => 1 - r);
 }
 
-function formatNumber(n: number): string {
+/** A factor value as plain text: up to six significant figures, no trailing zeros. */
+export function factorNumber(n: number): string {
   return String(Number(n.toPrecision(6)));
 }
 
 function formatPct(share: number): string {
-  return `${formatNumber(Math.round(share * 1000) / 10)}%`;
+  return `${factorNumber(Math.round(share * 1000) / 10)}%`;
 }
 
 /** e.g. "15% (12–20%)" */
@@ -125,11 +126,12 @@ function rangeText(share: Range): string {
   return `${formatPct(share.central)} (${formatPct(share.low)}–${formatPct(share.high)})`;
 }
 
-function tariffText(blocks: readonly TariffBlock[], unit: string): string {
+/** A block tariff as text, e.g. "0.218 up to 200; 0.334 above 200 (RM per kWh)". */
+export function tariffText(blocks: readonly TariffBlock[], unit: string): string {
   const parts = blocks.map((b, i) => {
-    const rate = formatNumber(b.rate);
-    if (b.upTo !== null) return `${rate} up to ${formatNumber(b.upTo)}`;
-    return i === 0 ? `${rate} flat` : `${rate} above ${formatNumber(blocks[i - 1].upTo ?? 0)}`;
+    const rate = factorNumber(b.rate);
+    if (b.upTo !== null) return `${rate} up to ${factorNumber(b.upTo)}`;
+    return i === 0 ? `${rate} flat` : `${rate} above ${factorNumber(blocks[i - 1].upTo ?? 0)}`;
   });
   return `${parts.join('; ')} (${unit})`;
 }
@@ -198,11 +200,11 @@ export function estimateImpact(input: ImpactInput, scores: ScoreResult, factors:
   };
 
   const factorsUsed: FactorUsed[] = [
-    used(baselineKwhFactor, `${formatNumber(baselineKwh)} ${baselineKwhFactor.unit}`),
+    used(baselineKwhFactor, `${factorNumber(baselineKwh)} ${baselineKwhFactor.unit}`),
     used(tariff, tariffText(tariff.value, tariff.unit)),
-    used(emission, `${formatNumber(emission.value)} ${emission.unit}`),
-    used(perPerson, `${formatNumber(perPerson.value)} ${perPerson.unit}`),
-    ...(sizeFactor ? [used(sizeFactor, `${formatNumber(sizeFactor.value)} ${sizeFactor.unit}`)] : []),
+    used(emission, `${factorNumber(emission.value)} ${emission.unit}`),
+    used(perPerson, `${factorNumber(perPerson.value)} ${perPerson.unit}`),
+    ...(sizeFactor ? [used(sizeFactor, `${factorNumber(sizeFactor.value)} ${sizeFactor.unit}`)] : []),
     used(waterTariff, tariffText(waterTariff.value, waterTariff.unit)),
     used(
       factors.measureSavings,

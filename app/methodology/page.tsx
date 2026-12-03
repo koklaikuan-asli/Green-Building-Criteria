@@ -1,112 +1,157 @@
 import { currentCriteriaSet } from '@/config/criteria';
-import { bandPillClass, factorRegister } from '@/lib/mockData';
+import { allFactors, currentFactorSet } from '@/config/factors';
 import { Badge, Card, DataTable } from '@/components/ui';
+import { format, messages } from '@/lib/i18n';
+import {
+  bandRanges,
+  bandTone,
+  factorRegister,
+  factorStatusTone,
+  isDraftFactorSet,
+  pillarWeights,
+  savingPillars,
+  type FactorRow,
+} from '@/lib/results';
+import type { FactorStatus } from '@/lib/schema';
 
-const set = currentCriteriaSet;
-const draft = set.status === 'draft' ? ' (draft)' : '';
+// Methodology and assumptions (issue #24). Every table is read from the current criteria set
+// (config/criteria, #7) and factor set (config/factors, #8), so the page can't drift from the
+// scoring and impact engines. The formulas follow ARCHITECTURE.md §5.3.
 
-const weights = set.pillars.map((p) => ({ name: p.name, weight: `${Math.round(p.weight * 100)}%${draft}` }));
+const t = messages.methodology;
+const listFormat = new Intl.ListFormat(messages.meta.locale, { type: 'conjunction' });
 
-// Each band runs from its minPct up to one below the next band's (the top band to 100%).
-const bands = set.bands.map((b, i) => ({
-  label: b.label,
-  cls: bandPillClass[b.id],
-  range: `${b.minPct} to ${i + 1 < set.bands.length ? set.bands[i + 1].minPct - 1 : 100}%`,
-}));
+const statusLabel: Record<FactorStatus, string> = {
+  'to-source': t.toSource,
+  'to-confirm': t.toConfirm,
+  draft: t.draft,
+  confirmed: t.confirmed,
+};
+
+function Value({ value }: { value: FactorRow['value'] }) {
+  switch (value.kind) {
+    case 'unsourced':
+      return <>{t.notSourced}</>;
+    case 'savings':
+      return <>{format(t.savingsTable, { entries: value.entries, criteria: value.criteria })}</>;
+    case 'text':
+      return <>{value.text}</>;
+  }
+}
+
+function Source({ source }: { source: FactorRow['source'] }) {
+  if (!source) return <>{t.noSource}</>;
+  const name = [source.name, source.ref].filter(Boolean).join(', ');
+  return source.url ? <a href={source.url} target="_blank" rel="noreferrer">{name}</a> : <>{name}</>;
+}
 
 export default function MethodologyPage() {
+  const criteria = currentCriteriaSet;
+  const factors = currentFactorSet;
+  const criteriaDraft = criteria.status === 'draft';
+  const factorsDraft = isDraftFactorSet(factors);
+  const suffix = criteriaDraft ? t.draftSuffix : '';
+  const register = factorRegister(factors);
+
   return (
     <main className="wrap layout-toc">
-      <nav aria-label="On this page" className="toc">
-        <span className="toc-title">On this page</span>
-        <a href="#scoring">How the score works</a>
-        <a href="#impact">How impact is estimated</a>
-        <a href="#factors">Factor register</a>
-        <a href="#versions">Versions and limits</a>
+      <nav aria-label={t.tocLabel} className="toc">
+        <span className="toc-title">{t.tocLabel}</span>
+        <a href="#scoring">{t.tocScoring}</a>
+        <a href="#impact">{t.tocImpact}</a>
+        <a href="#factors">{t.tocFactors}</a>
+        <a href="#versions">{t.tocVersions}</a>
       </nav>
 
       <div className="toc-content">
         <div className="stack gap-8">
-          <h1 className="title">Methodology and assumptions</h1>
-          <p className="lead lead-lg">
-            Every score and estimate in GACC can be traced to a criterion, a weight and a sourced factor. This page lists them all.
-          </p>
+          <h1 className="title">{t.title}</h1>
+          <p className="lead lead-lg">{t.lead}</p>
         </div>
 
-        <Card as="section" id="scoring" padding="lg" className="stack gap-16">
-          <h2 className="section-title">How the score works</h2>
+        <Card as="section" id="scoring" padding="lg" className="stack gap-16" aria-labelledby="scoring-title">
+          <h2 className="section-title" id="scoring-title">{t.scoringTitle}</h2>
           <ol className="text list fs-base stack gap-8">
-            <li>Each answer earns points, up to the criterion&apos;s maximum. Unanswered criteria earn 0.</li>
-            <li>Pillar score = points earned ÷ points available in that pillar.</li>
-            <li>Overall score = weighted sum of the four pillar scores.</li>
-            <li>The overall score falls into one of four indicative bands.</li>
+            <li>{t.scoringStep1}</li>
+            <li>{t.scoringStep2}</li>
+            <li>{format(t.scoringStep3, { n: criteria.pillars.length })}</li>
+            <li>{format(t.scoringStep4, { n: criteria.bands.length })}</li>
           </ol>
           <div className="row gap-24">
-            <DataTable label="Pillar weights" compact flush boxClassName="half">
-              <caption>Pillar weights</caption>
-              <thead><tr><th>Pillar</th><th className="num">Weight</th></tr></thead>
+            <DataTable label={t.weights} compact flush boxClassName="half">
+              <caption>{t.weights}</caption>
+              <thead><tr><th>{t.colPillar}</th><th className="num">{t.colWeight}</th></tr></thead>
               <tbody>
-                {weights.map((w) => (
-                  <tr key={w.name}><td>{w.name}</td><td className="num">{w.weight}</td></tr>
+                {pillarWeights(criteria).map((w) => (
+                  <tr key={w.id}><td>{w.name}</td><td className="num">{format(t.weight, { pct: w.pct })}{suffix}</td></tr>
                 ))}
               </tbody>
             </DataTable>
-            <DataTable label="Bands" compact flush boxClassName="half">
-              <caption>Bands</caption>
-              <thead><tr><th>Band</th><th className="num">Overall score</th></tr></thead>
+            <DataTable label={t.bands} compact flush boxClassName="half">
+              <caption>{t.bands}</caption>
+              <thead><tr><th>{t.colBand}</th><th className="num">{t.colRange}</th></tr></thead>
               <tbody>
-                {bands.map((b) => (
-                  <tr key={b.label}><td><span className={b.cls}>{b.label}</span></td><td className="num">{b.range}</td></tr>
+                {bandRanges(criteria).map((b) => (
+                  <tr key={b.id}>
+                    <td><Badge tone={bandTone[b.id]}>{b.label}</Badge></td>
+                    <td className="num">{format(t.range, { from: b.from, to: b.to })}{suffix}</td>
+                  </tr>
                 ))}
               </tbody>
             </DataTable>
           </div>
-          <p className="small">Weights and band thresholds are drafts and need stakeholder sign-off.</p>
+          {criteriaDraft && <p className="small">{format(t.draftNote, { version: criteria.version })}</p>}
         </Card>
 
-        <Card as="section" id="impact" padding="lg" className="stack gap-12">
-          <h2 className="section-title">How impact is estimated</h2>
-          <p className="text fs-base">
-            Savings come from the answers in Passive architecture, Energy efficiency and Water efficiency. Each result is shown
-            as a low, central and high range.
-          </p>
-          <pre className="formula">{`saved kWh      = baseline kWh × saving %
-saved RM       = tariff(baseline kWh) − tariff(baseline kWh − saved kWh)
-carbon avoided = saved kWh × grid emission factor ÷ 1000
-project total  = per-household value × number of units`}</pre>
-          <p className="text">Electricity is priced with block tariffs, so savings come off the highest block a household uses first.</p>
+        <Card as="section" id="impact" padding="lg" className="stack gap-12" aria-labelledby="impact-title">
+          <h2 className="section-title" id="impact-title">{t.impactTitle}</h2>
+          <p className="text fs-base">{format(t.impactLead, { pillars: listFormat.format(savingPillars(criteria, factors)) })}</p>
+          <pre className="formula">{t.formula}</pre>
+          <p className="text">{t.tariffNote}</p>
+          <p className="text">{t.waterNote}</p>
         </Card>
 
-        <Card as="section" id="factors" padding="lg" className="stack gap-12">
-          <h2 className="section-title">Factor register</h2>
-          <DataTable label="Factor register" minWidth="md" compact flush>
+        <Card as="section" id="factors" padding="lg" className="stack gap-12" aria-labelledby="factors-title">
+          <h2 className="section-title" id="factors-title">{t.factorsTitle}</h2>
+          <p className="text">{format(t.factorsLead, { version: factors.version })}</p>
+          <DataTable label={t.factorsTitle} minWidth="md" compact flush>
             <thead>
-              <tr><th>Factor</th><th>Value</th><th>Source</th><th>Effective</th><th>Status</th></tr>
+              <tr><th>{t.colFactor}</th><th>{t.colValue}</th><th>{t.colSource}</th><th>{t.colEffective}</th><th>{t.colStatus}</th></tr>
             </thead>
             <tbody>
-              {factorRegister.map((f) => (
-                <tr key={f.name}>
+              {register.map((f) => (
+                <tr key={f.id}>
                   <td className="fw-semibold">{f.name}</td>
-                  <td className="muted">{f.value}</td>
-                  <td className="muted">{f.source}</td>
-                  <td className="muted">[date]</td>
-                  <td><Badge tone="amber">{f.status}</Badge></td>
+                  <td className="muted"><Value value={f.value} /></td>
+                  <td className="muted"><Source source={f.source} /></td>
+                  <td className="muted">{f.effectiveDate ?? t.noDate}</td>
+                  <td><Badge tone={factorStatusTone[f.status]}>{statusLabel[f.status]}</Badge></td>
                 </tr>
               ))}
             </tbody>
           </DataTable>
         </Card>
 
-        <Card as="section" id="versions" padding="lg" className="stack gap-12">
-          <h2 className="section-title">Versions and limits</h2>
+        <Card as="section" id="versions" padding="lg" className="stack gap-12" aria-labelledby="versions-title">
+          <h2 className="section-title" id="versions-title">{t.versionsTitle}</h2>
           <dl className="facts">
-            <div><dt className="small">Criteria set</dt><dd>{set.version}{draft} · {set.criteria.length} criteria</dd></div>
-            <div><dt className="small">Factor set</dt><dd>2026.1 (draft)</dd></div>
+            <div>
+              <dt className="small">{t.criteriaSet}</dt>
+              <dd>
+                {format(t.criteriaSetValue, { version: criteria.version, n: criteria.criteria.length })}
+                {criteriaDraft && <> <Badge tone="amber">{t.draftBadge}</Badge></>}
+              </dd>
+            </div>
+            <div>
+              <dt className="small">{t.factorSet}</dt>
+              <dd>
+                {format(t.factorSetValue, { version: factors.version, n: allFactors(factors).length })}
+                {factorsDraft && <> <Badge tone="amber">{t.draftBadge}</Badge></>}
+              </dd>
+            </div>
           </dl>
-          <p className="text">
-            Every saved result records both versions, so older results can be reproduced. GACC is an indicative pre-screening
-            tool. It does not replace GBI Malaysia or GreenRE assessment and certification.
-          </p>
+          {factorsDraft && <p className="small">{format(t.factorSetDraftNote, { version: factors.version })}</p>}
+          <p className="text">{t.limits}</p>
         </Card>
       </div>
     </main>

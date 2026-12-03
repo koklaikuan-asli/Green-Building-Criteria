@@ -92,8 +92,11 @@ The shared types live in [`lib/schema/`](../lib/schema/) (issue #6). There is no
 
 | Field | Type |
 |---|---|
-| Factor register: factor, value, source, status | `Factor.name`, `.value` with `.unit`, `.source`, `.status` (`factorStatusLabels`) |
-| Versions | `CriteriaSet.version`, `FactorSet.version` |
+| Pillar weights | `pillarWeights` (`lib/results/`): `Pillar.weight` as a whole percentage |
+| Bands | `bandRanges`: each band from its `BandThreshold.minPct` to one below the next band's, the top band to 100 |
+| Pillars that save energy or water | `savingPillars`: pillars with a criterion in `FactorSet.measureSavings` |
+| Factor register: factor, value, source, effective date, status | `factorRegister`: every factor in `allFactors(set)`, with `Factor.name`, `.value` with `.unit` (none while "To source"), `.source`, `.effectiveDate`, `.status` |
+| Versions | `CriteriaSet.version` (draft while `.status` is `draft`), `FactorSet.version` (draft while any factor is not "Confirmed", `isDraftFactorSet`) |
 
 ### Agency pipeline
 

@@ -2,8 +2,8 @@
 // Each screen can be opened in another state with `?state=<key>`, for example
 // `/pipeline?state=no-projects`. Each screen's switches go when its ticket shows the real
 // conditions: Home and Import did in #18, Project details in #19, the Pillar screens in #20,
-// Review in #21, the Scorecard and All criteria in #22, the Impact estimate in #23; #26
-// finishes the rest.
+// Review in #21, the Scorecard and All criteria in #22, the Impact estimate in #23, Methodology
+// in #24; #26 finishes the rest.
 
 export interface ScreenState {
   key: string;
@@ -20,19 +20,12 @@ export interface ScreenStates {
 }
 
 export type ScreenId =
-  | 'methodology'
   | 'pipeline'
   | 'your-data';
 
 const DEFAULT = 'default';
 
 export const screenStates: ScreenStates[] = [
-  {
-    id: 'methodology', name: 'Methodology', path: '/methodology',
-    states: [
-      { key: DEFAULT, label: 'Static content', description: 'No other states: the page has no user data. Factor status pills already show “To source”.' },
-    ],
-  },
   {
     id: 'pipeline', name: 'Agency pipeline', path: '/pipeline',
     states: [
@@ -62,7 +55,6 @@ export function pickState(id: ScreenId, requested: string | string[] | undefined
 
 /** Maps a pathname to the screen whose states apply there. */
 export function screenForPath(pathname: string): ScreenStates | undefined {
-  if (pathname === '/methodology') return statesFor('methodology');
   if (pathname === '/pipeline') return statesFor('pipeline');
   if (pathname === '/your-data') return statesFor('your-data');
   return undefined;
