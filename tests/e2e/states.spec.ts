@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { screenStates } from '../../lib/mockStates';
+import { MockPipelineRepository } from '../../lib/pipeline';
+import { NO_PROJECTS_AGENCY } from '../../lib/pipeline/mockStates';
 import { draft, project, seed } from './drafts';
 
 // Every designed state (issue #3) renders with a page title and no console errors.
@@ -47,7 +49,9 @@ test('keyboard focus stays on the filter after "Show all agencies"', async ({ pa
   await page.getByRole('button', { name: 'Show all agencies' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'All agencies' })).toBeFocused();
-  await expect(page.locator('tbody tr')).toHaveCount(8);
+  // The "No projects" state leaves one agency out of the pipeline, so "All" shows the rest.
+  const rest = (await new MockPipelineRepository().list()).filter((p) => p.agency !== NO_PROJECTS_AGENCY);
+  await expect(page.locator('tbody tr')).toHaveCount(rest.length);
 });
 
 // Confirm dialogs (issue #5) are tested with real drafts: Home's delete dialog and the import

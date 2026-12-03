@@ -6,6 +6,7 @@ import pipelineJson from '@/data/mock/pipeline.json';
 import type { PipelineProject } from '@/lib/schema';
 import { pipelineAgencies } from '@/lib/schema';
 import { bandForScore } from '@/lib/scoring';
+import { NO_PROJECTS_AGENCY, pipelineRepositoryFor } from './mockStates';
 import { MockPipelineRepository } from './repository';
 import { agencyFilters, bandOf, countByStage, filterByAgency, summarize } from './summary';
 
@@ -151,5 +152,26 @@ describe('screens read the pipeline through the repository', () => {
       .flatMap((d) => sourceFiles(join(root, d)))
       .filter((f) => /from\s+['"][^'"]*data\/mock/.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
+  });
+
+  it('the pipeline screen imports no mock data module (#25)', () => {
+    const files = [join(root, 'components', 'PipelineView.tsx'), ...sourceFiles(join(root, 'app', 'pipeline'))];
+    const offenders = files.filter((f) => /from\s+['"][^'"]*(data\/mock|lib\/mockData)['"]/.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('pipelineRepositoryFor', () => {
+  it('gives no override for the default state, so the hook uses its own repository', () => {
+    expect(pipelineRepositoryFor('default')).toBeUndefined();
+  });
+
+  it('leaves one agency out for "No projects", so its filter is empty', async () => {
+    const repo = pipelineRepositoryFor('no-projects');
+    expect(repo).toBe(pipelineRepositoryFor('no-projects'));
+    const rows = await repo!.list();
+    expect(rows).toEqual(projects.filter((p) => p.agency !== NO_PROJECTS_AGENCY));
+    expect(filterByAgency(rows, NO_PROJECTS_AGENCY)).toEqual([]);
+    expect(summarize(filterByAgency(rows, NO_PROJECTS_AGENCY), set)).toMatchObject({ projects: 0, averagePct: null });
   });
 });
