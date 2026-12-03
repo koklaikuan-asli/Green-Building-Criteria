@@ -176,7 +176,7 @@ This is a read-only dashboard over `data/mock/pipeline.json`. It shows projects 
 | Draft assessments | Browser `localStorage` | Database (e.g. Vercel Postgres or Supabase) |
 | Pipeline | Mock JSON | Agency data feed / DB |
 
-Assessments can be exported and imported as **JSON** so they can be shared without a backend.
+Assessments can be exported and imported as **JSON** so they can be shared without a backend. The format is published in [docs/export-format.md](./docs/export-format.md), with a JSON Schema.
 
 ---
 
@@ -210,6 +210,7 @@ Green-Building-Criteria/
 │  ├─ persistence/              # StorageAdapter, localStorage + in-memory adapters, StorageProvider + tests
 │  ├─ assessment/               # Answer checks, progress, autosave DraftSession, useAssessment hook + tests
 │  ├─ results/                  # buildResult (pure, version-stamped), useResult hook + tests
+│  ├─ transfer/                 # Export and import drafts as JSON, browser download + tests
 │  └─ schema/                   # Shared types and Zod schemas (data model)
 ├─ config/
 │  ├─ criteria/                 # CriteriaSet per version (2026.1 draft) + tests
@@ -217,7 +218,7 @@ Green-Building-Criteria/
 ├─ data/mock/pipeline.json      # (planned)
 ├─ tests/e2e/                   # Playwright smoke test
 ├─ scripts/check-contrast.mjs   # Design-token contrast check
-├─ docs/                       # design-system.md, states.md, data-model.md
+├─ docs/                       # design-system.md, states.md, data-model.md, export-format.md (+ JSON Schema)
 ├─ .github/                     # CI workflow, PR template, review guide
 ├─ next.config.ts               # Security headers, including the CSP
 ├─ eslint.config.mjs · vitest.config.mts · playwright.config.ts
