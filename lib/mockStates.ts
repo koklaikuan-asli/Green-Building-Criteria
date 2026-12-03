@@ -1,6 +1,7 @@
 // Design states for the clickable mockup (issue #3).
 // Each screen can be opened in another state with `?state=<key>`, for example
-// `/?state=empty`. Ticket #26 replaces these switches with the real conditions.
+// `/assess/project?state=validation`. Each screen's switches go when its ticket shows the
+// real conditions: Home and Import did in #18; #26 finishes the rest.
 
 export interface ScreenState {
   key: string;
@@ -17,8 +18,6 @@ export interface ScreenStates {
 }
 
 export type ScreenId =
-  | 'home'
-  | 'import'
   | 'project'
   | 'pillar'
   | 'review'
@@ -37,30 +36,6 @@ const save: ScreenState[] = [
 ];
 
 export const screenStates: ScreenStates[] = [
-  {
-    id: 'home', name: 'Home', path: '/',
-    states: [
-      { key: DEFAULT, label: 'Drafts saved', description: 'Three drafts, plus the reminder that drafts live only in this browser.' },
-      { key: 'empty', label: 'No drafts yet', description: 'First visit, or browser data was cleared.' },
-      { key: 'draft-problems', label: 'Draft problems', description: 'One draft made with an older criteria set, one that can’t be read.' },
-      { key: 'import-success', label: 'Import worked', description: 'A JSON file was imported and added to the drafts (the end of the import flow).' },
-      { key: 'delete-draft', label: 'Delete draft', description: 'Delete was pressed on a draft: confirm dialog.' },
-      { key: 'delete-unreadable', label: 'Delete damaged draft', description: 'Delete was pressed on the draft that can’t be read: confirm dialog.' },
-      { key: 'storage-blocked', label: 'Storage blocked', description: 'The browser blocks storage, for example in private browsing.' },
-      { key: 'storage-full', label: 'Storage full', description: 'Browser storage for this site is full.' },
-    ],
-  },
-  {
-    id: 'import', name: 'Import JSON file', path: '/import',
-    states: [
-      { key: DEFAULT, label: 'Choose file', description: 'Step 1: pick a .json file exported from GACC.' },
-      { key: 'wrong-type', label: 'Wrong file type', description: 'The chosen file is not a .json file.' },
-      { key: 'invalid', label: 'Fails validation', description: 'The file is JSON but not a valid GACC assessment.' },
-      { key: 'preview', label: 'Preview', description: 'Step 2: the file is valid; check what it contains, then import.' },
-      { key: 'old-version', label: 'Older criteria set', description: 'Preview of a file made with an older criteria set; importing updates it.' },
-      { key: 'already-saved', label: 'Already saved here', description: 'Preview of a file whose assessment is already in this browser.' },
-    ],
-  },
   {
     id: 'project', name: 'Project details', path: '/assess/project',
     states: [
@@ -146,8 +121,6 @@ export function pickState(id: ScreenId, requested: string | string[] | undefined
 
 /** Maps a pathname to the screen whose states apply there. */
 export function screenForPath(pathname: string): ScreenStates | undefined {
-  if (pathname === '/') return statesFor('home');
-  if (pathname === '/import') return statesFor('import');
   if (pathname === '/assess/project') return statesFor('project');
   if (pathname === '/assess/review') return statesFor('review');
   if (/^\/assess\/(passive|energy|water|materials)$/.test(pathname)) return statesFor('pillar');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { en } from './en';
-import { format, messages } from './index';
+import { format, formatDate, messages } from './index';
 
 describe('message catalog', () => {
   it('uses English', () => {
@@ -31,5 +31,15 @@ describe('format', () => {
 
   it('ignores inherited keys', () => {
     expect(format('{toString}', {})).toBe('{toString}');
+  });
+});
+
+describe('formatDate', () => {
+  it('shows a short date', () => {
+    expect(formatDate('2026-12-01T12:00:00.000Z')).toBe('1 Dec 2026');
+  });
+
+  it('gives back text that is not a date', () => {
+    expect(formatDate('not a date')).toBe('not a date');
   });
 });

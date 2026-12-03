@@ -8,25 +8,32 @@ import { useRouter } from 'next/navigation';
  * Opens with showModal(), so focus is trapped and the page behind is inert. Focus starts on
  * the element marked `data-autofocus` (always the safe choice), and Escape closes it.
  *
- * In the mockup a dialog is a screen state: closing it goes to `closeHref`, the same screen
- * without the dialog.
+ * Closing calls `onClose`. Mockup screens, where a dialog is a screen state, pass
+ * `closeHref` instead: closing goes to that URL, the same screen without the dialog.
  */
 export default function ConfirmDialog({
   title,
   children,
   actions,
   closeHref,
+  onClose,
 }: {
   title: string;
   children: ReactNode;
   /** Buttons, safest first in the source; the safe one carries `data-autofocus`. */
   actions: ReactNode;
-  closeHref: string;
+  closeHref?: string;
+  onClose?: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const titleId = useId();
   const bodyId = useId();
+  // The latest onClose, so a new function on each render doesn't reopen the dialog.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     const dialog = ref.current;
@@ -36,7 +43,8 @@ export default function ConfirmDialog({
 
     const onCancel = (e: Event) => {
       e.preventDefault();
-      router.replace(closeHref, { scroll: false });
+      if (onCloseRef.current) onCloseRef.current();
+      else if (closeHref) router.replace(closeHref, { scroll: false });
     };
     dialog.addEventListener('cancel', onCancel);
     return () => {

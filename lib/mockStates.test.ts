@@ -18,10 +18,15 @@ describe('mockup design states', () => {
     expect(screenForPath('/states')).toBeUndefined();
   });
 
+  it('has no switches for Home and Import, which show real drafts (#18)', () => {
+    expect(screenForPath('/')).toBeUndefined();
+    expect(screenForPath('/import')).toBeUndefined();
+  });
+
   it('falls back to default for a missing or unknown state', () => {
-    expect(pickState('home', 'empty')).toBe('empty');
-    expect(pickState('home', ['empty', 'storage-full'])).toBe('empty');
-    expect(pickState('home', undefined)).toBe('default');
-    expect(pickState('home', 'complete')).toBe('default');
+    expect(pickState('review', 'complete')).toBe('complete');
+    expect(pickState('review', ['complete', 'nothing-answered'])).toBe('complete');
+    expect(pickState('review', undefined)).toBe('default');
+    expect(pickState('review', 'empty')).toBe('default');
   });
 });
