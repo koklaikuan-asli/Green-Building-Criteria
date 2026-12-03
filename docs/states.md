@@ -159,7 +159,14 @@ Works with real drafts since #23 (`?draft=<id>`), from the same result as the Sc
 
 ## Methodology (`/methodology`)
 
-There are no other states. The page has no user data, and its factor register already shows each factor's status ("To source", "To confirm", "Draft").
+Built on the real config since #24, so it has no `?state=` switch. The page has no user data: every table is read from the current criteria set (`config/criteria`, #7) and factor set (`config/factors`, #8), so changing a weight, a band threshold or a factor in config changes this page.
+
+| Section | What it shows |
+|---|---|
+| How the score works | The scoring steps, then the pillar weights and the band ranges from the criteria set. While the set is a draft, each weight and range has "(draft)" and a note says they need stakeholder sign-off. |
+| How impact is estimated | Which pillars save energy or water (those with a criterion in the factor set's saving table), the formulas from ARCHITECTURE.md §5.3, and how block tariffs and water savings work. |
+| Factor register | Every factor in the factor set: name, value, source, effective date and status pill (To source red, To confirm and Draft amber, Confirmed green). A "To source" factor shows "Not sourced yet" instead of its placeholder value; the saving table shows how many entries and criteria it has. Every factor in set 2026.1 is still to source (#8). |
+| Versions and limits | The criteria set version and number of criteria, and the factor set version and number of factors, each with an amber "Draft" pill while it is a draft. A factor set is a draft until every factor in it is confirmed. |
 
 ## Agency pipeline (`/pipeline`)
 

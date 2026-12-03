@@ -37,15 +37,6 @@ export function completeSampleAnswers(): Answers {
   return filled;
 }
 
-export const factorRegister = [
-  { name: 'Baseline electricity use', value: '[kWh per year, by unit type]', source: '[Survey or utility data]', status: 'To source' },
-  { name: 'Electricity tariff', value: 'TNB domestic block tariff', source: '[Tariff schedule]', status: 'To confirm' },
-  { name: 'Grid emission factor', value: '[kgCO₂e per kWh, by grid]', source: '[Energy Commission (ST)]', status: 'To source' },
-  { name: 'Baseline water use', value: '[m³ per year, by household size]', source: '[Water operator data]', status: 'To source' },
-  { name: 'Water tariff', value: '[RM per m³, by state]', source: '[State water operators]', status: 'To source' },
-  { name: 'Saving % per measure', value: 'Factor table', source: '[GBI / GreenRE guidance, studies]', status: 'Draft' },
-];
-
 // The Agency pipeline's sample projects are in data/mock/pipeline.json, read through the
 // PipelineRepository in lib/pipeline/ (#16).
 

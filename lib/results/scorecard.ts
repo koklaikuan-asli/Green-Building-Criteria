@@ -27,3 +27,11 @@ export function unansweredGain(score: ScoreResult): number {
 export function bandWidths(set: Pick<CriteriaSet, 'bands'>): { id: BandId; label: string; width: number }[] {
   return set.bands.map((b, i) => ({ id: b.id, label: b.label, width: (set.bands[i + 1]?.minPct ?? 100) - b.minPct }));
 }
+
+/** Band pill colours. Each pill's text and background pass WCAG AA (scripts/check-contrast.mjs). */
+export const bandTone: Record<BandId, 'green' | 'amber' | 'red' | 'strong'> = {
+  'not-ready': 'red',
+  emerging: 'amber',
+  good: 'green',
+  strong: 'strong',
+};
