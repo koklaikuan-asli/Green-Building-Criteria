@@ -1,8 +1,8 @@
 // English UI text (issue #17): the app shell, the step bar, the shared components, and each
 // screen wired to real data so far (Home and Import, #18; Project details, #19; the Pillar
-// screens, #20). One catalog per language, with the same keys, so Bahasa Malaysia can be
+// screens, #20; Review, #21). One catalog per language, with the same keys, so Bahasa Malaysia can be
 // added later (ARCHITECTURE.md §8).
-// Each other screen moves its own text here when its ticket wires it up (#21–#25).
+// Each other screen moves its own text here when its ticket wires it up (#22–#25).
 // Placeholders in braces, such as {n}, are filled in with format().
 
 export const en = {
@@ -272,6 +272,52 @@ export const en = {
     nothingAnswered: 'Nothing answered yet',
     notAnsweredCount: '{n} not answered',
     skipHint: 'Unanswered criteria score 0. You can skip them now and come back from the Review step.',
+  },
+  review: {
+    eyebrow: 'Step {step} of {step}',
+    title: 'Review your answers',
+    lead: 'Check the project details and fill any gaps before you see results. You can still see results with gaps, but unanswered criteria score 0.',
+    projectTitleOne: 'Results can’t be worked out yet: 1 project detail is missing or needs fixing',
+    projectTitleMany: 'Results can’t be worked out yet: {n} project details are missing or need fixing',
+    projectBody: 'They’re marked below. Project details set the tariffs, emission factors and household baselines, and scale the results to the whole project.',
+    addProject: 'Add project details',
+    gapsOne: '1 criterion not answered',
+    gapsMany: '{n} criteria not answered',
+    answerNow: 'Answer now',
+    /** Accessible name of an "Answer now" link, e.g. "Answer now: PA-04 Roof insulation". */
+    answerNowLabel: 'Answer now: {id} {title}',
+    nothingTitle: 'No criteria answered yet',
+    nothingBody: 'Results would all be 0%. Answer at least one criterion in each pillar to get a useful pre-screen.',
+    startWith: 'Start with {name}',
+    completeTitle: 'All {n} criteria answered',
+    completeBody: 'Your answers are complete. Check the project details below, then see your results.',
+    pillars: 'Pillars',
+    pillarAnswered: '{answered} of {total} answered',
+    pillarScore: '{name} score',
+    edit: 'Edit',
+    editPillar: 'Edit {name}',
+    projectDetails: 'Project details',
+    editProject: 'Edit project details',
+    notGiven: '–',
+    missing: 'Missing',
+    needsFixing: 'Needs fixing',
+    fieldName: 'Project',
+    fieldAgency: 'Agency',
+    fieldState: 'State',
+    fieldUnits: 'Units',
+    fieldUnitType: 'Unit type',
+    fieldFloorArea: 'Floor area',
+    floorAreaValue: '{n} m²',
+    fieldHouseholdSize: 'Household size',
+    fieldStage: 'Stage',
+    completeness: 'Completeness',
+    answeredCount: '{answered} of {total}',
+    answeredLabel: 'criteria answered',
+    seeResults: 'See results',
+    seeResultsBlocked: 'Add the missing project details first.',
+    exportJson: 'Export answers as JSON',
+    setNote: 'Answered against criteria set {version}.',
+    setNoteDraft: 'Answered against criteria set {version} (draft).',
   },
   progressBar: {
     /** Accessible name of a progress bar when the caller gives none. */

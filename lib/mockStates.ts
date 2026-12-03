@@ -1,7 +1,8 @@
 // Design states for the clickable mockup (issue #3).
 // Each screen can be opened in another state with `?state=<key>`, for example
-// `/assess/review?state=complete`. Each screen's switches go when its ticket shows the
-// real conditions: Home and Import did in #18, Project details in #19, the Pillar screens in #20; #26 finishes the rest.
+// `/results?state=complete`. Each screen's switches go when its ticket shows the real
+// conditions: Home and Import did in #18, Project details in #19, the Pillar screens in #20,
+// Review in #21; #26 finishes the rest.
 
 export interface ScreenState {
   key: string;
@@ -18,7 +19,6 @@ export interface ScreenStates {
 }
 
 export type ScreenId =
-  | 'review'
   | 'scorecard'
   | 'criteria'
   | 'impact'
@@ -29,15 +29,6 @@ export type ScreenId =
 const DEFAULT = 'default';
 
 export const screenStates: ScreenStates[] = [
-  {
-    id: 'review', name: 'Review', path: '/assess/review',
-    states: [
-      { key: DEFAULT, label: 'Gaps', description: 'Four criteria not answered; results can still be shown.' },
-      { key: 'complete', label: 'Complete', description: 'Every criterion answered and project details filled in.' },
-      { key: 'nothing-answered', label: 'Nothing answered', description: 'Project details filled in but no criteria answered.' },
-      { key: 'project-incomplete', label: 'Project details missing', description: 'Required project details are missing, so results can’t be worked out.' },
-    ],
-  },
   {
     id: 'scorecard', name: 'Scorecard', path: '/results',
     states: [
@@ -95,7 +86,6 @@ export function pickState(id: ScreenId, requested: string | string[] | undefined
 
 /** Maps a pathname to the screen whose states apply there. */
 export function screenForPath(pathname: string): ScreenStates | undefined {
-  if (pathname === '/assess/review') return statesFor('review');
   if (pathname === '/results') return statesFor('scorecard');
   if (pathname === '/results/criteria') return statesFor('criteria');
   if (pathname === '/results/impact') return statesFor('impact');

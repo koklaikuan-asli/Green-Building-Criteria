@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { screenStates } from '../../lib/mockStates';
-import { draft, seed } from './drafts';
+import { sampleAnswers } from '../../lib/mockData';
+import { draft, project, seed } from './drafts';
 
 // Phone and tablet layouts (issue #4): no sideways page scroll, touch targets at least 44px.
-// Every designed state, plus the screens that show real drafts (#18–#20).
+// Every designed state, plus the screens that show real drafts (#18–#21). d1 is a new
+// draft; d2 has project details and some answers.
 const pages: { name: string; url: string; seed?: true; submit?: true }[] = [
   ...screenStates.flatMap((screen) =>
     screen.states.map((state) => ({
@@ -19,6 +21,8 @@ const pages: { name: string; url: string; seed?: true; submit?: true }[] = [
   { name: 'Energy efficiency', url: '/assess/energy?draft=d1', seed: true },
   { name: 'Water efficiency', url: '/assess/water?draft=d1', seed: true },
   { name: 'Sustainable materials', url: '/assess/materials?draft=d1', seed: true },
+  { name: 'Review · Gaps', url: '/assess/review?draft=d2', seed: true },
+  { name: 'Review · Nothing answered, project details missing', url: '/assess/review?draft=d1', seed: true },
 ];
 
 const viewports = [
@@ -32,7 +36,7 @@ for (const vp of viewports) {
 
     for (const { name, url, seed: withDraft, submit } of pages) {
       test(name, async ({ page }) => {
-        if (withDraft) await seed(page, { d1: draft('d1') });
+        if (withDraft) await seed(page, { d1: draft('d1'), d2: draft('d2', { project, answers: sampleAnswers }) });
         await page.goto(url);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         if (submit) {

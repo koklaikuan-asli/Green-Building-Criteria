@@ -113,12 +113,15 @@ Work with real drafts since #20, so these states come from real conditions, not 
 
 ## Review (`/assess/review`)
 
+Works with real drafts since #21, so these states come from real conditions, not `?state=` switches. Review opens the draft named by `?draft=<id>`. Gaps and each pillar's answered count come from the progress helpers (#9); an answer that doesn't fit its criterion counts as a gap. Each pillar's score comes from the scoring engine (#10). **Answer now** opens the criterion's pillar at that criterion (`/assess/<pillar>?draft=<id>#<criterion>`), scrolled into view and focused. **Export answers as JSON** downloads the draft as an export file (#14). Under the buttons, a note names the criteria set the draft was answered against.
+
 | State | What it shows |
 |---|---|
-| Gaps (default) | Amber callout listing each unanswered criterion with **Answer now**. **See results** still works. |
+| Can't open | Same as Project details, under "Review your answers". |
+| Gaps | Amber callout listing each unanswered criterion with **Answer now**. **See results** still works: unanswered criteria score 0. |
 | Complete | Success: "All 19 criteria answered". |
-| Nothing answered | Warning: "No criteria answered yet". Results would all be 0%. Link to start with Passive architecture. |
-| Project details missing | Error: "Results can't be worked out yet: state and number of units are missing", with **Add project details**. Missing values show a red "Missing" pill. **See results** is disabled, with the reason under it. |
+| Nothing answered | Warning: "No criteria answered yet". Results would all be 0%. Link to start with the first pillar. |
+| Project details missing | Error: "Results can't be worked out yet: N project details are missing or need fixing" (any detail that fails the project schema), with **Add project details**. In the summary a missing value shows a red "Missing" pill, and an out-of-range one shows its value with "Needs fixing". **See results** is disabled, with the reason under it. |
 
 ## Scorecard (`/results`)
 
