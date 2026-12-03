@@ -1,8 +1,9 @@
 // English UI text (issue #17): the app shell, the step bar, the shared components, and each
 // screen wired to real data so far (Home and Import, #18; Project details, #19; the Pillar
-// screens, #20; Review, #21; the Scorecard and All criteria, #22). One catalog per language, with the same keys, so Bahasa Malaysia can be
-// added later (ARCHITECTURE.md §8).
-// Each other screen moves its own text here when its ticket wires it up (#23–#25).
+// screens, #20; Review, #21; the Scorecard and All criteria, #22; the Impact estimate, #23).
+// One catalog per language, with the same keys, so Bahasa Malaysia can be added later
+// (ARCHITECTURE.md §8).
+// Each other screen moves its own text here when its ticket wires it up (#24, #25).
 // Placeholders in braces, such as {n}, are filled in with format().
 
 export const en = {
@@ -330,6 +331,59 @@ export const en = {
     answer: 'Answer',
     change: 'Change',
     methodLink: 'How scores are worked out',
+  },
+  impact: {
+    /** Title while the draft opens, or when it can't be. */
+    titlePlain: 'Impact estimate',
+    unsourcedTitle: 'Sample figures: the factors behind this estimate are not sourced yet',
+    unsourcedBody: 'Some tariff, grid emission, baseline or saving values are placeholders marked “To source”, so these figures only show the layout. Don’t quote them.',
+    unconfirmedTitle: '{n} of {total} factors behind this estimate aren’t confirmed yet',
+    unconfirmedBody: 'Some values are still marked “To confirm” or “Draft”, so these figures may change. Check them before you quote them.',
+    registerLink: 'See the factor register',
+    missingTitle: 'Impact can’t be estimated yet',
+    missingBody: 'Add these project details: {fields}. The state sets the tariff and grid emission factor, the unit type sets the household baseline, and the number of units scales savings to the whole project.',
+    missingAction: 'Add project details',
+    savingsTitle: 'Estimated yearly savings',
+    scopeLabel: 'Show results for',
+    household: 'Per household',
+    project: 'Whole project',
+    noEstimateTitle: 'No estimate yet',
+    noEstimateBody: 'Add the missing project details to see savings per household and for the whole project.',
+    range: 'Range {low} to {high}',
+    electricity: 'Electricity saved',
+    bill: 'Bill savings',
+    cost: 'Utility cost reduction',
+    carbon: 'Carbon avoided',
+    water: 'Water saved',
+    /** The line under each figure, per household. */
+    perYear: 'per year',
+    billPerYear: 'electricity and water, per year',
+    ofBill: 'of a typical yearly bill',
+    carbonPerYear: 'CO₂e per year',
+    /** The line under each figure, for the whole project. */
+    perYearUnits: 'per year, {n} units',
+    billPerYearHouseholds: 'electricity and water, per year, all {n} households',
+    carbonPerYearUnits: 'CO₂e per year, {n} units',
+    assumptionsTitle: 'Assumptions behind this estimate',
+    assumptions: 'Assumptions',
+    noAssumptions: 'The factors depend on the state and unit type, so they’re listed once those are added.',
+    colFactor: 'Factor',
+    colValue: 'Value used',
+    colSource: 'Source',
+    colStatus: 'Status',
+    noSource: 'Not sourced yet',
+    effective: 'effective {date}',
+    toSource: 'To source',
+    toConfirm: 'To confirm',
+    draft: 'Draft',
+    confirmed: 'Confirmed',
+    methodLink: 'How these estimates are calculated',
+    driversTitle: 'What drives these savings',
+    driversBody: 'Savings come from the criteria your answers earn points on, using the saving share for each in the factor set. Water criteria add water savings but no carbon savings.',
+    driversLink: 'See where to gain points',
+    unansweredNote: 'Based on answered criteria only: {n} of {total} are not answered and add no savings.',
+    disclaimer: 'Indicative estimate only. Real savings depend on occupant behaviour, appliances and tariffs at the time.',
+    versions: 'Factor set {factors}',
   },
   review: {
     eyebrow: 'Step {step} of {step}',

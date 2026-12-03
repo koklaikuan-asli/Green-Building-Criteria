@@ -422,8 +422,9 @@ table.data.data-flush th:first-child, table.data.data-flush td:first-child { pad
 
 /* Range bar (Impact): low to high with a central marker */
 .range { position: relative; height: var(--space-2); border-radius: var(--radius-full); background: var(--track); margin-top: var(--space-1); }
-.range::before { content: ""; position: absolute; left: 20%; right: 20%; top: 0; bottom: 0; background: var(--green-soft); border-radius: var(--radius-full); }
-.range::after { content: ""; position: absolute; left: 50%; top: -4px; width: 4px; height: 16px; margin-left: -2px; background: var(--green); border-radius: 2px; }
+/* The page sets --range-low and --range-mid from the estimate; the high end sits at 80%. */
+.range::before { content: ""; position: absolute; left: var(--range-low, 20%); right: 20%; top: 0; bottom: 0; background: var(--green-soft); border-radius: var(--radius-full); }
+.range::after { content: ""; position: absolute; left: var(--range-mid, 50%); top: -4px; width: 4px; height: 16px; margin-left: -2px; background: var(--green); border-radius: 2px; }
 
 /* Formula block (Methodology) */
 pre.formula { margin: 0; padding: 18px var(--space-5); background: var(--code-bg); border-radius: var(--radius-lg); font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 1.7; overflow-x: auto; color: var(--ink); }

@@ -2,7 +2,7 @@
 // The criteria are config (config/criteria/, #7); factors and calculations come later (see ARCHITECTURE.md).
 
 import { currentCriteriaSet } from '@/config/criteria';
-import type { Answers, Assessment, BandId } from '@/lib/schema';
+import type { Answers, BandId } from '@/lib/schema';
 
 /**
  * Sample answers shown on the Pillar screens, keyed by criterion ID: an option `value` for
@@ -36,43 +36,6 @@ export function completeSampleAnswers(): Answers {
   }
   return filled;
 }
-
-/**
- * Mockup only: the sample project as a draft, so the step bar can show real progress from
- * progressOf() (#9, #17). The Impact mockup uses it until it reads its own draft (#23).
- */
-export const sampleAssessment: Assessment = {
-  id: 'sample-residensi-block-a',
-  project: { name: 'Sample: Residensi Block A', agency: 'PR1MA', state: 'Selangor', units: 480, unitType: 'apartment', floorAreaM2: 85, stage: 'design' },
-  answers: sampleAnswers,
-  criteriaSetVersion: currentCriteriaSet.version,
-  createdAt: '2026-11-28T09:00:00.000Z',
-  updatedAt: '2026-12-01T09:00:00.000Z',
-};
-
-export const impactHousehold = [
-  { label: 'Electricity saved', central: '500', unit: 'kWh per year', range: '380 to 620 kWh' },
-  { label: 'Bill savings', central: 'RM 115', unit: 'per year', range: 'RM 85 to RM 150' },
-  { label: 'Utility cost reduction', central: '12%', unit: 'of a typical yearly bill', range: '9% to 15%' },
-  { label: 'Carbon avoided', central: '0.39 t', unit: 'CO₂e per year', range: '0.29 to 0.48 t' },
-  { label: 'Water saved', central: '24 m³', unit: 'per year', range: '18 to 30 m³' },
-];
-
-export const impactProject = [
-  { label: 'Electricity saved', central: '240 MWh', unit: 'per year, 480 units', range: '182 to 298 MWh' },
-  { label: 'Bill savings', central: 'RM 55,200', unit: 'per year, all households', range: 'RM 40,800 to RM 72,000' },
-  { label: 'Utility cost reduction', central: '12%', unit: 'of a typical yearly bill', range: '9% to 15%' },
-  { label: 'Carbon avoided', central: '187 t', unit: 'CO₂e per year', range: '140 to 229 t' },
-  { label: 'Water saved', central: '11,520 m³', unit: 'per year', range: '8,640 to 14,400 m³' },
-];
-
-export const impactFactors = [
-  { name: 'Baseline electricity use', value: '[kWh per year, apartment] – to source', source: '[Survey or utility data]' },
-  { name: 'Electricity tariff', value: 'TNB domestic block tariff', source: '[Tariff schedule, effective date TBC]' },
-  { name: 'Grid emission factor', value: '[kgCO₂e per kWh, Peninsular] – to source', source: '[Energy Commission (ST)]' },
-  { name: 'Water tariff', value: '[RM per m³, Selangor] – to source', source: '[State water operator]' },
-  { name: 'Saving per measure', value: 'Factor table v2026.1 (draft)', source: 'GACC factor register' },
-];
 
 export const factorRegister = [
   { name: 'Baseline electricity use', value: '[kWh per year, by unit type]', source: '[Survey or utility data]', status: 'To source' },

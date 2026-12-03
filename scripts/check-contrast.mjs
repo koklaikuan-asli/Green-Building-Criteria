@@ -57,7 +57,7 @@ const pairs = [
   ['amber-ink', 'amber-bg', TEXT, 'Amber pill (Emerging, Not answered)'],
   ['amber-muted', 'amber-box', TEXT, 'Secondary text in warning callout'],
   ['ink', 'amber-box', TEXT, 'Strong text in warning callout'],
-  ['red-ink', 'red-bg', TEXT, 'Red pill (Not ready)'],
+  ['red-ink', 'red-bg', TEXT, 'Red pill (Not ready, To source)'],
   ['red-ink', 'red-box', TEXT, 'Error notices'],
   ['ink', 'red-box', TEXT, 'Strong text in error notices'],
   ['red-ink', 'surface', TEXT, 'Field errors, failed save status in cards'],

@@ -7,9 +7,9 @@ import { impactHref, resultsHref, stepHref } from '@/lib/routes';
 import type { Assessment } from '@/lib/schema';
 import { downloadExport } from '@/lib/transfer/download';
 
-// The Results header (issues #17, #22): the project, Edit answers, Export JSON and the
-// Scorecard / Impact tabs. With `linkDraft`, links carry the draft on and Export records the
-// factor set the results used. The Impact screen is still the mockup (#23) and leaves it off.
+// The Results header (issues #17, #22, #23): the project, Edit answers, Export JSON and the
+// Scorecard / Impact tabs. Links carry the draft on, and Export records the factor set the
+// results used.
 
 const t = messages.resultsHeader;
 
@@ -25,20 +25,14 @@ export default function ResultsHeader({
   active,
   assessment,
   factorSetVersion,
-  linkDraft = false,
 }: {
   active: 'scorecard' | 'impact';
   assessment: Assessment;
   /** The factor set the results on screen were worked out with, recorded in the export. */
-  factorSetVersion?: string;
-  linkDraft?: boolean;
+  factorSetVersion: string;
 }) {
   const id = assessment.id;
-  const href = {
-    review: linkDraft ? stepHref('review', id) : '/assess/review',
-    scorecard: linkDraft ? resultsHref(id) : '/results',
-    impact: linkDraft ? impactHref(id) : '/results/impact',
-  };
+  const href = { review: stepHref('review', id), scorecard: resultsHref(id), impact: impactHref(id) };
 
   return (
     <>

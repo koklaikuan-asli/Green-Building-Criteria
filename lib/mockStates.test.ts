@@ -17,7 +17,7 @@ describe('mockup design states', () => {
     expect(screenForPath('/states')).toBeUndefined();
   });
 
-  it('has no switches for screens that show real drafts (#18–#22)', () => {
+  it('has no switches for screens that show real drafts (#18–#23)', () => {
     expect(screenForPath('/')).toBeUndefined();
     expect(screenForPath('/import')).toBeUndefined();
     expect(screenForPath('/assess/project')).toBeUndefined();
@@ -25,12 +25,13 @@ describe('mockup design states', () => {
     expect(screenForPath('/assess/review')).toBeUndefined();
     expect(screenForPath('/results')).toBeUndefined();
     expect(screenForPath('/results/criteria')).toBeUndefined();
+    expect(screenForPath('/results/impact')).toBeUndefined();
   });
 
   it('falls back to default for a missing or unknown state', () => {
-    expect(pickState('impact', 'missing-project')).toBe('missing-project');
-    expect(pickState('impact', ['missing-project', 'default'])).toBe('missing-project');
-    expect(pickState('impact', undefined)).toBe('default');
-    expect(pickState('impact', 'empty')).toBe('default');
+    expect(pickState('pipeline', 'no-projects')).toBe('no-projects');
+    expect(pickState('pipeline', ['no-projects', 'default'])).toBe('no-projects');
+    expect(pickState('pipeline', undefined)).toBe('default');
+    expect(pickState('pipeline', 'empty')).toBe('default');
   });
 });

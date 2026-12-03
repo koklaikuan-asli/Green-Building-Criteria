@@ -1,108 +1,199 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import ResultsHeader from '@/components/ResultsHeader';
+import { useState, type CSSProperties } from 'react';
 import Notice from '@/components/Notice';
-import { currentCriteriaSet } from '@/config/criteria';
-import { impactFactors, impactHousehold, impactProject, sampleAssessment } from '@/lib/mockData';
-import { ButtonLink, Callout, Card, DataTable } from '@/components/ui';
+import ResultsHeader from '@/components/ResultsHeader';
+import { ResultScreen } from '@/components/ScorecardView';
+import { Badge, ButtonLink, Callout, Card, DataTable } from '@/components/ui';
+import { format, messages } from '@/lib/i18n';
+import {
+  factorStatusTone,
+  factorWarning,
+  formatImpact,
+  impactFigures,
+  rangeBar,
+  unconfirmedCount,
+  type ImpactFigure,
+  type ImpactFigureId,
+  type ImpactScope,
+} from '@/lib/results';
+import { resultsHref, stepHref } from '@/lib/routes';
+import type { Assessment, AssessmentResult, FactorStatus, FactorUsed, ImpactResult, ProjectDetails } from '@/lib/schema';
 
-type Scope = 'household' | 'project';
+// The Impact estimate (issues #5, #23): yearly savings per household or for the whole project,
+// as ranges, with the factors behind them, from the assessment result (#11, #13). States are
+// in docs/states.md, "Impact estimate".
 
-export default function ImpactView({ state }: { state: string }) {
-  const missingProject = state === 'missing-project';
-  const [scope, setScope] = useState<Scope>('household');
-  const metrics = scope === 'household' ? impactHousehold : impactProject;
+const t = messages.impact;
+const locale = messages.meta.locale;
+
+/** Project detail names, as the Project details form labels them. */
+const fieldLabel: Record<keyof ProjectDetails, string> = {
+  name: messages.projectForm.name,
+  agency: messages.projectForm.agency,
+  state: messages.projectForm.state,
+  units: messages.projectForm.units,
+  unitType: messages.projectForm.unitType,
+  floorAreaM2: messages.projectForm.floorArea,
+  householdSize: messages.projectForm.householdSize,
+  stage: messages.projectForm.stage,
+};
+
+const figureName: Record<ImpactFigureId, string> = {
+  electricity: t.electricity,
+  bill: t.bill,
+  cost: t.cost,
+  carbon: t.carbon,
+  water: t.water,
+};
+
+/** The line under each figure. The whole-project lines fill in {n}, the number of units. */
+const figureLine: Record<ImpactScope, Record<ImpactFigureId, string>> = {
+  household: { electricity: t.perYear, bill: t.billPerYear, cost: t.ofBill, carbon: t.carbonPerYear, water: t.perYear },
+  project: { electricity: t.perYearUnits, bill: t.billPerYearHouseholds, cost: t.ofBill, carbon: t.carbonPerYearUnits, water: t.perYearUnits },
+};
+
+const statusLabel: Record<FactorStatus, string> = {
+  'to-source': t.toSource,
+  'to-confirm': t.toConfirm,
+  draft: t.draft,
+  confirmed: t.confirmed,
+};
+
+export default function ImpactView({ draftId }: { draftId: string | null }) {
+  return (
+    <ResultScreen draftId={draftId} title={t.titlePlain}>
+      {(session, result) => <Impact assessment={session.state.assessment} result={result} />}
+    </ResultScreen>
+  );
+}
+
+function Figure({ figure, scope, units }: { figure: ImpactFigure; scope: ImpactScope; units: number }) {
+  const { id, unit, range } = figure;
+  const line = format(figureLine[scope][id], { n: units.toLocaleString(locale) });
+  const bar = rangeBar(range);
+  const barStyle = bar ? ({ '--range-low': `${bar.low}%`, '--range-mid': `${bar.central}%` } as CSSProperties) : undefined;
+  return (
+    <Card as="section" padding="compact" className="stack gap-8" aria-labelledby={`figure-${id}`}>
+      <span className="eyebrow" id={`figure-${id}`}>{figureName[id]}</span>
+      <span className="stat stat-sm">{formatImpact(range.central, unit, locale)}</span>
+      <span className="text">{line}</span>
+      {bar && <div className="range" style={barStyle} aria-hidden="true" />}
+      <span className="small">
+        {format(t.range, { low: formatImpact(range.low, unit, locale), high: formatImpact(range.high, unit, locale) })}
+      </span>
+    </Card>
+  );
+}
+
+function Source({ f }: { f: FactorUsed }) {
+  if (!f.source) return <>{t.noSource}</>;
+  const name = [f.source.name, f.source.ref].filter(Boolean).join(', ');
+  return (
+    <>
+      {f.source.url ? <a href={f.source.url} target="_blank" rel="noreferrer">{name}</a> : name}
+      {f.effectiveDate && <>, {format(t.effective, { date: f.effectiveDate })}</>}
+    </>
+  );
+}
+
+function FactorNotice({ impact }: { impact: ImpactResult }) {
+  const warning = factorWarning(impact);
+  if (!warning) return null;
+  const title = warning === 'unsourced'
+    ? t.unsourcedTitle
+    : format(t.unconfirmedTitle, { n: unconfirmedCount(impact), total: impact.factorsUsed.length });
+  return (
+    <Notice tone="warning" title={title}>
+      <p>
+        {warning === 'unsourced' ? t.unsourcedBody : t.unconfirmedBody}{' '}
+        <Link href="/methodology#factors">{t.registerLink}</Link>
+      </p>
+    </Notice>
+  );
+}
+
+function Impact({ assessment, result }: { assessment: Assessment; result: AssessmentResult }) {
+  const [scope, setScope] = useState<ImpactScope>('household');
+  const { impact, score } = result;
+  const id = assessment.id;
+  const total = score.criteria.length;
+  const unanswered = score.unanswered.length;
 
   return (
     <main className="wrap page-tight">
-      <ResultsHeader active="impact" assessment={sampleAssessment} />
+      <ResultsHeader active="impact" assessment={assessment} factorSetVersion={result.factorSetVersion} />
 
-      {missingProject ? (
-        <Notice
-          tone="error"
-          title="Impact can’t be estimated: state and number of units are missing"
-          actions={<ButtonLink href="/assess/project?state=validation" small>Add project details</ButtonLink>}
-        >
-          <p>The state sets the tariff and grid emission factor, and the number of units scales savings to the whole project.</p>
-        </Notice>
+      {impact ? (
+        <FactorNotice impact={impact} />
       ) : (
         <Notice
-          tone="warning"
-          title="Sample figures: the factors behind this estimate are not sourced yet"
+          tone="error"
+          title={t.missingTitle}
+          actions={<ButtonLink href={stepHref('project', id)} small>{t.missingAction}</ButtonLink>}
         >
-          <p>
-            Tariff, grid emission and baseline values are placeholders marked “To source”, so these numbers only show the
-            layout. Don’t quote them. <Link href="/methodology#factors">See the factor register</Link>
-          </p>
+          <p>{format(t.missingBody, { fields: result.impactMissing.map((f) => fieldLabel[f]).join(', ') })}</p>
         </Notice>
       )}
 
       <div className="row between items-center gap-12">
-        <h2 className="section-title">Estimated yearly savings</h2>
-        {!missingProject && (
-          <div role="group" aria-label="Show results for" className="segmented">
-            <button type="button" aria-pressed={scope === 'household'} onClick={() => setScope('household')}>Per household</button>
-            <button type="button" aria-pressed={scope === 'project'} onClick={() => setScope('project')}>Whole project</button>
+        <h2 className="section-title">{t.savingsTitle}</h2>
+        {impact && (
+          <div role="group" aria-label={t.scopeLabel} className="segmented">
+            <button type="button" aria-pressed={scope === 'household'} onClick={() => setScope('household')}>{t.household}</button>
+            <button type="button" aria-pressed={scope === 'project'} onClick={() => setScope('project')}>{t.project}</button>
           </div>
         )}
       </div>
 
-      {missingProject ? (
-        <Card className="empty-state">
-          <h3 className="card-title">No estimate yet</h3>
-          <p className="text">Add the state and number of units in Project details to see savings per household and for the whole project.</p>
-        </Card>
+      {impact ? (
+        <div className="grid-auto">
+          {impactFigures(impact, scope).map((f) => <Figure key={f.id} figure={f} scope={scope} units={impact.units} />)}
+        </div>
       ) : (
-      <div className="grid-auto">
-        {metrics.map((m) => (
-          <Card as="section" key={m.label} padding="compact" className="stack gap-8">
-            <span className="eyebrow">{m.label}</span>
-            <span className="stat stat-sm">{m.central}</span>
-            <span className="text">{m.unit}</span>
-            <div className="range" aria-hidden="true" />
-            <span className="small">Range {m.range}</span>
-          </Card>
-        ))}
-      </div>
+        <Card className="empty-state">
+          <h3 className="card-title">{t.noEstimateTitle}</h3>
+          <p className="text">{t.noEstimateBody}</p>
+        </Card>
       )}
 
       <div className="split">
-        <Card as="section" padding="lg" className="split-main">
-          <h2 className="card-title">Assumptions behind this estimate</h2>
-          <DataTable label="Assumptions" minWidth="sm" compact flush>
-            <thead>
-              <tr><th>Factor</th><th>Value used</th><th>Source</th></tr>
-            </thead>
-            <tbody>
-              {impactFactors.map((f) => (
-                <tr key={f.name}>
-                  <td className="fw-semibold">{f.name}</td>
-                  <td className="muted">{f.value}</td>
-                  <td className="muted">{f.source}</td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
-          <Link href="/methodology" className="link-btn link-flush self-start">How these estimates are calculated</Link>
+        <Card as="section" padding="lg" className="split-main" aria-labelledby="assumptions-title">
+          <h2 className="card-title" id="assumptions-title">{t.assumptionsTitle}</h2>
+          {impact ? (
+            <DataTable label={t.assumptions} minWidth="md" compact flush>
+              <thead>
+                <tr><th>{t.colFactor}</th><th>{t.colValue}</th><th>{t.colSource}</th><th>{t.colStatus}</th></tr>
+              </thead>
+              <tbody>
+                {impact.factorsUsed.map((f) => (
+                  <tr key={f.factorId}>
+                    <td className="fw-semibold">{f.name}</td>
+                    <td className="muted">{f.valueText}</td>
+                    <td className="muted"><Source f={f} /></td>
+                    <td><Badge tone={factorStatusTone[f.status]}>{statusLabel[f.status]}</Badge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          ) : (
+            <p className="text">{t.noAssumptions}</p>
+          )}
+          <Link href="/methodology#impact" className="link-btn link-flush self-start">{t.methodLink}</Link>
         </Card>
 
         <Callout as="aside" className="split-side">
-          <h2 className="subheading">What drives these savings</h2>
-          <p className="text">
-            Mostly the Passive architecture and Energy efficiency answers. Raising the Water score adds water savings but no
-            carbon savings.
-          </p>
-          <Link href="/results" className="link-btn link-flush">See where to gain points</Link>
+          <h2 className="subheading">{t.driversTitle}</h2>
+          <p className="text">{t.driversBody}</p>
+          <Link href={resultsHref(id)} className="link-btn link-flush">{t.driversLink}</Link>
         </Callout>
       </div>
 
-      {!missingProject && (
-        <p className="small">Based on answered criteria only: 4 of {currentCriteriaSet.criteria.length} are not answered and add no savings.</p>
-      )}
+      {impact && unanswered > 0 && <p className="small">{format(t.unansweredNote, { n: unanswered, total })}</p>}
 
-      <p className="small">Indicative estimate only. Real savings depend on occupant behaviour, appliances and tariffs at the time.</p>
+      <p className="small">{t.disclaimer}</p>
+      <p className="small">{format(t.versions, { factors: result.factorSetVersion })}</p>
     </main>
   );
 }

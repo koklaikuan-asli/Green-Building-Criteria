@@ -106,7 +106,7 @@ function Scorecard({ session, result }: { session: ReadySession; result: Assessm
 
   return (
     <main className="wrap page-tight">
-      <ResultsHeader active="scorecard" assessment={assessment} factorSetVersion={result.factorSetVersion} linkDraft />
+      <ResultsHeader active="scorecard" assessment={assessment} factorSetVersion={result.factorSetVersion} />
 
       {unanswered > 0 && (
         <Notice
