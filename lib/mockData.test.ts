@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentCriteriaSet } from '@/config/criteria';
 import type { AnswerValue, Criterion } from '@/lib/schema';
-import { bandFor, completeSampleAnswers, gains, pillarResults, sampleAnswers, sampleCriterionRows } from './mockData';
+import { completeSampleAnswers, gains, pillarResults, sampleAnswers, sampleCriterionRows } from './mockData';
 
 const { criteria, pillars } = currentCriteriaSet;
 
@@ -37,19 +37,6 @@ describe('mock sample answers', () => {
       expect(result?.answered).toBe(`${answered.length} of ${inPillar.length} answered`);
       expect(result?.points).toBe(`${earned} of ${available} pts`);
     }
-  });
-});
-
-describe('bandFor', () => {
-  it('uses the band thresholds from the criteria set', () => {
-    expect(bandFor(0).label).toBe('Not ready');
-    expect(bandFor(39).label).toBe('Not ready');
-    expect(bandFor(40).label).toBe('Emerging');
-    expect(bandFor(59).label).toBe('Emerging');
-    expect(bandFor(60).label).toBe('Good');
-    expect(bandFor(79).label).toBe('Good');
-    expect(bandFor(80).label).toBe('Strong');
-    expect(bandFor(100)).toEqual({ label: 'Strong', className: 'pill pill-strong' });
   });
 });
 

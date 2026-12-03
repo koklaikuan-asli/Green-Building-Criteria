@@ -141,25 +141,8 @@ export const factorRegister = [
   { name: 'Saving % per measure', value: 'Factor table', source: '[GBI / GreenRE guidance, studies]', status: 'Draft' },
 ];
 
-export interface PipelineProject {
-  name: string;
-  agency: 'KPKT GLC' | 'PR1MA' | 'SPNB';
-  state: string;
-  units: number;
-  score: number;
-  stage: 'Planning' | 'Design' | 'Tender' | 'Construction';
-}
-
-export const pipelineProjects: PipelineProject[] = [
-  { name: 'Residensi Mock A', agency: 'PR1MA', state: 'Selangor', units: 480, score: 57, stage: 'Design' },
-  { name: 'Taman Mock B Phase 2', agency: 'SPNB', state: 'Perak', units: 220, score: 72, stage: 'Tender' },
-  { name: 'Pangsapuri Mock C', agency: 'KPKT GLC', state: 'Johor', units: 640, score: 34, stage: 'Planning' },
-  { name: 'Residensi Mock D', agency: 'PR1MA', state: 'Pulau Pinang', units: 350, score: 81, stage: 'Construction' },
-  { name: 'Taman Mock E', agency: 'SPNB', state: 'Kedah', units: 160, score: 63, stage: 'Design' },
-  { name: 'Pangsapuri Mock F', agency: 'KPKT GLC', state: 'Sabah', units: 520, score: 45, stage: 'Planning' },
-  { name: 'Residensi Mock G', agency: 'PR1MA', state: 'W.P. Kuala Lumpur', units: 900, score: 68, stage: 'Tender' },
-  { name: 'Taman Mock H', agency: 'SPNB', state: 'Pahang', units: 140, score: 52, stage: 'Design' },
-];
+// The Agency pipeline's sample projects are in data/mock/pipeline.json, read through the
+// PipelineRepository in lib/pipeline/ (#16).
 
 /** Pill style for each score band. */
 export const bandPillClass: Record<BandId, string> = {
@@ -168,12 +151,5 @@ export const bandPillClass: Record<BandId, string> = {
   good: 'pill pill-green',
   strong: 'pill pill-strong',
 };
-
-/** The band a 0–100 score falls in, using the current criteria set's thresholds (lowest band first). */
-export function bandFor(score: number): { label: string; className: string } {
-  const { bands } = currentCriteriaSet;
-  const band = bands.findLast((b) => score >= b.minPct) ?? bands[0];
-  return { label: band.label, className: bandPillClass[band.id] };
-}
 
 export { malaysianStates } from '@/lib/schema/project';
