@@ -30,7 +30,7 @@ export const screenStates: ScreenStates[] = [
     id: 'pipeline', name: 'Agency pipeline', path: '/pipeline',
     states: [
       { key: DEFAULT, label: 'Mock data', description: 'Example projects with the mock-data banner.' },
-      { key: 'no-projects', label: 'No projects', description: 'No projects match the chosen agency.' },
+      { key: 'no-projects', label: 'No projects', description: 'SPNB has no projects in the pipeline, so its filter shows the empty state.' },
     ],
   },
   {

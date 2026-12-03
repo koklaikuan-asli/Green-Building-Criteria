@@ -2,7 +2,7 @@
 // The criteria are config (config/criteria/, #7); factors and calculations come later (see ARCHITECTURE.md).
 
 import { currentCriteriaSet } from '@/config/criteria';
-import type { Answers, BandId } from '@/lib/schema';
+import type { Answers } from '@/lib/schema';
 
 /**
  * Sample answers shown on the Pillar screens, keyed by criterion ID: an option `value` for
@@ -39,13 +39,5 @@ export function completeSampleAnswers(): Answers {
 
 // The Agency pipeline's sample projects are in data/mock/pipeline.json, read through the
 // PipelineRepository in lib/pipeline/ (#16).
-
-/** Pill style for each score band. */
-export const bandPillClass: Record<BandId, string> = {
-  'not-ready': 'pill pill-red',
-  emerging: 'pill pill-amber',
-  good: 'pill pill-green',
-  strong: 'pill pill-strong',
-};
 
 export { malaysianStates } from '@/lib/schema/project';

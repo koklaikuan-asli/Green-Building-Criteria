@@ -170,10 +170,14 @@ Built on the real config since #24, so it has no `?state=` switch. The page has 
 
 ## Agency pipeline (`/pipeline`)
 
+Reads its projects through the `PipelineRepository` (#16) since #25, and stays mock data in the MVP (goal G4). The agency filter, the four summary figures (projects screened, housing units, average score, good or better), the projects table and the projects-by-stage chart all come from `lib/pipeline` (`filterByAgency`, `summarize`, `countByStage`, `bandOf`); the screen imports no mock data itself. Band pills use the Scorecard's colours. The stage chart is a list: each stage and its count are text, and the bars are hidden from screen readers since they only repeat the counts. If the repository can't be read, an error says "The pipeline projects couldn't be loaded" with "Reload the page to try again".
+
+The mock data has projects for every agency, so the empty state can't happen with it. The **No projects** `?state=` switch stays as a design state until a real data source can show it: it gives the screen a repository without SPNB's projects (`lib/pipeline/mockStates.ts`), so the screen shows the empty state from its real filter and figures, not from faked rows.
+
 | State | What it shows |
 |---|---|
 | Mock data (default) | Example projects with the "Mock data" banner. |
-| No projects | Empty table for the chosen agency: "No SPNB projects screened yet", with **Show all agencies**. Average score shows "–" instead of 0%. |
+| No projects | Opens on SPNB, which has no projects: "No SPNB projects screened yet", with **Show all agencies** (focus moves to **All agencies**). Average score shows "–" instead of 0%, and every stage counts 0. |
 
 ## Your data stays in this browser (`/your-data`)
 

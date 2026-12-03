@@ -214,7 +214,7 @@ Green-Building-Criteria/
 │  ├─ results/                  # buildResult (pure, version-stamped), useResult hook + tests
 │  ├─ transfer/                 # Export and import drafts as JSON, browser download + tests
 │  ├─ i18n/                     # UI message catalog (English) and format() + tests
-│  ├─ pipeline/                 # PipelineRepository (mock), filter and summary figures, usePipeline hook + tests
+│  ├─ pipeline/                 # PipelineRepository (mock), filter and summary figures, usePipeline hook, mockup-state repositories (mockStates.ts) + tests
 │  └─ schema/                   # Shared types and Zod schemas (data model)
 ├─ config/
 │  ├─ criteria/                 # CriteriaSet per version (2026.1 draft) + tests
