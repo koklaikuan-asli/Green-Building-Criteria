@@ -69,7 +69,7 @@ The MVP is a **single Next.js application** with **no backend database**. All do
 | Language | TypeScript (strict) | Typed domain model for criteria and calculations |
 | Framework | Next.js (App Router) + React | Mixes server and client rendering; deploys to Vercel with no setup |
 | Styling | Plain CSS with design tokens (CSS custom properties) in `app/globals.css` | Already used by all 11 screens; no extra dependency. See [docs/design-system.md](./docs/design-system.md) and ADR-06 |
-| Forms and validation | Zod (schemas in `lib/schema/`); React Hook Form *(proposed)* | One schema handles both form validation and engine input types |
+| Forms and validation | Zod (schemas in `lib/schema/`); React Hook Form with `@hookform/resolvers` (#19) | One schema handles both form validation and engine input types |
 | Charts | Recharts *(proposed)* | Pillar radar or bar charts and savings visuals |
 | Testing | Vitest (unit), Playwright (e2e smoke) | The scoring and calculator code must be tested |
 | Source control | GitHub | Pull-request workflow |

@@ -18,9 +18,10 @@ describe('mockup design states', () => {
     expect(screenForPath('/states')).toBeUndefined();
   });
 
-  it('has no switches for Home and Import, which show real drafts (#18)', () => {
+  it('has no switches for screens that show real drafts (#18, #19)', () => {
     expect(screenForPath('/')).toBeUndefined();
     expect(screenForPath('/import')).toBeUndefined();
+    expect(screenForPath('/assess/project')).toBeUndefined();
   });
 
   it('falls back to default for a missing or unknown state', () => {

@@ -1,38 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { completeSampleAnswers, sampleAnswers } from '../../lib/mockData';
+import { KEY, draft, project, seed, storedIds } from './drafts';
 
 // Home and Import with real drafts in browser storage (issue #18).
-
-const KEY = 'gacc:v1:draft:';
-const project = { name: 'Residensi Block A', agency: 'PR1MA', state: 'Selangor', units: 480, unitType: 'apartment', floorAreaM2: 85 };
-
-function draft(id: string, over: Record<string, unknown> = {}) {
-  return {
-    id,
-    project: {},
-    answers: {},
-    criteriaSetVersion: '2026.1',
-    createdAt: '2026-11-20T09:00:00.000Z',
-    updatedAt: '2026-11-20T09:00:00.000Z',
-    ...over,
-  };
-}
-
-/** Puts drafts in localStorage before the app loads. A string is saved as it is (damaged data). */
-async function seed(page: Page, drafts: Record<string, unknown>) {
-  await page.addInitScript(
-    ({ key, entries }) => {
-      // Only on the first load, so later navigations see what the app saved.
-      if (sessionStorage.getItem('seeded')) return;
-      sessionStorage.setItem('seeded', '1');
-      for (const [id, value] of entries) localStorage.setItem(key + id, typeof value === 'string' ? value : JSON.stringify(value));
-    },
-    { key: KEY, entries: Object.entries(drafts) },
-  );
-}
-
-const storedIds = (page: Page) =>
-  page.evaluate((key) => Object.keys(localStorage).filter((k) => k.startsWith(key)).map((k) => k.slice(key.length)).sort(), KEY);
 
 const table = (page: Page) => page.getByRole('table');
 const row = (page: Page, name: string) => table(page).getByRole('row').filter({ hasText: name });
@@ -47,7 +17,7 @@ test('a new browser shows the empty state and no sample drafts', async ({ page }
 test('"Start new assessment" saves a draft and opens Project details for it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start new assessment' }).first().click();
-  await expect(page).toHaveURL(/\/assess\/project\?draft=[\w-]+$/);
+  await expect(page).toHaveURL(/\/assess\/project\?draft=[\w-]+&new=1$/);
   const id = new URL(page.url()).searchParams.get('draft');
   expect(await storedIds(page)).toEqual([id]);
 

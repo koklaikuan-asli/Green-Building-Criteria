@@ -14,7 +14,16 @@ test('home → start an assessment → reach results', async ({ page }) => {
   await expect(page).toHaveURL(/\/assess\/project\?draft=/);
   await expect(page.getByRole('heading', { level: 1, name: 'Project details' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Next: Passive architecture' }).click();
+  await page.getByLabel('Project name').fill('Residensi Block A');
+  await page.getByLabel('Agency').selectOption('PR1MA');
+  await page.getByLabel('State').selectOption('Selangor');
+  await page.getByLabel('Number of units').fill('480');
+  await page.getByLabel('Main unit type').selectOption('apartment');
+  await page.getByLabel('Typical floor area (m²)').fill('85');
+  await page.getByRole('button', { name: 'Next: Passive architecture' }).click();
+  await expect(page).toHaveURL(/\/assess\/passive\?draft=/);
+
+  // The pillar screens are still the mockup until #20.
   await page.getByRole('link', { name: 'Next: Energy efficiency' }).click();
   await page.getByRole('link', { name: 'Next: Water efficiency' }).click();
   await page.getByRole('link', { name: 'Next: Sustainable materials' }).click();

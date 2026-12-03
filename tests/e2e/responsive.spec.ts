@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { screenStates } from '../../lib/mockStates';
+import { draft, seed } from './drafts';
 
 // Phone and tablet layouts (issue #4): no sideways page scroll, touch targets at least 44px.
 // Every designed state, plus the pillar screens the states list doesn't open (it uses Passive).
-const pages = [
+const pages: { name: string; url: string; seed?: true; submit?: true }[] = [
   ...screenStates.flatMap((screen) =>
     screen.states.map((state) => ({
       name: `${screen.name} · ${state.label}`,
@@ -12,6 +13,8 @@ const pages = [
   ),
   { name: 'Home', url: '/' },
   { name: 'Import JSON file', url: '/import' },
+  { name: 'Project details', url: '/assess/project?draft=d1', seed: true },
+  { name: 'Project details · Validation errors', url: '/assess/project?draft=d1', seed: true, submit: true },
   { name: 'Energy efficiency', url: '/assess/energy' },
   { name: 'Water efficiency', url: '/assess/water' },
   { name: 'Sustainable materials', url: '/assess/materials' },
@@ -26,10 +29,15 @@ for (const vp of viewports) {
   test.describe(`${vp.name} ${vp.width}px`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
-    for (const { name, url } of pages) {
+    for (const { name, url, seed: withDraft, submit } of pages) {
       test(name, async ({ page }) => {
+        if (withDraft) await seed(page, { d1: draft('d1') });
         await page.goto(url);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        if (submit) {
+          await page.getByRole('button', { name: /^Next/ }).click();
+          await expect(page.getByText(/details need fixing/)).toBeVisible();
+        }
 
         const { overflow, small } = await page.evaluate(() => {
           const root = document.documentElement;

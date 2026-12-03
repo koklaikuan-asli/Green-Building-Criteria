@@ -1,8 +1,8 @@
 // English UI text (issue #17): the app shell, the step bar, the shared components, and each
-// screen wired to real data so far (Home and Import, #18). One catalog per language, with the
-// same keys, so Bahasa Malaysia can be added later (ARCHITECTURE.md §8). Each other screen
-// moves its own text here when its ticket wires it up (#19–#25). Placeholders in braces,
-// such as {n}, are filled in with format().
+// screen wired to real data so far (Home and Import, #18; Project details, #19). One catalog
+// per language, with the same keys, so Bahasa Malaysia can be added later (ARCHITECTURE.md §8).
+// Each other screen moves its own text here when its ticket wires it up (#20–#25).
+// Placeholders in braces, such as {n}, are filled in with format().
 
 export const en = {
   meta: {
@@ -176,6 +176,69 @@ export const en = {
     importing: 'Importing…',
     browserOnly: 'Imported drafts are saved only in this browser, like the ones you start here.',
     browserOnlyLink: 'How your data is kept',
+  },
+  projectForm: {
+    eyebrow: 'Step 1 of {total}',
+    title: 'Project details',
+    lead: 'These details set the tariffs, emission factors and household baselines used in the impact estimate.',
+    loading: 'Opening the assessment…',
+    noDraftTitle: 'No assessment is open',
+    noDraftBody: 'Start a new assessment or continue one from the Assessments page.',
+    missingTitle: 'This assessment isn’t saved in this browser',
+    missingBody: 'It may have been deleted, or saved in another browser or on another device. Open one from the Assessments page, or import a JSON copy.',
+    damagedTitle: 'This assessment can’t be read',
+    damagedBody: 'Its saved data is damaged, so it can’t be opened. Delete it on the Assessments page, then import a JSON copy if you exported one.',
+    blockedTitle: 'This browser is blocking storage, so the assessment can’t be opened',
+    blockedBody: 'Drafts are kept in browser storage, which this window doesn’t allow, for example in private browsing. Open GACC in a normal window.',
+    loadFailedTitle: 'The assessment couldn’t be opened',
+    loadFailedBody: 'Browser storage reported a problem. Reload the page to try again.',
+    toAssessments: 'Go to Assessments',
+    saveFailedTitle: 'Your latest changes aren’t saved',
+    saveFailedFull: 'Browser storage is full. Keep this tab open and export a JSON file so you don’t lose your work, then free up space by deleting old drafts on the Assessments page.',
+    saveFailedBlocked: 'Browser storage is blocked. Keep this tab open and export a JSON file so you don’t lose your work.',
+    saveFailedOther: 'Browser storage reported a problem. Keep this tab open, try again, or export a JSON file so you don’t lose your work.',
+    tryAgain: 'Try again',
+    exportJson: 'Export JSON',
+    summaryOne: '1 detail needs fixing before you go on',
+    summaryMany: '{n} details need fixing before you go on',
+    name: 'Project name',
+    namePlaceholder: 'e.g. Residensi Block A',
+    agency: 'Agency',
+    agencyChoose: 'Choose an agency',
+    state: 'State',
+    stateChoose: 'Choose a state',
+    units: 'Number of units',
+    unitsPlaceholder: 'e.g. 480',
+    unitType: 'Main unit type',
+    unitTypeChoose: 'Choose a unit type',
+    floorArea: 'Typical floor area (m²)',
+    floorAreaPlaceholder: 'e.g. 85',
+    householdSize: 'Average household size',
+    householdSizePlaceholder: 'e.g. 4',
+    stage: 'Development stage',
+    stageChoose: 'Choose a stage',
+    requiredNote: 'Project name, agency, state, number of units, unit type and floor area are required.',
+    cancel: 'Cancel',
+    next: 'Next: {pillar}',
+    whyTitle: 'Why we ask',
+    whyState: 'sets the electricity tariff and grid emission factor.',
+    whyStateLabel: 'State',
+    whyUnitType: 'set the baseline household energy and water use.',
+    whyUnitTypeLabel: 'Unit type and floor area',
+    whyUnits: 'scales results to the whole project.',
+    whyUnitsLabel: 'Number of units',
+    savedNote: 'Saved automatically in this browser. Nothing is sent to a server.',
+    discardTitle: 'Discard this new assessment?',
+    discardBody: 'Discarding removes it from this browser, with the details you’ve entered. This can’t be undone.',
+    discardHint: 'To finish it later instead, keep it as a draft. It stays on the Assessments page.',
+    keepEditing: 'Keep editing',
+    keepDraft: 'Keep as a draft',
+    discard: 'Discard',
+    leaveTitle: 'Leave without saving your latest changes?',
+    leaveBody: 'Browser storage couldn’t save your latest changes. If you leave this page, they’re lost.',
+    leaveHint: 'Export a JSON file first to keep them. You can import it again once there’s space.',
+    stay: 'Stay on this page',
+    leave: 'Leave and lose changes',
   },
   progressBar: {
     /** Accessible name of a progress bar when the caller gives none. */
