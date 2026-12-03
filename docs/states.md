@@ -31,12 +31,14 @@ GACC has no server (ARCHITECTURE.md, ADR-01), so there are no loading, network o
 | `Notice` | [`components/Notice.tsx`](../components/Notice.tsx) | Title, text and optional action buttons. Tones: error, warning, success, info. |
 | `SaveStatus` | [`components/SaveStatus.tsx`](../components/SaveStatus.tsx) | Autosave indicator: **Saved in this browser** · **Saving…** · **Not saved**. `role="status"` so screen readers hear changes. |
 | `BrowserOnlyNote` | [`components/BrowserOnlyNote.tsx`](../components/BrowserOnlyNote.tsx) | Reminder that drafts live only in this browser. Shown on Home under the drafts. Links to the explainer (`/your-data`). |
-| `ConfirmDialog` | [`components/ConfirmDialog.tsx`](../components/ConfirmDialog.tsx) | Modal `<dialog>` opened with `showModal()`: focus is trapped, Escape cancels, focus starts on the action marked `data-autofocus`. In the mockup each dialog is a screen state. |
+| `ConfirmDialog` | [`components/ConfirmDialog.tsx`](../components/ConfirmDialog.tsx) | Modal `<dialog>` opened with `showModal()`: focus is trapped, Escape cancels, focus starts on the action marked `data-autofocus`. On screens with real data it calls `onClose`; on mockup screens each dialog is a screen state. |
 | Danger button | `.btn-danger` | Red button for the destructive choice in a confirm dialog. Nowhere else. |
 | Empty state | `.empty-state` | Icon, title, one sentence, then the next action. |
 | Field error | `.field-error`, `[aria-invalid="true"]` | Red text under the field, 2px red border. |
 
 ## Home (`/`)
+
+Home shows the drafts saved in this browser (#18), so these states come from real conditions, not `?state=` switches. Each draft opens at its first unfinished step (`/assess/<step>?draft=<id>`), or at Results (`/results?draft=<id>`) once project details and every pillar are done. **Update and open** updates an older draft to the current criteria set the same way an import does (#14). "Storage full" shows when starting, updating or deleting a draft fails because storage is full.
 
 | State | What it shows |
 |---|---|
@@ -52,6 +54,8 @@ GACC has no server (ARCHITECTURE.md, ADR-01), so there are no loading, network o
 The import errors that #3 put on Home are now steps of the import flow below (issue #5). **Import JSON file** on Home, the Scorecard and the explainer opens `/import`.
 
 ## Import JSON file (`/import`)
+
+Works end to end since #18: choosing a file checks it straight away, and importing saves the draft and goes to Home with `?imported=<id>`. If saving fails, the preview stays with a storage error, so the user can try again.
 
 Two steps: **Choose file**, then **Check and import**. The file is read in the browser and validated with Zod before anything is saved; nothing is uploaded.
 

@@ -10,6 +10,8 @@ const pages = [
       url: state.key === 'default' ? screen.path : `${screen.path}?state=${state.key}`,
     })),
   ),
+  { name: 'Home', url: '/' },
+  { name: 'Import JSON file', url: '/import' },
   { name: 'Energy efficiency', url: '/assess/energy' },
   { name: 'Water efficiency', url: '/assess/water' },
   { name: 'Sustainable materials', url: '/assess/materials' },
@@ -86,6 +88,10 @@ test.describe('main menu', () => {
 
 test('wide tables become card lists on phones', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  // Home shows a table only when there are drafts: start one, then come back.
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start new assessment' }).first().click();
+  await expect(page).toHaveURL(/draft=/);
   await page.goto('/');
   await expect(page.getByRole('list', { name: 'Your draft assessments' })).toBeVisible();
   await expect(page.getByRole('table')).toBeHidden();

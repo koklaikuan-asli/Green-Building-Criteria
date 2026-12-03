@@ -10,7 +10,8 @@ test('home → start an assessment → reach results', async ({ page }) => {
   expect(response?.headers()['content-security-policy']).toContain("default-src 'self'");
   await expect(page.getByRole('heading', { level: 1 })).toContainText('green-building criteria');
 
-  await page.getByRole('link', { name: 'Start new assessment' }).click();
+  await page.getByRole('button', { name: 'Start new assessment' }).first().click();
+  await expect(page).toHaveURL(/\/assess\/project\?draft=/);
   await expect(page.getByRole('heading', { level: 1, name: 'Project details' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Next: Passive architecture' }).click();

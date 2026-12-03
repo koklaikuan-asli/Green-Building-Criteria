@@ -200,16 +200,17 @@ Green-Building-Criteria/
 │  ├─ pipeline/page.tsx         # Agency pipeline (mock)
 │  ├─ methodology/page.tsx      # How scores and estimates are worked out
 │  └─ states/page.tsx           # Mockup only: every screen state, for design review
-├─ components/                  # SiteHeader, Stepper, PillarForm, ResultsHeader, Icons,
+├─ components/                  # SiteHeader, Stepper, HomeView, ImportView, PillarForm, ResultsHeader, Icons,
 │  │                            # Notice, SaveStatus, ImpactView, PipelineView, StateBar, ...
 │  └─ ui/                       # Shared UI: Button, Card, Badge, ProgressBar, FormField, Callout, DataTable
 ├─ lib/
 │  ├─ mockData.ts               # Sample data for the mockup screens
-│  ├─ mockStates.ts             # Mockup only: which states each screen can show
+│  ├─ mockStates.ts             # Mockup only: which states each screen not yet on real data can show
+│  ├─ routes.ts                 # Links to a draft's screens (?draft=<id>) + tests
 │  ├─ scoring/                  # scoreAssessment (pure) + tests
 │  ├─ impact/                   # energy, water, carbon calculators + tests
 │  ├─ persistence/              # StorageAdapter, localStorage + in-memory adapters, StorageProvider + tests
-│  ├─ assessment/               # Answer checks, progress, step status, autosave DraftSession, useAssessment hook + tests
+│  ├─ assessment/               # Answer checks, progress, step status, Home draft rows, autosave DraftSession, useAssessment hook + tests
 │  ├─ results/                  # buildResult (pure, version-stamped), useResult hook + tests
 │  ├─ transfer/                 # Export and import drafts as JSON, browser download + tests
 │  ├─ i18n/                     # UI message catalog (English) and format() + tests

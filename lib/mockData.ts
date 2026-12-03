@@ -100,12 +100,6 @@ export const sampleAssessment: Assessment = {
   updatedAt: '2026-12-01T09:00:00.000Z',
 };
 
-export const drafts = [
-  { name: 'Sample: Residensi Block A', agency: 'PR1MA', units: 480, pct: 50, progress: '2 of 4 pillars', edited: '1 Dec 2026', action: 'Continue', href: '/assess/water' },
-  { name: 'Sample: Taman Harmoni Phase 2', agency: 'SPNB', units: 220, pct: 100, progress: 'Complete', edited: '28 Nov 2026', action: 'View results', href: '/results' },
-  { name: 'Sample: Pangsapuri Seri Mutiara', agency: 'KPKT GLC', units: 640, pct: 0, progress: 'Not started', edited: '25 Nov 2026', action: 'Continue', href: '/assess/project' },
-];
-
 export const pillarResults = [
   { key: 'passive', name: 'Passive architecture', answered: '4 of 5 answered', points: '7 of 10 pts', pct: 70 },
   { key: 'energy', name: 'Energy efficiency', answered: '4 of 5 answered', points: '6 of 10 pts', pct: 60 },

@@ -15,3 +15,11 @@ export const messages: Messages = en;
 export function format(message: string, values: Readonly<Record<string, string | number>>): string {
   return message.replace(/\{(\w+)\}/g, (whole, key: string) => (Object.hasOwn(values, key) ? String(values[key]) : whole));
 }
+
+const dateFormat = new Intl.DateTimeFormat(messages.meta.locale, { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** An ISO date-time as a short date in the reader's time zone, e.g. "1 Dec 2026". */
+export function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : dateFormat.format(d);
+}
