@@ -1,5 +1,6 @@
-import type { BandId, PillarId } from './criteria';
+import type { BandId, CriteriaSet, PillarId } from './criteria';
 import type { FactorSource, FactorStatus, Range } from './factors';
+import type { ProjectDetails, ProjectDetailsDraft } from './project';
 
 // What the scoring engine (#10), impact calculators (#11) and result builder (#13) return.
 // Computed in the browser from an Assessment plus config; never stored as the source of truth.
@@ -83,11 +84,21 @@ export interface ImpactResult {
   hasUnconfirmedFactors: boolean;
 }
 
+/**
+ * Everything the Scorecard and Impact screens show for one assessment (#13). Built by
+ * `buildResult`; never stored or imported.
+ */
 export interface AssessmentResult {
   assessmentId: string;
+  /** The Scorecard header: project, agency, units, state. */
+  project: ProjectDetailsDraft;
+  /** The set the answers were scored against: pillar names and weights, criterion titles, band labels. */
+  criteriaSet: CriteriaSet;
   score: ScoreResult;
-  /** null when project details needed for impact are missing. */
+  /** null when project details needed for impact are missing or out of range. */
   impact: ImpactResult | null;
+  /** The project details that stop impact being estimated, in form order. Empty when `impact` isn't null. */
+  impactMissing: (keyof ProjectDetails)[];
   /** Versions that produced this result, so it can be reproduced later (ARCHITECTURE.md §8). */
   criteriaSetVersion: string;
   factorSetVersion: string;
