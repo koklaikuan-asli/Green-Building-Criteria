@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { criteriaSetFor, stepsOf, type StepStatus } from '@/lib/assessment';
 import { format, messages } from '@/lib/i18n';
+import { stepHref } from '@/lib/routes';
 import type { Assessment } from '@/lib/schema';
 
 // The step bar (issue #17): Project details, one step per pillar, then Review. Each step
@@ -26,7 +27,17 @@ export function reviewStepOf(assessment: Pick<Assessment, 'criteriaSetVersion'>)
   return criteriaSetFor(assessment.criteriaSetVersion).pillars.length + 2;
 }
 
-export default function Stepper({ assessment, current }: { assessment: Assessment; /** 1-based. */ current: number }) {
+export default function Stepper({
+  assessment,
+  current,
+  linkDraft = false,
+}: {
+  assessment: Assessment;
+  /** 1-based. */
+  current: number;
+  /** Link the steps to this draft (?draft=<id>). Mockup screens showing the sample leave it off. */
+  linkDraft?: boolean;
+}) {
   const set = criteriaSetFor(assessment.criteriaSetVersion);
   const steps = stepsOf(assessment, set);
   const labelOf = (id: string, kind: string) =>
@@ -41,7 +52,7 @@ export default function Stepper({ assessment, current }: { assessment: Assessmen
           return (
             <li key={s.id}>
               <Link
-                href={`/assess/${s.id}`}
+                href={linkDraft ? stepHref(s.id, assessment.id) : `/assess/${s.id}`}
                 className={statusClass[s.status]}
                 aria-current={isCurrent ? 'step' : undefined}
                 aria-label={format(isCurrent ? t.stepNameCurrent : t.stepName, { n: s.n, label, status: statusText[s.status] })}

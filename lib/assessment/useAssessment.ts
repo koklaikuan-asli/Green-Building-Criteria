@@ -48,5 +48,10 @@ export function useAssessment(id: string) {
     setAnswer: session.setAnswer.bind(session),
     clearAnswer: session.clearAnswer.bind(session),
     retrySave: session.retry.bind(session),
+    /** Saves any pending change now, then gives the state after saving (e.g. before leaving the screen). */
+    saveNow: async (): Promise<SessionState> => {
+      await session.flush();
+      return session.getState();
+    },
   };
 }

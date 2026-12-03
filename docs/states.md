@@ -72,14 +72,17 @@ In the error states the file input's `aria-describedby` points at the error noti
 
 ## Project details (`/assess/project`)
 
+Works with real drafts since #19, so these states come from real conditions, not `?state=` switches. The page opens the draft named by `?draft=<id>`; **Start new assessment** on Home adds `&new=1`, so **Cancel** can offer to discard it. Every change is saved to the draft as the user types, out-of-range numbers included, so nothing typed is lost; a cleared field is removed. **Next** checks the full project schema (#6) and, if it passes and the draft is saved, opens Passive architecture for the same draft. **Cancel** on a draft that isn't new saves it and goes to Assessments.
+
 | State | What it shows |
 |---|---|
+| Can't open | No `?draft=`, a draft that isn't in this browser, a damaged draft, or storage blocked: a notice saying which, with **Go to Assessments**. |
 | Saved (default) | **Saved in this browser** next to the title. |
 | Saving | **Saving…** with a clock icon. |
 | Save failed | **Not saved** in red, plus the error "Your latest changes aren't saved", with **Try again** and **Export JSON**. |
-| Validation errors | Error summary "5 details need fixing before you go on", linking to each field, and a message under each field. Covers text, select and number fields. Pressing **Next** with errors keeps the user on the page and moves focus to the summary. (In the mockup, Next just reloads this state.) |
+| Validation errors | Error summary "N details need fixing before you go on" ("1 detail needs fixing…" for one), linking to each field, and a message under each field. Covers text, select and number fields. Pressing **Next** with errors keeps the user on the page and moves focus to the summary. After that, a message clears as soon as its field is fixed. Before Next, a field shows its message once the user leaves it. |
 | Discard new assessment | **Cancel** on an assessment that was just started. Dialog: "Discard this new assessment?" Says it's removed from this browser with the details entered, and can't be undone. Buttons: **Keep editing** (focused), **Keep as a draft**, **Discard** (red). |
-| Leave with unsaved changes | Saving has failed and the user tries to leave. Designed here for **Cancel**; #26 applies it to the step links and the main menu too. Dialog: "Leave without saving your latest changes?" Says changes since the last save are lost if they leave. Buttons: **Stay on this page** (focused), **Export JSON**, **Leave and lose changes** (red). Closing the tab can only use the browser's own "Leave site?" prompt. #26 adds the same dialog to the Pillar screens. |
+| Leave with unsaved changes | Saving has failed and the user tries to leave. Built for **Cancel** (#19); while saving has failed, **Next** stays on the page too; #26 applies it to the step links and the main menu too. Dialog: "Leave without saving your latest changes?" Says changes since the last save are lost if they leave. Buttons: **Stay on this page** (focused), **Export JSON**, **Leave and lose changes** (red). Closing the tab can only use the browser's own "Leave site?" prompt. #26 adds the same dialog to the Pillar screens. |
 
 Validation rules (the wording to use):
 

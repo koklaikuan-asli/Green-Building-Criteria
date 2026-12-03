@@ -20,10 +20,11 @@ test('every main route opens from the main nav', async ({ page }) => {
   }
 });
 
+// Project details needs a draft (#19); its step bar is tested in project.spec.ts.
 test('every assessment step opens from the step bar', async ({ page }) => {
-  await page.goto('/assess/project');
+  await page.goto('/assess/review');
+  await expect(stepBar(page).getByRole('link', { name: /^1 · Project/ })).toHaveAttribute('href', '/assess/project');
   const steps = [
-    ['1 · Project', '/assess/project', 'Project details'],
     ['2 · Passive', '/assess/passive', 'Passive architecture'],
     ['3 · Energy', '/assess/energy', 'Energy efficiency'],
     ['4 · Water', '/assess/water', 'Water efficiency'],

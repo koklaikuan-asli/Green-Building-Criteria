@@ -29,22 +29,15 @@ test('states page links to every state', async ({ page }) => {
   await expect(page.getByRole('link', { name: /^Open/ })).toHaveCount(total);
 });
 
-test('form errors are tied to their fields', async ({ page }) => {
-  await page.goto('/assess/project?state=validation');
-  const units = page.getByLabel('Number of units');
-  await expect(units).toHaveAttribute('aria-invalid', 'true');
-  await expect(units).toHaveAccessibleDescription('Enter a whole number of units from 1 to 20,000');
-});
-
 test('skip link is the first tab stop and jumps past the header', async ({ page }) => {
-  await page.goto('/assess/project');
+  await page.goto('/assess/passive');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to main content' });
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: '1 · Project' })).toBeFocused();
+  await expect(page.getByRole('link', { name: /^1 · Project/ })).toBeFocused();
 });
 
 test('keyboard focus stays on the filter after "Show all agencies"', async ({ page }) => {
@@ -55,16 +48,8 @@ test('keyboard focus stays on the filter after "Show all agencies"', async ({ pa
   await expect(page.locator('tbody tr')).toHaveCount(8);
 });
 
-// Confirm dialogs (issue #5). Home's delete dialog and the import flow are in home.spec.ts (#18).
-test('leaving with unsaved changes asks first and can stay', async ({ page }) => {
-  await page.goto('/assess/project?state=save-failed');
-  await page.getByRole('link', { name: 'Cancel' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Leave without saving your latest changes?' });
-  await expect(dialog.getByRole('link', { name: 'Stay on this page' })).toBeFocused();
-  await dialog.getByRole('link', { name: 'Stay on this page' }).click();
-  await expect(page).toHaveURL(/state=save-failed$/);
-  await expect(dialog).toBeHidden();
-});
+// Confirm dialogs (issue #5) are tested with real drafts: Home's delete dialog and the import
+// flow in home.spec.ts (#18), Project details' discard and leave dialogs in project.spec.ts (#19).
 
 test('Scorecard links to every criterion', async ({ page }) => {
   await page.goto('/results');

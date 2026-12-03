@@ -13,7 +13,7 @@ import { createDraft, destinationOf, homeDrafts, updateToCurrentSet, type DraftR
 import { format, formatDate, messages } from '@/lib/i18n';
 import { StorageError, type StorageAdapter, type StorageErrorKind } from '@/lib/persistence';
 import { useStorage } from '@/lib/persistence/StorageProvider';
-import { destinationHref, stepHref } from '@/lib/routes';
+import { destinationHref, newDraftHref } from '@/lib/routes';
 import { downloadExport } from '@/lib/transfer/download';
 
 // Home (issue #18): the hero, and the drafts saved in this browser, read through the
@@ -239,7 +239,7 @@ export default function HomeView({ importedId }: { importedId: string | null }) 
   const start = () =>
     run(async () => {
       const draft = await createDraft(adapter, crypto.randomUUID(), new Date().toISOString());
-      router.push(stepHref('project', draft.id));
+      router.push(newDraftHref(draft.id));
     });
 
   const closeDialog = () => {

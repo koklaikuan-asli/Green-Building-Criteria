@@ -21,6 +21,11 @@ export function destinationHref(d: DraftDestination, draftId: string): string {
   return d.kind === 'results' ? resultsHref(draftId) : stepHref(d.step, draftId);
 }
 
+/** Project details for a draft just started, so Cancel can offer to discard it (#19). */
+export function newDraftHref(draftId: string): string {
+  return `${stepHref('project', draftId)}&new=1`;
+}
+
 /** Home after an import, so it can say which draft was added. */
 export function importedHref(draftId: string): string {
   return `/?imported=${encodeURIComponent(draftId)}`;

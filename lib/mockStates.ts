@@ -1,7 +1,7 @@
 // Design states for the clickable mockup (issue #3).
 // Each screen can be opened in another state with `?state=<key>`, for example
-// `/assess/project?state=validation`. Each screen's switches go when its ticket shows the
-// real conditions: Home and Import did in #18; #26 finishes the rest.
+// `/assess/review?state=complete`. Each screen's switches go when its ticket shows the
+// real conditions: Home and Import did in #18, Project details in #19; #26 finishes the rest.
 
 export interface ScreenState {
   key: string;
@@ -18,7 +18,6 @@ export interface ScreenStates {
 }
 
 export type ScreenId =
-  | 'project'
   | 'pillar'
   | 'review'
   | 'scorecard'
@@ -36,16 +35,6 @@ const save: ScreenState[] = [
 ];
 
 export const screenStates: ScreenStates[] = [
-  {
-    id: 'project', name: 'Project details', path: '/assess/project',
-    states: [
-      { key: DEFAULT, label: 'Saved', description: 'Blank form with the autosave indicator.' },
-      ...save,
-      { key: 'validation', label: 'Validation errors', description: 'Next was pressed with required fields missing or numbers out of range.' },
-      { key: 'discard-new', label: 'Discard new assessment', description: 'Cancel was pressed on a new assessment: confirm dialog.' },
-      { key: 'leave-unsaved', label: 'Leave with unsaved changes', description: 'Saving failed and the user tries to leave: confirm dialog.' },
-    ],
-  },
   {
     id: 'pillar', name: 'Pillar screens (all four)', path: '/assess/passive',
     states: [
@@ -121,7 +110,6 @@ export function pickState(id: ScreenId, requested: string | string[] | undefined
 
 /** Maps a pathname to the screen whose states apply there. */
 export function screenForPath(pathname: string): ScreenStates | undefined {
-  if (pathname === '/assess/project') return statesFor('project');
   if (pathname === '/assess/review') return statesFor('review');
   if (/^\/assess\/(passive|energy|water|materials)$/.test(pathname)) return statesFor('pillar');
   if (pathname === '/results') return statesFor('scorecard');
