@@ -400,7 +400,8 @@ table.data.data-flush th:first-child, table.data.data-flush td:first-child { pad
 .band-scale > div:nth-child(2) { background: var(--band-emerging); }
 .band-scale > div:nth-child(3) { background: var(--band-good); }
 .band-scale > div:nth-child(4) { background: var(--band-strong); border-radius: 0 6px 6px 0; }
-.band-marker { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; background: var(--ink); border-radius: 2px; }
+/* The light outline keeps the marker visible on the dark Strong band (WCAG 1.4.11). */
+.band-marker { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; background: var(--ink); border-radius: 2px; box-shadow: 0 0 0 2px var(--surface); }
 .band-labels { display: grid; grid-template-columns: 40fr 20fr 20fr 20fr; gap: 3px; font-size: var(--fs-xs); color: var(--muted); }
 
 /* Confirm dialog (issue #5): a modal <dialog>, opened with showModal() */

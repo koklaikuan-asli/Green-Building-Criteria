@@ -125,20 +125,24 @@ Works with real drafts since #21, so these states come from real conditions, not
 
 ## Scorecard (`/results`)
 
+Works with real drafts since #22, so these states come from real conditions, not `?state=` switches. The Scorecard opens the draft named by `?draft=<id>` and shows its result (#13): the overall score and band, the band scale (sized from the set's band thresholds), each pillar's points and score, and the five largest gains (the rest are on All criteria). Under the score it shows the pillar weights, the disclaimer "Indicative pre-screening only. This is not a GBI Malaysia or GreenRE rating." and the criteria set and factor set versions. **Export JSON** in the header records both versions in the file (`factorSetVersion`, docs/export-format.md). Band pills and the score marker pass the contrast check (`scripts/check-contrast.mjs`); the marker has a light outline so it shows on the dark Strong band.
+
 | State | What it shows |
 |---|---|
-| Results with gaps (default) | Warning: "4 of 19 criteria not answered, so this score may be too low". Says unanswered criteria score 0 and how many points answering them could add. |
+| Results with gaps | Warning: "N of 19 criteria not answered, so this score may be too low". Says unanswered criteria score 0 and how many points answering them could add, with **Answer the missing criteria** (Review). |
 | Complete | No warning. The score card says all criteria were answered. |
-| Draft can't be read | Error: "This draft can't be read, so there are no results to show", with **Back to Assessments** and **Import JSON file**. No scores are shown. |
+| Can't open | Same as Project details (no draft, not in this browser, damaged, storage blocked), under "Pre-screening results". |
+| Unknown criteria set | Error: "Results can't be worked out for this draft", naming the criteria set it was answered against that this version of GACC doesn't have. |
 
 ## All criteria (`/results/criteria`)
 
-Opened from **Show all 19 criteria** on the Scorecard. One card per pillar (points earned, available and weight), then each criterion: ID and title, answer, points, and the overall gain if maxed. Each row links to its Pillar screen (**Answer** or **Change**). On phones the tables become card lists.
+Works with real drafts since #22 (`?draft=<id>`), from the same result as the Scorecard. Opened from **Show all 19 criteria** on the Scorecard. One card per pillar (points earned, available and weight), then each criterion: ID and title, answer, points, and the overall gain if maxed. Each row links to the criterion on its Pillar screen (**Answer** or **Change**). On phones the tables become card lists.
 
 | State | What it shows |
 |---|---|
-| With gaps (default) | Warning: "4 of 19 criteria not answered", saying they score 0 so the score may be too low, with **Answer the missing criteria**. Unanswered criteria show an amber "Not answered" pill. |
+| With gaps | Warning: "N of 19 criteria not answered", saying they score 0 so the score may be too low, with **Answer the missing criteria**. Unanswered criteria show an amber "Not answered" pill. |
 | Complete | No warning. Criteria already at full points show "–" for gain. |
+| Can't open / Unknown criteria set | Same as the Scorecard, under "All criteria". |
 
 ## Impact estimate (`/results/impact`)
 

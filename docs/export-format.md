@@ -37,13 +37,14 @@ GACC exports a draft assessment as one JSON file (issue #14), so a draft can be 
 | `format` | Always `"gacc-assessment"`. A file without it is "not a GACC assessment file". |
 | `formatVersion` | Version of this file format, now `1`. A file from a newer format is refused. |
 | `exportedAt` | When the file was exported (ISO date-time, UTC). Shown in the import preview. |
+| `factorSetVersion` | Optional. The factor set the results were worked out with, e.g. `"2026.1"`, when the file was exported from Results (#22). Exports from other screens leave it out. It records what the results used; importing ignores it. |
 | `assessment.id` | The draft's ID. Importing a file whose ID is already in the browser asks: replace that copy, or import as a copy with a new ID. |
 | `assessment.project` | Project details as typed so far. Every field is optional, as in a draft. See `ProjectDetailsDraft` in [data-model.md](./data-model.md). |
 | `assessment.answers` | Answers by criterion ID (`"PA-01"`): `true`/`false` for yes/no, the option value for a choice, or a number. Unanswered criteria are left out. |
 | `assessment.criteriaSetVersion` | The criteria set the answers were given against, e.g. `"2026.1"`. |
 | `assessment.createdAt`, `.updatedAt` | When the draft was started and last edited (ISO date-time). |
 
-No result is stored in the file: scores and impact are worked out again from the answers when it's opened (#13). Nothing in the file identifies a household.
+No result is stored in the file: scores and impact are worked out again from the answers when it's opened (#13). An export from Results records the criteria set (`assessment.criteriaSetVersion`) and the factor set (`factorSetVersion`) its numbers came from. Nothing in the file identifies a household.
 
 ## Importing
 

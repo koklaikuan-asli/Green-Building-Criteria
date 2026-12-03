@@ -1,8 +1,8 @@
 // Design states for the clickable mockup (issue #3).
 // Each screen can be opened in another state with `?state=<key>`, for example
-// `/results?state=complete`. Each screen's switches go when its ticket shows the real
-// conditions: Home and Import did in #18, Project details in #19, the Pillar screens in #20,
-// Review in #21; #26 finishes the rest.
+// `/results/impact?state=missing-project`. Each screen's switches go when its ticket shows
+// the real conditions: Home and Import did in #18, Project details in #19, the Pillar screens
+// in #20, Review in #21, the Scorecard and All criteria in #22; #26 finishes the rest.
 
 export interface ScreenState {
   key: string;
@@ -19,8 +19,6 @@ export interface ScreenStates {
 }
 
 export type ScreenId =
-  | 'scorecard'
-  | 'criteria'
   | 'impact'
   | 'methodology'
   | 'pipeline'
@@ -29,21 +27,6 @@ export type ScreenId =
 const DEFAULT = 'default';
 
 export const screenStates: ScreenStates[] = [
-  {
-    id: 'scorecard', name: 'Scorecard', path: '/results',
-    states: [
-      { key: DEFAULT, label: 'Results with gaps', description: 'Four criteria not answered and scored 0.' },
-      { key: 'complete', label: 'Complete', description: 'Every criterion answered.' },
-      { key: 'unreadable', label: 'Draft can’t be read', description: 'The saved draft is damaged, so there are no results to show.' },
-    ],
-  },
-  {
-    id: 'criteria', name: 'All criteria', path: '/results/criteria',
-    states: [
-      { key: DEFAULT, label: 'With gaps', description: 'Opened from “Show all 19 criteria” on the Scorecard; four criteria not answered.' },
-      { key: 'complete', label: 'Complete', description: 'Every criterion answered.' },
-    ],
-  },
   {
     id: 'impact', name: 'Impact estimate', path: '/results/impact',
     states: [
@@ -86,8 +69,6 @@ export function pickState(id: ScreenId, requested: string | string[] | undefined
 
 /** Maps a pathname to the screen whose states apply there. */
 export function screenForPath(pathname: string): ScreenStates | undefined {
-  if (pathname === '/results') return statesFor('scorecard');
-  if (pathname === '/results/criteria') return statesFor('criteria');
   if (pathname === '/results/impact') return statesFor('impact');
   if (pathname === '/methodology') return statesFor('methodology');
   if (pathname === '/pipeline') return statesFor('pipeline');

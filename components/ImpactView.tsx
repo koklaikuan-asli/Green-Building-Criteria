@@ -5,7 +5,7 @@ import { useState } from 'react';
 import ResultsHeader from '@/components/ResultsHeader';
 import Notice from '@/components/Notice';
 import { currentCriteriaSet } from '@/config/criteria';
-import { impactFactors, impactHousehold, impactProject } from '@/lib/mockData';
+import { impactFactors, impactHousehold, impactProject, sampleAssessment } from '@/lib/mockData';
 import { ButtonLink, Callout, Card, DataTable } from '@/components/ui';
 
 type Scope = 'household' | 'project';
@@ -17,7 +17,7 @@ export default function ImpactView({ state }: { state: string }) {
 
   return (
     <main className="wrap page-tight">
-      <ResultsHeader active="impact" />
+      <ResultsHeader active="impact" assessment={sampleAssessment} />
 
       {missingProject ? (
         <Notice

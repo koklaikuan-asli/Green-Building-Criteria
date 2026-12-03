@@ -11,6 +11,12 @@ export const exportFileSchema = z.object({
   format: z.literal(EXPORT_FORMAT),
   formatVersion: z.literal(EXPORT_FORMAT_VERSION),
   exportedAt: z.iso.datetime(),
+  /**
+   * The factor set the results were worked out with, when exported from Results (#22). Left
+   * out of exports made before there were results. Shown, not used: results are worked out
+   * again on import (#13).
+   */
+  factorSetVersion: z.string().min(1).optional(),
   assessment: assessmentSchema,
 });
 export type ExportFile = z.infer<typeof exportFileSchema>;
@@ -32,6 +38,7 @@ export const fieldLabels: Record<string, string> = {
   'assessment.updatedAt': 'The date it was last edited',
   'assessment.id': 'The assessment ID',
   exportedAt: 'The export date',
+  factorSetVersion: 'The factor set version',
 };
 
 /** The value at `path` in the imported data, or undefined if any step is absent. */
@@ -76,7 +83,13 @@ export function parseExportText(text: string): ParseResult {
   return parseExportFile(json);
 }
 
-/** Builds the file to download for an assessment. */
-export function toExportFile(assessment: ExportFile['assessment'], exportedAt: string): ExportFile {
-  return { format: EXPORT_FORMAT, formatVersion: EXPORT_FORMAT_VERSION, exportedAt, assessment };
+/** Builds the file to download for an assessment, with the factor set version when exported from Results. */
+export function toExportFile(assessment: ExportFile['assessment'], exportedAt: string, factorSetVersion?: string): ExportFile {
+  return {
+    format: EXPORT_FORMAT,
+    formatVersion: EXPORT_FORMAT_VERSION,
+    exportedAt,
+    ...(factorSetVersion === undefined ? {} : { factorSetVersion }),
+    assessment,
+  };
 }
