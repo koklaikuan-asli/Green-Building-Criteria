@@ -209,6 +209,7 @@ Green-Building-Criteria/
 │  ├─ impact/                   # energy, water, carbon calculators + tests
 │  ├─ persistence/              # StorageAdapter, localStorage + in-memory adapters, StorageProvider + tests
 │  ├─ assessment/               # Answer checks, progress, autosave DraftSession, useAssessment hook + tests
+│  ├─ results/                  # buildResult (pure, version-stamped), useResult hook + tests
 │  └─ schema/                   # Shared types and Zod schemas (data model)
 ├─ config/
 │  ├─ criteria/                 # CriteriaSet per version (2026.1 draft) + tests

@@ -19,7 +19,7 @@ The shared types live in [`lib/schema/`](../lib/schema/) (issue #6). There is no
 - **Check before estimating impact.** Drafts and imported files can hold half-typed values, such as 0 units. Run `impactInputsSchema` on `Assessment.project` before #11 uses it; if it fails, show the "project details missing" state.
 - **Unanswered criteria are absent** from `Assessment.answers`. They are not stored as `null`.
 - **Answers are checked against the criteria set separately** (#9). The schema only checks that an answer is a boolean, an option value or a number.
-- **Every result records its versions** (`criteriaSetVersion`, `factorSetVersion`) and carries the `indicative-pre-screening` label.
+- **Every result records its versions** (`criteriaSetVersion`, `factorSetVersion`) and carries the `indicative-pre-screening` label. `buildResult` (#13, `lib/results/`) scores against the draft's own criteria set and the current factor set; pass a result's `factorSetVersion` to re-run it with the factors it was made with. A version the app no longer has is refused, never swapped for another set.
 - **Factor values are assumptions.** Each has a status. While any factor used is not "Confirmed" (To source, To confirm or Draft), `ImpactResult.hasUnconfirmedFactors` is true and the Impact screen shows its warning.
 
 ## Where each screen field lives
@@ -86,7 +86,7 @@ The shared types live in [`lib/schema/`](../lib/schema/) (issue #6). There is no
 | Per household / Whole project | `ImpactResult.perHousehold`, `.wholeProject`, `.units` |
 | Assumptions table: factor, value used, source | `ImpactResult.factorsUsed` (`FactorUsed.name`, `.valueText`, `.source`, `.effectiveDate`, `.status`) |
 | "Factors not sourced yet" warning | `ImpactResult.hasUnconfirmedFactors` |
-| "Project details missing" | `AssessmentResult.impact` is `null` |
+| "Project details missing" | `AssessmentResult.impact` is `null`; the fields are in `AssessmentResult.impactMissing` |
 
 ### Methodology
 

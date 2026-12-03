@@ -34,7 +34,11 @@ export interface ImpactInput {
   householdSize?: number;
 }
 
-const inputSchema = impactInputsSchema.extend({ householdSize: projectDetailsSchema.shape.householdSize });
+/**
+ * What `estimateImpact` accepts: the required details in range, plus a household size in range
+ * if one is given. Run it on a draft's project details first (#13); a failure lists the fields.
+ */
+export const impactInputSchema = impactInputsSchema.extend({ householdSize: projectDetailsSchema.shape.householdSize });
 
 /** Applies `f` to each end of the range. */
 function mapRange(r: Range, f: (x: number) => number): Range {
@@ -150,7 +154,7 @@ function used(f: Factor<unknown>, valueText: string): FactorUsed {
  * Throws a RangeError when `input` is out of range: run `impactInputsSchema` on a draft first.
  */
 export function estimateImpact(input: ImpactInput, scores: ScoreResult, factors: FactorSet): ImpactResult {
-  const checked = inputSchema.safeParse(input);
+  const checked = impactInputSchema.safeParse(input);
   if (!checked.success) {
     throw new RangeError(`Impact input is not valid: ${checked.error.issues.map((i) => i.message).join('; ')}`);
   }
