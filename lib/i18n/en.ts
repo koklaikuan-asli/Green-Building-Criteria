@@ -1,7 +1,8 @@
 // English UI text (issue #17): the app shell, the step bar, the shared components, and each
-// screen wired to real data so far (Home and Import, #18; Project details, #19). One catalog
-// per language, with the same keys, so Bahasa Malaysia can be added later (ARCHITECTURE.md §8).
-// Each other screen moves its own text here when its ticket wires it up (#20–#25).
+// screen wired to real data so far (Home and Import, #18; Project details, #19; the Pillar
+// screens, #20). One catalog per language, with the same keys, so Bahasa Malaysia can be
+// added later (ARCHITECTURE.md §8).
+// Each other screen moves its own text here when its ticket wires it up (#21–#25).
 // Placeholders in braces, such as {n}, are filled in with format().
 
 export const en = {
@@ -177,10 +178,8 @@ export const en = {
     browserOnly: 'Imported drafts are saved only in this browser, like the ones you start here.',
     browserOnlyLink: 'How your data is kept',
   },
-  projectForm: {
-    eyebrow: 'Step 1 of {total}',
-    title: 'Project details',
-    lead: 'These details set the tariffs, emission factors and household baselines used in the impact estimate.',
+  /** Screens that edit a draft (#19, #20): opening it, and saving failing. */
+  draftScreen: {
     loading: 'Opening the assessment…',
     noDraftTitle: 'No assessment is open',
     noDraftBody: 'Start a new assessment or continue one from the Assessments page.',
@@ -193,12 +192,17 @@ export const en = {
     loadFailedTitle: 'The assessment couldn’t be opened',
     loadFailedBody: 'Browser storage reported a problem. Reload the page to try again.',
     toAssessments: 'Go to Assessments',
-    saveFailedTitle: 'Your latest changes aren’t saved',
     saveFailedFull: 'Browser storage is full. Keep this tab open and export a JSON file so you don’t lose your work, then free up space by deleting old drafts on the Assessments page.',
     saveFailedBlocked: 'Browser storage is blocked. Keep this tab open and export a JSON file so you don’t lose your work.',
     saveFailedOther: 'Browser storage reported a problem. Keep this tab open, try again, or export a JSON file so you don’t lose your work.',
     tryAgain: 'Try again',
     exportJson: 'Export JSON',
+  },
+  projectForm: {
+    eyebrow: 'Step 1 of {total}',
+    title: 'Project details',
+    lead: 'These details set the tariffs, emission factors and household baselines used in the impact estimate.',
+    saveFailedTitle: 'Your latest changes aren’t saved',
     summaryOne: '1 detail needs fixing before you go on',
     summaryMany: '{n} details need fixing before you go on',
     name: 'Project name',
@@ -239,6 +243,35 @@ export const en = {
     leaveHint: 'Export a JSON file first to keep them. You can import it again once there’s space.',
     stay: 'Stay on this page',
     leave: 'Leave and lose changes',
+  },
+  pillarForm: {
+    eyebrow: 'Step {step} of {total} · Pillar {n} of {count}',
+    saveFailedTitle: 'Your latest answer isn’t saved',
+    no: 'No',
+    yes: 'Yes',
+    /** An answer button, e.g. "Yes · 2 pts". */
+    choice: '{label} · {points}',
+    pointsOne: '{n} pt',
+    pointsMany: '{n} pts',
+    earned: '{points} of {max} pts',
+    notAnswered: 'Not answered',
+    numberLabel: 'Answer in {unit}',
+    numberError: 'Enter a number of 0 or more',
+    source: 'Source: {refs}',
+    back: 'Back: {name}',
+    backProject: 'Back: Project details',
+    next: 'Next: {name}',
+    nextReview: 'Next: Review answers',
+    score: '{name} score',
+    scorePoints: '{earned} of {available} points',
+    answered: '{answered} of {total} criteria answered',
+    allPillars: 'All pillars',
+    pillarDone: 'Done',
+    pillarNotStarted: 'Not started',
+    pillarAnswered: '{answered} of {total} answered',
+    nothingAnswered: 'Nothing answered yet',
+    notAnsweredCount: '{n} not answered',
+    skipHint: 'Unanswered criteria score 0. You can skip them now and come back from the Review step.',
   },
   progressBar: {
     /** Accessible name of a progress bar when the caller gives none. */

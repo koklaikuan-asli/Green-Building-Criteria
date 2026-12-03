@@ -1,10 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
+import { sampleAnswers } from '../../lib/mockData';
+import { draft, project, seed } from './drafts';
 
 // App shell (issue #17): every route reachable from the nav and step bar, keyboard navigation
 // across header, nav and step bar, and the step bar showing real progress.
 
 const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const stepBar = (page: Page) => page.getByRole('navigation', { name: 'Assessment steps' });
+
+/** A draft with project details and some answers, as the Pillar screens need one (#20). */
+const seedDraft = (page: Page) => seed(page, { d1: draft('d1', { project, answers: sampleAnswers }) });
 
 test('every main route opens from the main nav', async ({ page }) => {
   await page.goto('/methodology');
@@ -20,27 +25,30 @@ test('every main route opens from the main nav', async ({ page }) => {
   }
 });
 
-// Project details needs a draft (#19); its step bar is tested in project.spec.ts.
 test('every assessment step opens from the step bar', async ({ page }) => {
-  await page.goto('/assess/review');
-  await expect(stepBar(page).getByRole('link', { name: /^1 · Project/ })).toHaveAttribute('href', '/assess/project');
+  await seedDraft(page);
+  await page.goto('/assess/project?draft=d1');
   const steps = [
     ['2 · Passive', '/assess/passive', 'Passive architecture'],
     ['3 · Energy', '/assess/energy', 'Energy efficiency'],
     ['4 · Water', '/assess/water', 'Water efficiency'],
     ['5 · Materials', '/assess/materials', 'Sustainable materials'],
     ['6 · Review', '/assess/review', 'Review your answers'],
+    ['1 · Project', '/assess/project', 'Project details'],
   ] as const;
   for (const [name, path, heading] of steps) {
-    await stepBar(page).getByRole('link', { name }).click();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    // Review is still the mockup (#21), so its step bar doesn't carry the draft on.
+    if (path === '/assess/project') await page.goto('/assess/passive?draft=d1');
+    await stepBar(page).getByRole('link', { name: new RegExp(`^${name}`) }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}[?]draft=d1$`));
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-    await expect(stepBar(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'step');
+    await expect(stepBar(page).getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute('aria-current', 'step');
   }
 });
 
 test('the step bar shows each step’s progress from the draft', async ({ page }) => {
-  await page.goto('/assess/passive');
+  await seedDraft(page);
+  await page.goto('/assess/passive?draft=d1');
   const step = (name: string) => stepBar(page).getByRole('link', { name });
   await expect(step('1 · Project, done')).toHaveClass(/\bdone\b/);
   await expect(step('2 · Passive, partly answered, current step')).toHaveClass(/\bstarted\b/);
@@ -56,7 +64,8 @@ test('the step bar shows each step’s progress from the draft', async ({ page }
 });
 
 test('keyboard reaches the skip link, header, nav and step bar in order', async ({ page }) => {
-  await page.goto('/assess/water');
+  await seedDraft(page);
+  await page.goto('/assess/water?draft=d1');
   const order: string[] = [];
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Tab');
@@ -76,10 +85,10 @@ test('keyboard reaches the skip link, header, nav and step bar in order', async 
   // Enter on a focused step follows it.
   await page.getByRole('link', { name: /^3 · Energy/ }).focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/assess\/energy$/);
+  await expect(page).toHaveURL(/\/assess\/energy\?draft=d1$/);
 
   // The skip link moves focus to the page content.
-  await page.goto('/assess/water');
+  await page.goto('/assess/water?draft=d1');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page.locator('#content')).toBeFocused();

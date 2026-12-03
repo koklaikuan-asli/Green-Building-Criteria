@@ -23,7 +23,7 @@ test('home → start an assessment → reach results', async ({ page }) => {
   await page.getByRole('button', { name: 'Next: Passive architecture' }).click();
   await expect(page).toHaveURL(/\/assess\/passive\?draft=/);
 
-  // The pillar screens are still the mockup until #20.
+  await page.getByRole('group', { name: 'Roof insulation' }).getByRole('button', { name: /^Yes/ }).click();
   await page.getByRole('link', { name: 'Next: Energy efficiency' }).click();
   await page.getByRole('link', { name: 'Next: Water efficiency' }).click();
   await page.getByRole('link', { name: 'Next: Sustainable materials' }).click();

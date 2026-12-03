@@ -3,7 +3,7 @@ import { screenStates } from '../../lib/mockStates';
 import { draft, seed } from './drafts';
 
 // Phone and tablet layouts (issue #4): no sideways page scroll, touch targets at least 44px.
-// Every designed state, plus the pillar screens the states list doesn't open (it uses Passive).
+// Every designed state, plus the screens that show real drafts (#18–#20).
 const pages: { name: string; url: string; seed?: true; submit?: true }[] = [
   ...screenStates.flatMap((screen) =>
     screen.states.map((state) => ({
@@ -15,9 +15,10 @@ const pages: { name: string; url: string; seed?: true; submit?: true }[] = [
   { name: 'Import JSON file', url: '/import' },
   { name: 'Project details', url: '/assess/project?draft=d1', seed: true },
   { name: 'Project details · Validation errors', url: '/assess/project?draft=d1', seed: true, submit: true },
-  { name: 'Energy efficiency', url: '/assess/energy' },
-  { name: 'Water efficiency', url: '/assess/water' },
-  { name: 'Sustainable materials', url: '/assess/materials' },
+  { name: 'Passive architecture', url: '/assess/passive?draft=d1', seed: true },
+  { name: 'Energy efficiency', url: '/assess/energy?draft=d1', seed: true },
+  { name: 'Water efficiency', url: '/assess/water?draft=d1', seed: true },
+  { name: 'Sustainable materials', url: '/assess/materials?draft=d1', seed: true },
 ];
 
 const viewports = [

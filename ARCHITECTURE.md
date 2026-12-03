@@ -200,8 +200,8 @@ Green-Building-Criteria/
 │  ├─ pipeline/page.tsx         # Agency pipeline (mock)
 │  ├─ methodology/page.tsx      # How scores and estimates are worked out
 │  └─ states/page.tsx           # Mockup only: every screen state, for design review
-├─ components/                  # SiteHeader, Stepper, HomeView, ImportView, PillarForm, ResultsHeader, Icons,
-│  │                            # Notice, SaveStatus, ImpactView, PipelineView, StateBar, ...
+├─ components/                  # SiteHeader, Stepper, HomeView, ImportView, DraftScreen, ProjectForm, PillarForm,
+│  │                            # ResultsHeader, Icons, Notice, SaveStatus, ImpactView, PipelineView, StateBar, ...
 │  └─ ui/                       # Shared UI: Button, Card, Badge, ProgressBar, FormField, Callout, DataTable
 ├─ lib/
 │  ├─ mockData.ts               # Sample data for the mockup screens
