@@ -1,0 +1,10 @@
+[
+  { "id": "mock-a", "name": "Residensi Mock A", "agency": "PR1MA", "state": "Selangor", "units": 480, "overallPct": 57, "stage": "design" },
+  { "id": "mock-b", "name": "Taman Mock B Phase 2", "agency": "SPNB", "state": "Perak", "units": 220, "overallPct": 72, "stage": "tender" },
+  { "id": "mock-c", "name": "Pangsapuri Mock C", "agency": "KPKT GLC", "state": "Johor", "units": 640, "overallPct": 34, "stage": "planning" },
+  { "id": "mock-d", "name": "Residensi Mock D", "agency": "PR1MA", "state": "Pulau Pinang", "units": 350, "overallPct": 81, "stage": "construction" },
+  { "id": "mock-e", "name": "Taman Mock E", "agency": "SPNB", "state": "Kedah", "units": 160, "overallPct": 63, "stage": "design" },
+  { "id": "mock-f", "name": "Pangsapuri Mock F", "agency": "KPKT GLC", "state": "Sabah", "units": 520, "overallPct": 45, "stage": "planning" },
+  { "id": "mock-g", "name": "Residensi Mock G", "agency": "PR1MA", "state": "W.P. Kuala Lumpur", "units": 900, "overallPct": 68, "stage": "tender" },
+  { "id": "mock-h", "name": "Taman Mock H", "agency": "SPNB", "state": "Pahang", "units": 140, "overallPct": 52, "stage": "design" }
+]

@@ -166,7 +166,7 @@ The water-savings calculation works the same way, using water efficiency (WE) me
 
 ### 5.4 Agency pipeline view (`app/pipeline/`) 🚧
 
-This is a read-only dashboard over `data/mock/pipeline.json`. It shows projects by agency, their pre-screen band and how far adoption has progressed. For now it shows a **"Mock data"** banner. A `PipelineRepository` interface wraps the data source, so a real data source can replace the mock without UI changes.
+This is a read-only dashboard over `data/mock/pipeline.json`. It shows projects by agency, their pre-screen band and how far adoption has progressed. For now it shows a **"Mock data"** banner. A `PipelineRepository` interface (`lib/pipeline/`) wraps the data source, so a real data source can replace the mock without UI changes. Bands use the same thresholds and rounding as the scoring engine.
 
 ### 5.5 Persistence
 
@@ -211,11 +211,12 @@ Green-Building-Criteria/
 │  ├─ assessment/               # Answer checks, progress, autosave DraftSession, useAssessment hook + tests
 │  ├─ results/                  # buildResult (pure, version-stamped), useResult hook + tests
 │  ├─ transfer/                 # Export and import drafts as JSON, browser download + tests
+│  ├─ pipeline/                 # PipelineRepository (mock), filter and summary figures, usePipeline hook + tests
 │  └─ schema/                   # Shared types and Zod schemas (data model)
 ├─ config/
 │  ├─ criteria/                 # CriteriaSet per version (2026.1 draft) + tests
 │  └─ factors/                  # FactorSet per version (2026.1, all "To source") + lookups + tests
-├─ data/mock/pipeline.json      # (planned)
+├─ data/mock/pipeline.json      # Agency pipeline sample projects, read only through PipelineRepository
 ├─ tests/e2e/                   # Playwright smoke test
 ├─ scripts/check-contrast.mjs   # Design-token contrast check
 ├─ docs/                       # design-system.md, states.md, data-model.md, export-format.md (+ JSON Schema)

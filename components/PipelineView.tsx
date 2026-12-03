@@ -2,45 +2,48 @@
 
 import { useRef, useState } from 'react';
 import { InfoIcon } from '@/components/Icons';
+import Notice from '@/components/Notice';
 import { currentCriteriaSet } from '@/config/criteria';
-import { bandFor, pipelineProjects } from '@/lib/mockData';
+import { bandPillClass } from '@/lib/mockData';
+import { agencyFilters, bandOf, countByStage, filterByAgency, summarize, type AgencyFilter } from '@/lib/pipeline';
+import { usePipeline } from '@/lib/pipeline/usePipeline';
+import { developmentStageLabels, type PipelineProject } from '@/lib/schema';
 import TableScroll from '@/components/TableScroll';
 
-/** Lowest score in the Good band. */
-const goodMin = (() => {
-  const good = currentCriteriaSet.bands.find((b) => b.id === 'good');
-  if (!good) throw new Error('The criteria set has no Good band');
-  return good.minPct;
-})();
+const set = currentCriteriaSet;
 
-const agencies = ['All', 'KPKT GLC', 'PR1MA', 'SPNB'] as const;
-type AgencyFilter = (typeof agencies)[number];
-const stageNames = ['Planning', 'Design', 'Tender', 'Construction'] as const;
+/** The project's band, as a label and pill style. */
+function bandPill(p: PipelineProject) {
+  const id = bandOf(p, set);
+  return { label: set.bands.find((b) => b.id === id)?.label ?? id, className: bandPillClass[id] };
+}
 
 export default function PipelineView({ state }: { state: string }) {
   // "no-projects" shows the empty result for one agency (mockup state, issue #3).
   const noProjects = state === 'no-projects';
   const [agency, setAgency] = useState<AgencyFilter>(noProjects ? 'SPNB' : 'All');
   const allChip = useRef<HTMLButtonElement>(null);
+  const pipeline = usePipeline();
+  const loaded = pipeline.status === 'ready';
 
   // The empty-state button disappears once projects show, so keep keyboard focus on the filter.
   const showAll = () => {
     setAgency('All');
     allChip.current?.focus();
   };
-  const rows = noProjects && agency === 'SPNB' ? [] : pipelineProjects.filter((p) => agency === 'All' || p.agency === agency);
+  const all = loaded ? pipeline.projects : [];
+  const rows = noProjects && agency === 'SPNB' ? [] : filterByAgency(all, agency);
 
-  const units = rows.reduce((s, r) => s + r.units, 0);
-  const avg = rows.length ? Math.round(rows.reduce((s, r) => s + r.score, 0) / rows.length) : 0;
-  const good = rows.filter((r) => r.score >= goodMin).length;
-  const counts = stageNames.map((n) => rows.filter((r) => r.stage === n).length);
-  const maxCount = Math.max(1, ...counts);
+  const summary = summarize(rows, set);
+  const counts = countByStage(rows);
+  const maxCount = Math.max(1, ...counts.map((c) => c.count));
+  const dash = '–';
 
   const kpis = [
-    { label: 'Projects screened', value: String(rows.length), note: 'Mock data' },
-    { label: 'Housing units', value: units.toLocaleString('en-MY'), note: 'Across screened projects' },
-    { label: 'Average score', value: rows.length ? `${avg}%` : '–', note: 'Indicative pre-screen' },
-    { label: 'Good or better', value: `${good} of ${rows.length}`, note: `Score of ${goodMin}% or more` },
+    { label: 'Projects screened', value: loaded ? String(summary.projects) : dash, note: 'Mock data' },
+    { label: 'Housing units', value: loaded ? summary.totalUnits.toLocaleString('en-MY') : dash, note: 'Across screened projects' },
+    { label: 'Average score', value: summary.averagePct === null ? dash : `${Math.round(summary.averagePct)}%`, note: 'Indicative pre-screen' },
+    { label: 'Good or better', value: loaded ? `${summary.goodOrBetter} of ${summary.projects}` : dash, note: `Score of ${summary.goodMinPct}% or more` },
   ];
 
   const emptyState = (
@@ -52,11 +55,17 @@ export default function PipelineView({ state }: { state: string }) {
   );
 
   return (
-    <main className="wrap page-tight">
+    <main className="wrap page-tight" aria-busy={pipeline.status === 'loading'}>
       <div className="notice items-center">
         <InfoIcon />
         <p><strong>Mock data.</strong> This view shows example projects only. It is not connected to any agency system yet.</p>
       </div>
+
+      {pipeline.status === 'failed' && (
+        <Notice tone="error" title="The pipeline projects couldn’t be loaded">
+          <p>Reload the page to try again.</p>
+        </Notice>
+      )}
 
       <div className="row between items-end gap-16">
         <div className="stack gap-8">
@@ -64,7 +73,7 @@ export default function PipelineView({ state }: { state: string }) {
           <p className="lead">Green pre-screening across the RMK-13 affordable housing pipeline.</p>
         </div>
         <div role="group" aria-label="Filter by agency" className="row gap-8">
-          {agencies.map((a) => (
+          {agencyFilters.map((a) => (
             <button
               key={a}
               ref={a === 'All' ? allChip : undefined}
@@ -105,7 +114,7 @@ export default function PipelineView({ state }: { state: string }) {
                 </tr>
               </thead>
               <tbody>
-                {rows.length === 0 && (
+                {loaded && rows.length === 0 && (
                   <tr>
                     <td colSpan={6}>
                       {emptyState}
@@ -113,15 +122,15 @@ export default function PipelineView({ state }: { state: string }) {
                   </tr>
                 )}
                 {rows.map((r) => {
-                  const band = bandFor(r.score);
+                  const band = bandPill(r);
                   return (
-                    <tr key={r.name}>
+                    <tr key={r.id}>
                       <td className="fw-semibold">{r.name}</td>
                       <td className="muted">{r.agency}</td>
                       <td className="muted">{r.state}</td>
                       <td className="num muted">{r.units.toLocaleString('en-MY')}</td>
-                      <td><span className="score-cell"><strong>{r.score}%</strong><span className={band.className}>{band.label}</span></span></td>
-                      <td className="muted">{r.stage}</td>
+                      <td><span className="score-cell"><strong>{Math.round(r.overallPct)}%</strong><span className={band.className}>{band.label}</span></span></td>
+                      <td className="muted">{developmentStageLabels[r.stage]}</td>
                     </tr>
                   );
                 })}
@@ -129,17 +138,17 @@ export default function PipelineView({ state }: { state: string }) {
             </table>
           </TableScroll>
           <div className="only-narrow">
-            {rows.length === 0 ? emptyState : (
+            {loaded && rows.length === 0 ? emptyState : (
               <ul className="list-plain item-list" aria-label="Projects">
                 {rows.map((r) => {
-                  const band = bandFor(r.score);
+                  const band = bandPill(r);
                   return (
-                    <li key={r.name}>
+                    <li key={r.id}>
                       <div className="item-head">
                         <span className="item-title">{r.name}</span>
-                        <span className="score-cell"><strong>{r.score}%</strong><span className={band.className}>{band.label}</span></span>
+                        <span className="score-cell"><strong>{Math.round(r.overallPct)}%</strong><span className={band.className}>{band.label}</span></span>
                       </div>
-                      <p className="item-meta">{r.agency} · {r.state} · {r.units.toLocaleString('en-MY')} units · {r.stage}</p>
+                      <p className="item-meta">{r.agency} · {r.state} · {r.units.toLocaleString('en-MY')} units · {developmentStageLabels[r.stage]}</p>
                     </li>
                   );
                 })}
@@ -150,10 +159,10 @@ export default function PipelineView({ state }: { state: string }) {
 
         <section className="card split-side">
           <h2 className="card-title">Projects by stage</h2>
-          {stageNames.map((n, i) => (
-            <div key={n} className="stack gap-8">
-              <div className="row between fs-md"><span>{n}</span><span className="fw-semibold">{counts[i]}</span></div>
-              <div className="bar bar-md"><span style={{ width: `${Math.round((counts[i] / maxCount) * 100)}%` }} /></div>
+          {counts.map(({ stage, count }) => (
+            <div key={stage} className="stack gap-8">
+              <div className="row between fs-md"><span>{developmentStageLabels[stage]}</span><span className="fw-semibold">{count}</span></div>
+              <div className="bar bar-md"><span style={{ width: `${Math.round((count / maxCount) * 100)}%` }} /></div>
             </div>
           ))}
         </section>

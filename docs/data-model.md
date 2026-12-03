@@ -9,7 +9,7 @@ The shared types live in [`lib/schema/`](../lib/schema/) (issue #6). There is no
 | [`factors.ts`](../lib/schema/factors.ts) | `Factor<T>` (value, unit, source, effective date, status), `FactorSet`, block tariffs, ranges, savings per measure | Types only; config (#8) |
 | [`assessment.ts`](../lib/schema/assessment.ts) | `Assessment` (id, project details, answers, criteria set version, timestamps) | Zod: `assessmentSchema` |
 | [`results.ts`](../lib/schema/results.ts) | `ScoreResult`, `ImpactResult` (low / central / high), `AssessmentResult` with both versions | Types only; computed, never imported |
-| [`pipeline.ts`](../lib/schema/pipeline.ts) | `PipelineProject` | Types only; mock data (#16) |
+| [`pipeline.ts`](../lib/schema/pipeline.ts) | `PipelineProject`, `pipelineAgencies` | Zod: `pipelineProjectSchema`. `data/mock/pipeline.json` is validated when `MockPipelineRepository` (#16) loads it |
 | [`exportFile.ts`](../lib/schema/exportFile.ts) | `ExportFile`, `parseExportText`, `parseExportFile`, `toExportFile` | Zod: `exportFileSchema`, with readable problems for the import error. Published as [export-format.md](./export-format.md) and its JSON Schema |
 
 ## Rules
@@ -100,5 +100,7 @@ The shared types live in [`lib/schema/`](../lib/schema/) (issue #6). There is no
 | Field | Type |
 |---|---|
 | Project, agency, state, units, score, stage | `PipelineProject.name`, `.agency`, `.state`, `.units`, `.overallPct`, `.stage` |
-| Band pill | `overallPct` against `CriteriaSet.bands` |
-| KPIs and projects by stage | Worked out from the list of `PipelineProject` |
+| Band pill | `bandOf` (`lib/pipeline/`): `overallPct` against `CriteriaSet.bands`, rounded as the Scorecard does |
+| Agency filter | `filterByAgency`, with `agencyFilters` ("All" first) |
+| KPIs | `summarize`: `.projects`, `.totalUnits`, `.averagePct`, `.goodOrBetter`, `.goodMinPct` |
+| Projects by stage | `countByStage` |
