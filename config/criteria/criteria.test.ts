@@ -90,17 +90,35 @@ describe('criteria set 2026.1', () => {
         expect(c.title.trim(), c.id).not.toBe('');
         expect(c.description.trim(), c.id).not.toBe('');
         expect(c.sources.length, c.id).toBeGreaterThan(0);
-        for (const s of c.sources) expect(s.ref.trim(), c.id).not.toBe('');
+        for (const s of c.sources) if (s.ref !== null) expect(s.ref.trim(), c.id).not.toBe('');
       }
     });
 
-    it('keeps GBI and GreenRE refs as placeholders until the licensing review (#28)', () => {
-      for (const c of set.criteria) {
-        expect(c.sources, c.id).toEqual([
-          { scheme: 'GBI', ref: '[ref]' },
-          { scheme: 'GreenRE', ref: '[ref]' },
-        ]);
-      }
+    describe('source refs (#28)', () => {
+      it('lists GBI then GreenRE for every criterion, with no placeholders left', () => {
+        for (const c of set.criteria) {
+          expect(c.sources.map((s) => s.scheme), c.id).toEqual(['GBI', 'GreenRE']);
+          for (const s of c.sources) expect(s.ref ?? '', c.id).not.toMatch(/\[ref\]/);
+        }
+      });
+
+      it('cites at least one scheme for every criterion', () => {
+        for (const c of set.criteria) expect(c.sources.some((s) => s.ref !== null), c.id).toBe(true);
+      });
+
+      it('starts every ref with the scheme item code', () => {
+        const code = { GBI: /^(EE|EQ|SM|MR|WE|IN)\d+ /, GreenRE: /^RES \d-\d+(\([a-z]\))? / };
+        for (const c of set.criteria) {
+          for (const s of c.sources) if (s.ref !== null) expect(s.ref, c.id).toMatch(code[s.scheme]);
+        }
+      });
+
+      it('marks only the criteria the review found no equivalent clause for', () => {
+        const none = (scheme: string) =>
+          set.criteria.filter((c) => c.sources.some((s) => s.scheme === scheme && s.ref === null)).map((c) => c.id);
+        expect(none('GBI')).toEqual(['PA-01', 'EE-02', 'WE-03', 'SM-04']);
+        expect(none('GreenRE')).toEqual(['EE-03']);
+      });
     });
 
     it('sets maxPoints to the highest points an answer can earn', () => {

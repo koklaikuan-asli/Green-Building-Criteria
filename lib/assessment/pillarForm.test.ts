@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { currentCriteriaSet } from '@/config/criteria';
 import type { Criterion } from '@/lib/schema';
-import { choicesFor, numberAnswerFromInput } from './pillarForm';
+import { choicesFor, numberAnswerFromInput, sourcesText } from './pillarForm';
+
+describe('sourcesText (#28)', () => {
+  it('joins each scheme and its ref, standing in for a scheme with no equivalent clause', () => {
+    expect(sourcesText([{ scheme: 'GBI', ref: 'EQ4 Daylighting' }, { scheme: 'GreenRE', ref: 'RES 1-3 Daylighting' }], '(none)'))
+      .toBe('GBI EQ4 Daylighting · GreenRE RES 1-3 Daylighting');
+    expect(sourcesText([{ scheme: 'GBI', ref: null }, { scheme: 'GreenRE', ref: 'RES 2-2 Water Usage Monitoring' }], '(none)'))
+      .toBe('GBI (none) · GreenRE RES 2-2 Water Usage Monitoring');
+  });
+});
 
 const labels = { no: 'No', yes: 'Yes' };
 const base = { pillar: 'energy' as const, title: 't', description: 'd', sources: [], maxPoints: 4 };

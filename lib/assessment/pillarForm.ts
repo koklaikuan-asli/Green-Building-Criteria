@@ -1,7 +1,15 @@
-import type { AnswerValue, Criterion } from '@/lib/schema';
+import type { AnswerValue, Criterion, CriterionSource } from '@/lib/schema';
 
 // The Pillar screens (issue #20): the answer buttons for a criterion from its input in the
 // criteria set (#7). Pure; the screen text comes from the caller.
+
+/**
+ * A criterion's scheme references on one line, e.g. "GBI EQ4 Daylighting · GreenRE RES 1-3 Daylighting".
+ * `noEquivalent` stands in for a scheme with no equivalent clause.
+ */
+export function sourcesText(sources: CriterionSource[], noEquivalent: string): string {
+  return sources.map((s) => `${s.scheme} ${s.ref ?? noEquivalent}`).join(' · ');
+}
 
 /** One answer button. */
 export interface Choice {

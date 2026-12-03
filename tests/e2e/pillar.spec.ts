@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { currentCriteriaSet } from '../../config/criteria';
+import { sourcesText } from '../../lib/assessment/pillarForm';
+import { messages } from '../../lib/i18n';
 import { sampleAnswers } from '../../lib/mockData';
 import { scoreAssessment } from '../../lib/scoring';
 import { draft, project, seed, storedDraft } from './drafts';
@@ -21,7 +23,7 @@ test('every criterion comes from the criteria set, with its source reference', a
     await expect(page.locator('.criterion-id')).toHaveText(criteria.map((c) => c.id));
     for (const c of criteria) {
       await expect(page.getByRole('heading', { level: 2, name: c.title })).toBeVisible();
-      await expect(page.getByText(`Source: ${c.sources.map((s) => `${s.scheme} ${s.ref}`).join(' · ')}`).first()).toBeVisible();
+      await expect(page.getByText(`Source: ${sourcesText(c.sources, messages.pillarForm.noEquivalent)}`, { exact: true }).first()).toBeVisible();
       if (c.input.kind === 'select') {
         for (const o of c.input.options) await expect(group(page, c.title).getByRole('button', { name: new RegExp(`^${o.label} · `) })).toBeVisible();
       }
