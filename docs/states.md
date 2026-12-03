@@ -146,12 +146,16 @@ Works with real drafts since #22 (`?draft=<id>`), from the same result as the Sc
 
 ## Impact estimate (`/results/impact`)
 
+Works with real drafts since #23 (`?draft=<id>`), from the same result as the Scorecard (#13). Five figures with a low to high range, from the impact estimate (#11): electricity saved, bill savings (electricity and water together), utility cost reduction, carbon avoided and water saved. **Per household** / **Whole project** switches between the estimate's two scopes; whole-project electricity is shown in MWh once it reaches 10,000 kWh. Amounts keep three significant figures and percentages are whole numbers, since these are ranges, not exact figures (ADR-04). The range bar under each figure places the low end and central value with the high end at 80%, and is left out when the range is 0. The Assumptions table lists each factor used: its name, the value used ("Not sourced yet" for a placeholder), source and effective date, and status pill (To source red, To confirm and Draft amber, Confirmed green). A note says how many criteria are not answered and add no savings, then the disclaimer and the factor set version. **Export JSON** records the factor set version.
+
 | State | What it shows |
 |---|---|
-| Factors unsourced (default) | Warning: "Sample figures: the factors behind this estimate are not sourced yet". Says the values are placeholders marked "To source", not to quote them, and links to the factor register. A note under the cards says the estimate uses answered criteria only. |
-| Project details missing | Error: "Impact can't be estimated: state and number of units are missing", with **Add project details**. The cards are replaced by "No estimate yet". |
-
-Once every factor is sourced, the warning goes away and the factor table shows each source and effective date (#8, #23).
+| Factors unsourced | Warning: "Sample figures: the factors behind this estimate are not sourced yet", while any factor used is "To source". Says not to quote the figures and links to the factor register. Every factor in set 2026.1 is still to source (#8), so this shows for now and the figures are 0. |
+| Factors unconfirmed | Warning: "N of M factors behind this estimate aren't confirmed yet", while none is "To source" but some are "To confirm" or "Draft". |
+| All factors confirmed | No warning. |
+| Project details missing | Error: "Impact can't be estimated yet", naming the missing details (state, number of units, unit type, or a household size out of range), with **Add project details**. The cards are replaced by "No estimate yet", there is no scope switch, and the Assumptions card says the factors are listed once the details are added. |
+| Can't open | Same as Project details (no draft, not in this browser, damaged, storage blocked), under "Impact estimate". |
+| Unknown criteria set | Same as the Scorecard. |
 
 ## Methodology (`/methodology`)
 

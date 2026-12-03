@@ -60,14 +60,3 @@ describe('stepsOf', () => {
     expect(stepsOf(newAssessment('a', twoPillars, T0), twoPillars).map((s) => s.id)).toEqual(['project', 'passive', 'energy', 'review']);
   });
 });
-
-describe('the mockup sample draft', () => {
-  it('is a valid draft, so the step bar shows its real progress', async () => {
-    const { sampleAssessment } = await import('@/lib/mockData');
-    const { assessmentSchema } = await import('@/lib/schema');
-    expect(assessmentSchema.safeParse(sampleAssessment).success).toBe(true);
-    expect(statuses(sampleAssessment)).toEqual([
-      'project:done', 'passive:in-progress', 'energy:in-progress', 'water:in-progress', 'materials:in-progress', 'review:in-progress',
-    ]);
-  });
-});

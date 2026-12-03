@@ -1,7 +1,11 @@
 import ImpactView from '@/components/ImpactView';
-import { pickState, type SearchParams } from '@/lib/mockStates';
+import { DRAFT_PARAM } from '@/lib/routes';
+
+// The Impact estimate (issue #23). The draft comes from ?draft=<id>.
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default async function ImpactPage({ searchParams }: { searchParams: SearchParams }) {
-  const state = pickState('impact', (await searchParams).state);
-  return <ImpactView key={state} state={state} />;
+  return <ImpactView draftId={one((await searchParams)[DRAFT_PARAM]) ?? null} />;
 }
