@@ -10,7 +10,7 @@ The shared types live in [`lib/schema/`](../lib/schema/) (issue #6). There is no
 | [`assessment.ts`](../lib/schema/assessment.ts) | `Assessment` (id, project details, answers, criteria set version, timestamps) | Zod: `assessmentSchema` |
 | [`results.ts`](../lib/schema/results.ts) | `ScoreResult`, `ImpactResult` (low / central / high), `AssessmentResult` with both versions | Types only; computed, never imported |
 | [`pipeline.ts`](../lib/schema/pipeline.ts) | `PipelineProject` | Types only; mock data (#16) |
-| [`exportFile.ts`](../lib/schema/exportFile.ts) | `ExportFile`, `parseExportText`, `parseExportFile`, `toExportFile` | Zod: `exportFileSchema`, with readable problems for the import error |
+| [`exportFile.ts`](../lib/schema/exportFile.ts) | `ExportFile`, `parseExportText`, `parseExportFile`, `toExportFile` | Zod: `exportFileSchema`, with readable problems for the import error. Published as [export-format.md](./export-format.md) and its JSON Schema |
 
 ## Rules
 
